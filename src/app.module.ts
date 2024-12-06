@@ -23,6 +23,13 @@ import { PostModule } from './post/post.module';
       entitiesTs: ['./src/entities'],
       clientUrl: process.env.DB_URL,
       driver: PostgreSqlDriver,
+      driverOptions: {
+        connection: {
+          ssl: {
+            rejectUnauthorized: false,
+          }
+        },
+      },
       autoLoadEntities: true,
     }),
     AuthModule,
