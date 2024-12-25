@@ -10,11 +10,11 @@ export class Activity extends Base {
   description!: string;
 
   @Property()
-  priority!: Priority;
+  priority?: Priority = Priority.LOW;
 }
 
 enum Priority {
-    LOW = 'low',
-    MEDIUM = 'medium',
-    HIGH = 'high',
+  LOW = 'low',
+  MEDIUM = 'medium',
+  HIGH = 'high',
 }

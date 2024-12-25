@@ -12,15 +12,15 @@ export class Product extends Base {
   @Property()
   price!: number;
 
-    @Property()
-    image!: string;
+  @Property()
+  image!: string;
 
-    @Property()
-    category!: string;
+  @Property()
+  category!: string;
 
-    @Property()
-    stock!: number;
+  @Property()
+  stock!: number;
 
-    @Property()
-    rating?: number;
+  @Property()
+  rating?: number;
 }

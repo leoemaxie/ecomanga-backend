@@ -1,6 +1,6 @@
 import { BaseEntity, Property } from '@mikro-orm/core';
 
-export class Base extends BaseEntity {
+export abstract class Base extends BaseEntity {
   @Property({ primary: true, autoincrement: true })
   id?: number | string;
 

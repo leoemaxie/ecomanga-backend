@@ -1,7 +1,5 @@
-import { Entity, ManyToOne, Property } from '@mikro-orm/core';
+import { Entity, Property } from '@mikro-orm/core';
 import { Base } from './base.entity';
-import { Post } from './post.entity';
-import { User } from './user.entity';
 
 @Entity()
 export class Reaction extends Base {
@@ -9,14 +7,8 @@ export class Reaction extends Base {
   userId!: string;
 
   @Property()
-  postId!: string;
+  postId!: number;
 
   @Property()
   type!: string;
-
-  @ManyToOne({ entity: () => Post, fieldName: 'postId' })
-  post!: Post;
-
-  @ManyToOne({ entity: () => User, fieldName: 'userId' })
-  user!: User;
 }

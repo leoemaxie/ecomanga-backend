@@ -1,22 +1,31 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import {
   IsAlpha,
   IsEmail,
   IsMobilePhone,
+  IsNotEmpty,
   IsStrongPassword,
 } from 'class-validator';
+import { Role } from 'src/common/enums/role.enum';
 
 export class CreateUserDto {
-  @ApiProperty()
   @IsAlpha()
+  @IsNotEmpty()
+  @Transform(
+    ({ value }) => value[0].toUpperCase() + value.slice(1).toLowerCase(),
+  )
   firstName!: string;
 
-  @ApiProperty()
   @IsAlpha()
+  @IsNotEmpty()
+  @Transform(
+    ({ value }) => value[0].toUpperCase() + value.slice(1).toLowerCase(),
+  )
   lastName!: string;
 
-  @ApiProperty()
   @IsEmail()
+  @IsNotEmpty()
   email!: string;
 
   @ApiProperty({
@@ -27,9 +36,12 @@ export class CreateUserDto {
       'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character',
   })
   @IsStrongPassword()
+  @IsNotEmpty()
   password!: string;
 
-  @ApiProperty()
   @IsMobilePhone()
+  @IsNotEmpty()
   phoneNo!: string;
+
+  role?: Role = Role.USER;
 }

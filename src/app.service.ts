@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { Request } from 'express';
+import { Public } from './common/decorators/auth-metadata.decorator';
 
 @Injectable()
+@Public()
 export class AppService {
   getStatus(): string {
     return 'ok';

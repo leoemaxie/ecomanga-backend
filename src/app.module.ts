@@ -1,17 +1,17 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { JwtService } from '@nestjs/jwt';
+import { Reflector, APP_GUARD } from '@nestjs/core';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { PostgreSqlDriver } from '@mikro-orm/postgresql';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { UserModule } from './user/user.module';
-import { AuthService } from './auth/auth.service';
 import { PaymentModule } from './payment/payment.module';
 import { OrderModule } from './order/order.module';
 import { ActivityModule } from './activity/activity.module';
 import { PostModule } from './post/post.module';
+import { AuthGuard } from './common/guards/auth.guard';
+import { AppService } from './app.service';
+import { AppController } from './app.controller';
 
 @Module({
   imports: [
@@ -27,10 +27,9 @@ import { PostModule } from './post/post.module';
         connection: {
           ssl: {
             rejectUnauthorized: false,
-          }
+          },
         },
       },
-      autoLoadEntities: true,
     }),
     AuthModule,
     UserModule,
@@ -39,7 +38,14 @@ import { PostModule } from './post/post.module';
     ActivityModule,
     PostModule,
   ],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: AuthGuard,
+    },
+    Reflector,
+    AppService,
+  ],
   controllers: [AppController],
-  providers: [AppService, JwtService],
 })
 export class AppModule {}

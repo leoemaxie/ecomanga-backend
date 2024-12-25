@@ -13,10 +13,4 @@ export class Comment extends Base {
 
   @Property()
   content!: string;
-
-  @ManyToOne({ entity: () => Post, fieldName: 'postId' })
-  post!: Post;
-
-  @OneToOne({ entity: () => User, fieldName: 'userId' })
-  user!: User;
 }

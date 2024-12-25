@@ -1,11 +1,9 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail } from 'class-validator';
+import { IsEmail, IsString } from 'class-validator';
 
 export class LogoutDto {
-  @ApiProperty()
   @IsEmail()
   email: string;
 
-  @ApiProperty()
+  @IsString()
   token: string;
 }

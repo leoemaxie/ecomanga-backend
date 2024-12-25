@@ -1,31 +1,28 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
 import { UserService } from '../user/user.service';
 import { LoginDto } from './dto/login.dto';
-import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AuthService {
   constructor(
     private userService: UserService,
     private jwtService: JwtService,
-    private configService: ConfigService
+    private configService: ConfigService,
   ) {}
 
   async validateUser(email: string, password: string) {
-    const user = await this.userService.findUserByEmail(email);
-    if (
-      user &&
-      (await this.userService.verifyPassword(password, user.password))
-    ) {
+    const user = await this.userService.findByEmail(email);
+    if (user && (await user.verifyPassword(password))) {
       return user;
     }
-    return null;
+    throw new UnauthorizedException();
   }
 
   async login(loginDto: LoginDto) {
     const user = await this.validateUser(loginDto.email, loginDto.password);
-    const payload = { email: user.email, sub: user.id };
+    const payload = { sub: user.id, role: user.role };
     return {
       accessToken: this.jwtService.sign(payload, {
         secret: this.configService.get('JWT_SECRET'),
@@ -43,7 +40,7 @@ export class AuthService {
       return 'No user from google';
     }
 
-    const user = await this.userService.findUserByEmail(req.user.email);
+    const user = await this.userService.findByEmail(req.user.email);
     if (!user) {
       return 'No user from google';
     }
