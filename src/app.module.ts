@@ -22,7 +22,7 @@ import { AppController } from './app.controller';
     }),
     EventEmitterModule.forRoot(),
     MikroOrmModule.forRoot({
-      entities: ['./dist/entities'],
+      entities: ['./dist/src/entities'],
       entitiesTs: ['./src/entities'],
       clientUrl: process.env.DB_URL,
       driver: PostgreSqlDriver,
