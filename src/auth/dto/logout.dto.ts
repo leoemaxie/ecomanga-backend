@@ -1,9 +1,15 @@
-import { IsEmail, IsString } from 'class-validator';
+import { IsString } from 'class-validator';
 
 export class LogoutDto {
-  @IsEmail()
-  email: string;
+  /*
+   * The user id.
+   */
+  @IsString()
+  id: string;
 
+  /*
+   * The refresh token to be invalidated.
+   */
   @IsString()
   token: string;
 }

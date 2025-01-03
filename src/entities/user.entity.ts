@@ -7,11 +7,12 @@ import {
   OneToMany,
   Property,
 } from '@mikro-orm/core';
-import { hash, verify } from 'argon2';
+import { ApiHideProperty } from '@nestjs/swagger';
 import { Exclude } from 'class-transformer';
+import { hash, verify } from 'argon2';
 import { Base } from './base.entity';
 import { SocialAccount } from './social-account.entity';
-import { Role } from '../common/enums/role.enum';
+import { Gender, Role } from '../common/enums';
 
 @Entity()
 export class User extends Base {
@@ -21,8 +22,12 @@ export class User extends Base {
   @Property({ unique: true })
   email!: string;
 
-  @Property({ nullable: true, hidden: true })
+  @Property({ unique: true })
+  username!: string;
+
   @Exclude()
+  @ApiHideProperty()
+  @Property({ nullable: true, hidden: true })
   password?: string;
 
   @Property({ nullable: true })
@@ -39,6 +44,12 @@ export class User extends Base {
 
   @Property({ default: Role.USER })
   role?: Role = Role.USER;
+
+  @Property({ default: 0 })
+  balance?: number = 0;
+
+  @Property({ nullable: true, type: 'string' })
+  gender?: Gender;
 
   @Property({ nullable: true })
   dob?: Date;

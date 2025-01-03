@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { Reflector, APP_GUARD } from '@nestjs/core';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { PostgreSqlDriver } from '@mikro-orm/postgresql';
 import { AuthModule } from './auth/auth.module';
@@ -9,7 +10,8 @@ import { PaymentModule } from './payment/payment.module';
 import { OrderModule } from './order/order.module';
 import { ActivityModule } from './activity/activity.module';
 import { PostModule } from './post/post.module';
-import { AuthGuard } from './common/guards/auth.guard';
+import { MailModule } from './mail/mail.module';
+import { AuthGuard } from './common/guards';
 import { AppService } from './app.service';
 import { AppController } from './app.controller';
 
@@ -18,6 +20,7 @@ import { AppController } from './app.controller';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    EventEmitterModule.forRoot(),
     MikroOrmModule.forRoot({
       entities: ['./dist/entities'],
       entitiesTs: ['./src/entities'],
@@ -37,6 +40,7 @@ import { AppController } from './app.controller';
     OrderModule,
     ActivityModule,
     PostModule,
+    MailModule,
   ],
   providers: [
     {

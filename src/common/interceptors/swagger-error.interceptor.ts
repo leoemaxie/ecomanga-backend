@@ -24,21 +24,21 @@ export class SwaggerErrorsInterceptor implements NestInterceptor {
         status: 400,
         description: 'Bad Request',
         type: ErrorResponseDto,
-      })
+      });
     }
     if (!responses.some((response) => response.status === 401)) {
       ApiResponse({
         status: 401,
         description: 'Unauthorized',
         type: ErrorResponseDto,
-      })
+      });
     }
     if (!responses.some((response) => response.status === 500)) {
       ApiResponse({
         status: 500,
         description: 'Internal Server Error',
         type: ErrorResponseDto,
-      })
+      });
     }
 
     return next.handle().pipe(tap(() => {}));

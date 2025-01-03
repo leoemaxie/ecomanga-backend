@@ -2,12 +2,14 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsAlpha,
+  IsAlphanumeric,
   IsEmail,
+  IsEnum,
   IsMobilePhone,
   IsNotEmpty,
   IsStrongPassword,
 } from 'class-validator';
-import { Role } from 'src/common/enums/role.enum';
+import { Role } from 'src/common/enums';
 
 export class CreateUserDto {
   @IsAlpha()
@@ -23,6 +25,11 @@ export class CreateUserDto {
     ({ value }) => value[0].toUpperCase() + value.slice(1).toLowerCase(),
   )
   lastName!: string;
+
+  @IsNotEmpty()
+  @IsAlphanumeric()
+  @Transform(({ value }) => value.toLowerCase())
+  username!: string;
 
   @IsEmail()
   @IsNotEmpty()
@@ -43,5 +50,6 @@ export class CreateUserDto {
   @IsNotEmpty()
   phoneNo!: string;
 
+  @IsEnum(Role)
   role?: Role = Role.USER;
 }

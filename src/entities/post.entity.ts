@@ -16,6 +16,9 @@ export class Post extends Base {
   @Property({ type: 'text', lazy: true })
   content!: string;
 
+  @Property({ nullable: true })
+  image?: string;
+
   @ManyToOne()
   author!: User;
 

@@ -7,21 +7,31 @@ import {
   Param,
   Delete,
   UploadedFile,
-  ParseFilePipe,
   UseInterceptors,
-  FileTypeValidator,
-  MaxFileSizeValidator,
   Req,
+  HttpCode,
+  HttpStatus,
+  Query,
+  ParseFilePipeBuilder,
 } from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
+  ApiExtraModels,
+  ApiOperation,
+} from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import { Request } from 'express';
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { FileUploadDto, MappedData, Pagination } from 'src/common/dto';
 import { Multer } from 'multer';
 
-@ApiBearerAuth()
 @Controller('user')
+@ApiBearerAuth()
+@ApiExtraModels(MappedData)
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
@@ -32,15 +42,28 @@ export class UserController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all users' })
-  findAll() {
-    return this.userService.findAll();
+  @ApiOperation({ summary: 'Get the user profile' })
+  getProfile(@Req() req: Request) {
+    return req.user;
   }
 
-  @Get('profile')
-  @ApiOperation({ summary: 'Get the user profile' })
-  getProfile(@Req() req) {
-    return req.user;
+  @Patch()
+  @ApiOperation({ summary: 'Update the user profile' })
+  updateProfile(@Req() req, @Body() updateUserDto: UpdateUserDto) {
+    return this.userService.update(req.user, updateUserDto);
+  }
+
+  @Delete()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete a user' })
+  remove(@Req() req) {
+    return this.userService.remove(req.user);
+  }
+
+  @Get('all')
+  @ApiOperation({ summary: 'Get all users' })
+  findAll(@Req() req: Request, @Query() pagination: Pagination) {
+    return this.userService.findAll(req, pagination);
   }
 
   @Get(':id')
@@ -49,27 +72,36 @@ export class UserController {
     return this.userService.findById(id);
   }
 
-  @Patch('profile')
-  @ApiOperation({ summary: 'Update the user profile' })
-  updateProfile(@Req() req, @Body() updateUserDto: UpdateUserDto) {
-    return this.userService.update(req.user.id, updateUserDto);
-  }
-
+  @Patch('picture')
   @UseInterceptors(FileInterceptor('file'))
   @ApiOperation({ summary: 'Update a user profile picture' })
-  @Patch('picture/update')
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    description: 'Image (JPEG or PNG, max size: 2MB)',
+    type: FileUploadDto,
+  })
   updatePicture(
-    @Req() req,
+    @Req() req: Request,
     @UploadedFile(
-      new ParseFilePipe({
-        validators: [
-          new MaxFileSizeValidator({ maxSize: 1000 }),
-          new FileTypeValidator({ fileType: 'image/jpeg' }),
-        ],
-      }),
+      new ParseFilePipeBuilder()
+        .addFileTypeValidator({
+          fileType: /jpe?g|png/,
+        })
+        .addMaxSizeValidator({
+          maxSize: 2 * 1024 * 1024,
+        })
+        .build({
+          errorHttpStatusCode: HttpStatus.UNPROCESSABLE_ENTITY,
+        }),
     )
     file: Express.Multer.File,
   ) {
-    return this.userService.uploadPicture(req.user.id, file);
+    return this.userService.uploadPicture(req.user, file);
+  }
+
+  @Delete('picture')
+  @ApiOperation({ summary: 'Delete a user profile picture' })
+  removePicture(@Req() req: Request) {
+    return this.userService.removePicture(req.user);
   }
 }
