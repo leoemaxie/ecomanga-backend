@@ -1,41 +1,25 @@
-import { ApiProperty, ApiQuery } from '@nestjs/swagger';
-import { IsInt, IsOptional, Min, Max } from 'class-validator';
+import { IsOptional, IsInt, Min, Max } from 'class-validator';
+import { Type } from 'class-transformer';
+import { ApiProperty } from '@nestjs/swagger';
 
-// @ApiQuery({
-//   name: 'page',
-//   required: false,
-//   type: Number,
-//   description:
-//     'Page number. Minimum value is 1. Specifying a page  without a limit defaults to 100. It is recommended to use the links in the pagination object for navigation.',
-// })
-// @ApiQuery({
-//   name: 'offset',
-//   required: false,
-//   type: Number,
-//   description: 'Offset value. Maximum allowed is 1000. Minimum value is 1.',
-// })
-// @ApiQuery({
-//   name: 'limit',
-//   required: false,
-//   type: Number,
-//   description: 'Limit value. Maximum allowed is 100. Minimum value is 1.',
-// })
 export class PaginationQuery {
   @IsOptional()
   @IsInt()
   @Min(1)
+  @Type(() => Number)
   page?: number;
 
   @IsOptional()
   @IsInt()
-  @Min(1)
-  @Max(1000)
+  @Min(0)
+  @Type(() => Number)
   offset?: number;
 
   @IsOptional()
   @IsInt()
   @Min(1)
   @Max(100)
+  @Type(() => Number)
   limit?: number;
 }
 
@@ -82,7 +66,10 @@ export class Pagination {
   };
 }
 
-export interface PaginatedResponse<T> {
+export class PaginatedResponse<T> {
+  @ApiProperty({
+    description: 'The Data to be returned',
+  })
   data: T[];
-  pagination: Pagination;
+  pagination: Pagination | {};
 }

@@ -1,69 +1,65 @@
 import {
   Controller,
   Get,
-  Post,
   Body,
   Patch,
   Param,
   Delete,
   UploadedFile,
-  UseInterceptors,
   Req,
-  HttpCode,
-  HttpStatus,
   Query,
-  ParseFilePipeBuilder,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import {
-  ApiBearerAuth,
-  ApiBody,
-  ApiConsumes,
-  ApiExtraModels,
-  ApiOperation,
-} from '@nestjs/swagger';
-import { FileInterceptor } from '@nestjs/platform-express';
-import { Request } from 'express';
+  ApiDataResponse,
+  ApiException,
+  ApiPaginatedResponse,
+  FileUpload,
+  NoContent,
+  User,
+} from 'src/common/decorators';
+import { FileValidator } from 'src/common/utils';
+import { User as UserEntity } from 'src/entities';
 import { UserService } from './user.service';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
-import { FileUploadDto, MappedData, Pagination } from 'src/common/dto';
 import { Multer } from 'multer';
+import { UpdateUserDto, UserQuery, UserQueryResponseDto } from './dto';
 
-@Controller('user')
+@Controller('users')
 @ApiBearerAuth()
-@ApiExtraModels(MappedData)
+@ApiException()
 export class UserController {
   constructor(private readonly userService: UserService) {}
-
-  @Post()
-  @ApiOperation({ summary: 'Create a new user' })
-  create(@Body() createUserDto: CreateUserDto) {
-    return this.userService.create(createUserDto);
-  }
-
-  @Get()
+  @Get('me')
   @ApiOperation({ summary: 'Get the user profile' })
-  getProfile(@Req() req: Request) {
-    return req.user;
+  @ApiDataResponse(UserEntity)
+  getProfile(@User() user: UserEntity) {
+    return { data: user };
   }
 
   @Patch()
   @ApiOperation({ summary: 'Update the user profile' })
-  updateProfile(@Req() req, @Body() updateUserDto: UpdateUserDto) {
-    return this.userService.update(req.user, updateUserDto);
+  @ApiDataResponse(UserEntity)
+  updateProfile(
+    @User() user: UserEntity,
+    @Body() updateUserDto: UpdateUserDto,
+  ) {
+    return this.userService.update(user, updateUserDto);
   }
 
   @Delete()
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Delete a user' })
-  remove(@Req() req) {
-    return this.userService.remove(req.user);
+  @NoContent({
+    summary: 'Delete the user profile',
+    description: 'User deleted successfully',
+  })
+  remove(@User() user: UserEntity) {
+    return this.userService.remove(user);
   }
 
-  @Get('all')
+  @Get()
   @ApiOperation({ summary: 'Get all users' })
-  findAll(@Req() req: Request, @Query() pagination: Pagination) {
-    return this.userService.findAll(req, pagination);
+  @ApiPaginatedResponse(UserQueryResponseDto)
+  findAll(@Req() req, @Query() query: UserQuery) {
+    return this.userService.findAll(req, query);
   }
 
   @Get(':id')
@@ -73,35 +69,24 @@ export class UserController {
   }
 
   @Patch('picture')
-  @UseInterceptors(FileInterceptor('file'))
-  @ApiOperation({ summary: 'Update a user profile picture' })
-  @ApiConsumes('multipart/form-data')
-  @ApiBody({
+  @FileUpload({
+    summary: 'Update a user profile picture',
     description: 'Image (JPEG or PNG, max size: 2MB)',
-    type: FileUploadDto,
   })
   updatePicture(
-    @Req() req: Request,
-    @UploadedFile(
-      new ParseFilePipeBuilder()
-        .addFileTypeValidator({
-          fileType: /jpe?g|png/,
-        })
-        .addMaxSizeValidator({
-          maxSize: 2 * 1024 * 1024,
-        })
-        .build({
-          errorHttpStatusCode: HttpStatus.UNPROCESSABLE_ENTITY,
-        }),
-    )
+    @User() user: UserEntity,
+    @UploadedFile(FileValidator(/jpe?g|png/))
     file: Express.Multer.File,
   ) {
-    return this.userService.uploadPicture(req.user, file);
+    return this.userService.uploadPicture(user, file);
   }
 
   @Delete('picture')
-  @ApiOperation({ summary: 'Delete a user profile picture' })
-  removePicture(@Req() req: Request) {
-    return this.userService.removePicture(req.user);
+  @NoContent({
+    summary: 'Delete a user profile picture',
+    description: 'Picture deleted successfully',
+  })
+  removePicture(@User() user: UserEntity) {
+    return this.userService.removePicture(user);
   }
 }

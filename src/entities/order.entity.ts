@@ -1,7 +1,14 @@
-import { Entity, OneToOne, OneToMany, Property } from '@mikro-orm/core';
+import {
+  Collection,
+  Enum,
+  Entity,
+  ManyToOne,
+  OneToMany,
+  Property,
+} from '@mikro-orm/core';
 import { Base } from './base.entity';
-import { User } from './user.entity';
-import { Product } from './product.entity';
+import { OrderItem, PaymentMethod, ShippingAddress } from '.';
+import { OrderStatus } from '../common/constants';
 
 @Entity()
 export class Order extends Base {
@@ -9,18 +16,22 @@ export class Order extends Base {
   userId!: string;
 
   @Property()
-  productId!: string;
+  totalPrice!: number;
 
-  @Property()
-  quantity!: number;
+  @Enum(() => OrderStatus)
+  status?: OrderStatus = OrderStatus.PENDING;
 
-  @OneToOne({ entity: () => User, mapToPk: true, fieldName: 'userId' })
-  user!: User;
+  @ManyToOne()
+  paymentMethod!: PaymentMethod;
 
-  // @OneToMany({
-  //   entity: () => Product,
-  //   fieldName: 'productId',
-  //   mappedBy: 'id',
-  // })
-  // product!: Product;
+  @OneToMany(() => OrderItem, (orderItem) => orderItem.order)
+  items = new Collection<OrderItem>(this);
+
+  @ManyToOne(() => ShippingAddress)
+  shippingAddress!: ShippingAddress;
+
+  constructor(partial: Partial<Order>) {
+    super();
+    Object.assign(this, partial);
+  }
 }

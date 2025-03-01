@@ -17,7 +17,7 @@ export class SessionSerializer extends PassportSerializer {
     user: User,
     done: (err: Error, user: User) => void,
   ): Promise<void> {
-    const foundUser = await this.userService.findById(user.id);
+    const foundUser = await this.userService.findById(user.userId);
 
     if (!foundUser) {
       return done(new Error('User not found'), null);

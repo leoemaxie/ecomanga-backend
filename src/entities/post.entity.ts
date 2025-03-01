@@ -1,6 +1,14 @@
-import { Entity, ManyToOne, Property } from '@mikro-orm/core';
+import {
+  Collection,
+  Entity,
+  ManyToOne,
+  OneToMany,
+  Property,
+} from '@mikro-orm/core';
 import { Base } from './base.entity';
 import { User } from './user.entity';
+import { Comment } from './comment.entity';
+import { Reaction } from './reaction.entity';
 
 @Entity()
 export class Post extends Base {
@@ -16,11 +24,17 @@ export class Post extends Base {
   @Property({ type: 'text', lazy: true })
   content!: string;
 
-  @Property({ nullable: true })
+  @Property()
   image?: string;
 
   @ManyToOne()
   author!: User;
+
+  // @OneToMany(() => Reaction, (reaction) => reaction.targetId)
+  // reactions = new Collection<Reaction>(this);
+
+  // @OneToMany(() => Comment, (comment) => comment.targetId)
+  // comments = new Collection<Comment>(this);
 
   constructor(title: string, content: string, user: User) {
     super();

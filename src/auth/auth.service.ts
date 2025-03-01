@@ -1,5 +1,6 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ConfigService } from '@nestjs/config';
 import { UserService } from '../user/user.service';
 import {
@@ -15,19 +16,26 @@ export class AuthService {
     private userService: UserService,
     private jwtService: JwtService,
     private configService: ConfigService,
+    private eventEmitter: EventEmitter2,
   ) {}
 
   async validateUser(email: string, password: string) {
     const user = await this.userService.findByEmail(email);
-    if (user && (await user.verifyPassword(password))) {
-      return user;
+
+    if (!user || !(await user.verifyPassword(password))) {
+      throw new UnauthorizedException();
     }
-    throw new UnauthorizedException();
+    if (user.isBlockedUntil && user.isBlockedUntil > new Date()) {
+      throw new UnauthorizedException('User is blocked');
+    }
+    return user;
   }
 
   async login(loginDto: LoginDto): Promise<LoginResponseDto> {
     const user = await this.validateUser(loginDto.email, loginDto.password);
-    const payload = { sub: user.id, role: user.role };
+    const device = await this.userService.login(user, 1);
+    const payload = { sub: user.userId, role: user.role, device: device.id };
+
     return {
       accessToken: this.jwtService.sign(payload, {
         secret: this.configService.get('JWT_SECRET'),
@@ -47,15 +55,19 @@ export class AuthService {
 
   async refresh(refreshToken: string): Promise<RefreshResponseDto> {
     try {
-      const payload = this.jwtService.verify(refreshToken, {
+      const { sub, role } = this.jwtService.verify(refreshToken, {
         secret: this.configService.get('JWT_REFRESH_SECRET'),
       });
       const expirationTime =
         this.configService.get('JWT_EXPIRATION_TIME') ?? 3600;
       return {
-        accessToken: this.jwtService.sign(payload, {
-          secret: this.configService.get('JWT_SECRET'),
-        }),
+        accessToken: this.jwtService.sign(
+          { sub, role },
+          {
+            secret: this.configService.get('JWT_SECRET'),
+            expiresIn: expirationTime,
+          },
+        ),
         expiresIn: expirationTime,
       };
     } catch (error) {

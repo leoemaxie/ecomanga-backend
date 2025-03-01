@@ -13,19 +13,19 @@ export class PaymentMethod extends Base {
   @Property()
   cvv!: string;
 
-  @ManyToOne(() => User)
+  @ManyToOne()
   user!: User;
 
   constructor(
+    user: User,
     cardNumber: string,
     expirationDate: string,
     cvv: string,
-    user: User,
   ) {
     super();
+    this.user = user;
     this.cardNumber = cardNumber;
     this.expirationDate = expirationDate;
     this.cvv = cvv;
-    this.user = user;
   }
 }

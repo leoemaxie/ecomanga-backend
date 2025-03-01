@@ -1,5 +1,6 @@
-import { Entity, Property } from '@mikro-orm/core';
+import { Entity, Enum, Property } from '@mikro-orm/core';
 import { Base } from './base.entity';
+import { ReactionType } from '../common/constants';
 
 @Entity()
 export class Reaction extends Base {
@@ -7,8 +8,15 @@ export class Reaction extends Base {
   userId!: string;
 
   @Property()
-  postId!: number;
+  targetId!: number | string;
 
-  @Property()
-  type!: string;
+  @Enum(() => ReactionType)
+  type!: ReactionType;
+
+  constructor(userId: string, targetId: number | string, type: ReactionType) {
+    super();
+    this.userId = userId;
+    this.targetId = targetId;
+    this.type = type;
+  }
 }

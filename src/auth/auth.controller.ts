@@ -15,17 +15,22 @@ import {
   ApiOkResponse,
   ApiOperation,
 } from '@nestjs/swagger';
-import { LoginDto, LogoutDto, RefreshDto, RefreshResponseDto } from './dto';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { GoogleOAuthGuard } from './guards/google-auth.guard';
 import { FacebookAuthGuard } from './guards/facebook-auth.guard';
 import { LocalAuthGuard } from './guards/local-auth.guard';
-import { ApiException, Public } from '../common/decorators';
+import {
+  ApiDataResponse,
+  ApiException,
+  NoContent,
+  Public,
+} from '../common/decorators';
 import { CreateUserDto } from 'src/user/dto/create-user.dto';
 import { UserService } from 'src/user/user.service';
-import { Conflict, MappedData } from 'src/common/dto';
+import { Conflict } from 'src/common/dto';
 import { User } from 'src/entities/user.entity';
+import { LoginDto, LogoutDto, RefreshDto, RefreshResponseDto } from './dto';
 
 @Controller('auth')
 @Public()
@@ -60,9 +65,7 @@ export class AuthController {
   }
 
   @Post('logout')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Logout' })
-  @ApiOkResponse({ description: 'User logged out successfully' })
+  @NoContent({ summary: 'Logout', description: 'User logged out successfully' })
   logout(@Body() logoutDto: LogoutDto) {
     return this.authService.logout(logoutDto);
   }
@@ -74,7 +77,7 @@ export class AuthController {
     description: 'Email or username already taken',
     type: Conflict,
   })
-  @ApiOkResponse({ description: 'User created successfully', type: User })
+  @ApiDataResponse(User, { status: HttpStatus.CREATED })
   register(@Body() createUserDto: CreateUserDto) {
     return this.userService.create(createUserDto);
   }

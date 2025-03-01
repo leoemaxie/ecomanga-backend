@@ -1,64 +1,79 @@
 import { ConflictException, Injectable } from '@nestjs/common';
-import { EntityManager } from '@mikro-orm/postgresql';
+import { EntityManager, Transactional, wrap } from '@mikro-orm/postgresql';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { v2 as cloudinary } from 'cloudinary';
 import { Request } from 'express';
-import { User } from '../entities/user.entity';
-import {
-  Pagination,
-  PaginationQuery,
-  FileUploadResponseDto,
-  PaginatedResponse,
-} from 'src/common/dto';
+import { LoginDevice, Token, User, UserLogin } from '../entities';
 import { HelperService } from 'src/common/services';
 import { MappedData } from 'src/common/dto';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
+import {
+  CreateUserDto,
+  UpdateUserDto,
+  UserQuery,
+  UserQueryResponseDto,
+} from './dto';
+import { Account, DeviceType, Role, TokenType } from 'src/common/constants';
+import { AccountCreatedEvent } from 'src/common/events';
+import { FileUploadResponseDto, PaginatedResponse } from 'src/common/dto';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class UserService {
   constructor(
+    private readonly eventEmitter: EventEmitter2,
     private readonly em: EntityManager,
-    private readonly hp: HelperService,
-  ) {}
+    private readonly hs: HelperService,
+    private readonly configService: ConfigService,
+  ) {
+    cloudinary.config({
+      cloud_name: this.configService.get('CLOUDINARY_CLOUD_NAME'),
+      api_key: this.configService.get('CLOUDINARY_API_KEY'),
+      api_secret: this.configService.get('CLOUDINARY_API_SECRET'),
+    });
+  }
 
-  async create(dto: CreateUserDto): Promise<MappedData<User>> {
-    if (!(await this.isUnique({ email: dto.email, username: dto.username }))) {
-      throw new ConflictException('Email or username already taken');
+  async create(dto: CreateUserDto) {
+    const isUnique = await this.isUnique({
+      email: dto.email,
+      username: dto.username,
+      phoneNo: dto.phoneNo,
+    });
+
+    if (!isUnique) {
+      throw new ConflictException('Email, phoneNo or username already taken');
     }
 
     const user = new User(dto);
-    await this.em.persistAndFlush(user);
-    return this.hp.mapData(user);
-  }
+    const token = new Token(
+      user,
+      TokenType.EMAIL_VERIFICATION,
+      new Date(Date.now() + 1000 * 60 * 60 * 3),
+    );
 
-  // async addSocialAccount(
-  //   user: User,
-  //   socialAccount: { provider: string; providerId: string },
-  // ): Promise<User> {
-  //   user.socialAccounts.add(
-  //     new SocialAccount(
-  //       socialAccount.providerId,
-  //       socialAccount.provider,
-  //       user
-  //     ),
-  //   );
-  //   await this.em.flush();
-  //   return user;
-  // }
+    await this.em.persistAndFlush([user, token]);
+    this.eventEmitter.emit(
+      Account.CREATED,
+      new AccountCreatedEvent(user, token),
+    );
+    return user;
+  }
 
   async createSocialUser(user: any): Promise<User> {
     await this.em.persistAndFlush(user);
     return this.findByEmail(user.email);
   }
 
-  async update(user: User, updateUserDto: UpdateUserDto): Promise<User> {
+  async update(
+    user: User,
+    updateUserDto: UpdateUserDto,
+  ): Promise<MappedData<User>> {
     this.em.assign(user, updateUserDto);
     await this.em.persistAndFlush(user);
-    return user;
+    return this.hs.mapData(user);
   }
 
   async remove(user: User): Promise<void> {
-    await cloudinary.uploader.destroy(user.picture);
+    await this.removePicture(user);
     this.em.remove(user);
     await this.em.flush();
   }
@@ -72,30 +87,39 @@ export class UserService {
     return !(await this.em.findOne(User, { $or: conditions }));
   }
 
-  async findById(id: string): Promise<User | null> {
-    return this.em.findOne(User, { id });
+  async findById(userId: string): Promise<User | null> {
+    return this.em.findOne(User, { userId });
   }
 
   async findByEmail(email: string): Promise<User | null> {
     return this.em.findOne(User, { email });
   }
 
-  async findAll(
-    req: Request,
-    query: PaginationQuery,
-  ): Promise<PaginatedResponse<User>> {
+  async findAll(req: Request, query: UserQuery)  {
     const [items, total] = await this.em.findAndCount(
       User,
-      {},
+      {
+        ...this.hs.buildQuery(query, ['username', 'firstName', 'lastName']),
+        ...(query.role && { role: query.role }),
+        role: { $ne: Role.ADMIN },
+      },
       {
         limit: query.limit,
         offset: query.offset,
+        fields: [
+          'username',
+          'firstName',
+          'lastName',
+          'picture',
+          'role',
+          'joinedAt',
+        ],
       },
     );
 
-    return this.hp.paginate(
+    return this.hs.paginate(
       items,
-      this.hp.computePagination(req, query, total),
+      this.hs.computePagination(req, query, total),
     );
   }
 
@@ -109,9 +133,36 @@ export class UserService {
     return { data: { url: secure_url } };
   }
 
-  async removePicture(user: User) {
-    await cloudinary.uploader.destroy(user.picture);
-    user.picture = undefined;
-    await this.em.persistAndFlush(user);
+  async removePicture(user: User): Promise<void> {
+    if (user.picture) {
+      await cloudinary.uploader.destroy(user.picture);
+      user.picture = null;
+      await this.em.persistAndFlush(user);
+    }
+  }
+
+  @Transactional()
+  async login(user: User, deviceId: number): Promise<User> {
+    let device = await this.em.findOne(LoginDevice, { user, id: deviceId });
+    const userLogin = await this.em.findOne(UserLogin, { user });
+
+    if (device) {
+      device.lastLogin = new Date();
+      device.loginIp = userLogin?.lastLoginIp ?? 'Unknown';
+      device.loginLocation = userLogin?.lastLoginLocation ?? 'Unknown';
+    } else {
+      device = new LoginDevice({
+        name: 'Unknown',
+        type: DeviceType.UNKNOWN,
+        loginIp: userLogin?.lastLoginIp ?? 'Unknown',
+        loginTime: new Date(),
+        loginLocation: userLogin?.lastLoginLocation ?? 'Unknown',
+        lastLogin: new Date(),
+        user,
+      });
+    }
+
+    await this.em.persistAndFlush([device, user]);
+    return user;
   }
 }

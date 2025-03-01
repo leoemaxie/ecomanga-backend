@@ -1,3 +1,3 @@
-import { AuthGuard } from './auth.guard';
-
-export { AuthGuard };
+export { AuthGuard } from './auth.guard';
+export { RolesGuard } from './roles.guard';
+export { OwnerGuard } from './owner.guard';

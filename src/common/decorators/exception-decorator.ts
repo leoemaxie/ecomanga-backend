@@ -18,7 +18,7 @@ export function ApiException(isPublic: boolean = false) {
     ApiResponse({
       status: 400,
       description:
-        'BadRequest. The request could not be completed. This can be due to malformed query, validation error or incorrect / missing request fields',
+        'BadRequest. The request could not be completed. This could be due to malformed query, validation error or incorrect / missing request fields',
       type: BadRequest,
     }),
     ApiResponse({

@@ -10,7 +10,7 @@ export class SocialAccount extends Base {
   @Property()
   provider!: string;
 
-  @ManyToOne()
+  @ManyToOne(() => User)
   user!: User;
 
   constructor(providerId: string, provider: string, user: User) {

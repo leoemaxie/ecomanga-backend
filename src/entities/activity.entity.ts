@@ -1,5 +1,7 @@
-import { Entity, Property } from '@mikro-orm/core';
+import { Entity, Enum, ManyToOne, Property } from '@mikro-orm/core';
 import { Base } from './base.entity';
+import { User } from './user.entity';
+import { Priority } from '../common/constants';
 
 @Entity()
 export class Activity extends Base {
@@ -9,12 +11,16 @@ export class Activity extends Base {
   @Property()
   description!: string;
 
-  @Property()
+  @Enum(() => Priority)
   priority?: Priority = Priority.LOW;
-}
 
-enum Priority {
-  LOW = 'low',
-  MEDIUM = 'medium',
-  HIGH = 'high',
+  @ManyToOne()
+  user!: User;
+
+  constructor(name: string, description: string, user: User) {
+    super();
+    this.name = name;
+    this.description = description;
+    this.user = user;
+  }
 }

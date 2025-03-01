@@ -3,17 +3,21 @@ import { ConfigModule } from '@nestjs/config';
 import { Reflector, APP_GUARD } from '@nestjs/core';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
-import { PostgreSqlDriver } from '@mikro-orm/postgresql';
 import { AuthModule } from './auth/auth.module';
 import { UserModule } from './user/user.module';
 import { PaymentModule } from './payment/payment.module';
 import { OrderModule } from './order/order.module';
-import { ActivityModule } from './activity/activity.module';
+import { NotificationModule } from './notification/notification.module';
 import { PostModule } from './post/post.module';
 import { MailModule } from './mail/mail.module';
-import { AuthGuard } from './common/guards';
+import { AuthGuard, RolesGuard } from './common/guards';
 import { AppService } from './app.service';
 import { AppController } from './app.controller';
+import { CartModule } from './cart/cart.module';
+import { LeaderboardModule } from './leaderboard/leaderboard.module';
+import { BadgeModule } from './badge/badge.module';
+import { ChallengeModule } from './challenge/challenge.module';
+import dbConfig  from '../mikro-orm.config';
 
 @Module({
   imports: [
@@ -21,31 +25,27 @@ import { AppController } from './app.controller';
       isGlobal: true,
     }),
     EventEmitterModule.forRoot(),
-    MikroOrmModule.forRoot({
-      entities: ['./dist/src/entities'],
-      entitiesTs: ['./src/entities'],
-      clientUrl: process.env.DB_URL,
-      driver: PostgreSqlDriver,
-      driverOptions: {
-        connection: {
-          ssl: {
-            rejectUnauthorized: false,
-          },
-        },
-      },
-    }),
+    MikroOrmModule.forRoot(dbConfig),
     AuthModule,
     UserModule,
     PaymentModule,
     OrderModule,
-    ActivityModule,
     PostModule,
     MailModule,
+    NotificationModule,
+    CartModule,
+    LeaderboardModule,
+    BadgeModule,
+    ChallengeModule,
   ],
   providers: [
     {
       provide: APP_GUARD,
       useClass: AuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
     },
     Reflector,
     AppService,

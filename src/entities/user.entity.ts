@@ -3,67 +3,111 @@ import {
   BeforeUpdate,
   Collection,
   Entity,
+  Enum,
   EventArgs,
+  ManyToMany,
+  ManyToOne,
   OneToMany,
+  OneToOne,
+  PrimaryKey,
   Property,
+  Unique,
 } from '@mikro-orm/core';
 import { ApiHideProperty } from '@nestjs/swagger';
 import { Exclude } from 'class-transformer';
 import { hash, verify } from 'argon2';
-import { Base } from './base.entity';
-import { SocialAccount } from './social-account.entity';
-import { Gender, Role } from '../common/enums';
+import { Gender, Role } from '../common/constants';
+import {
+  BillingAddress,
+  CommunityUser,
+  Follower,
+  ShippingAddress,
+  SocialAccount,
+  UserBadge,
+} from '.';
 
 @Entity()
-export class User extends Base {
-  @Property({ primary: true, autoincrement: false })
-  id?: string = crypto.randomUUID();
+@Unique({ properties: ['email', 'username', 'phoneNo', 'userId'] })
+export class User {
+  @PrimaryKey({ autoincrement: true, hidden: true })
+  id?: number;
 
-  @Property({ unique: true })
+  @Property({ type: 'uuid' })
+  userId?: string = crypto.randomUUID();
+
+  @Property()
   email!: string;
 
-  @Property({ unique: true })
+  @Property({ length: 30, groups: ['public'] })
   username!: string;
 
   @Exclude()
   @ApiHideProperty()
-  @Property({ nullable: true, hidden: true })
+  @Property({ hidden: true })
   password?: string;
 
-  @Property({ nullable: true })
+  @Property({ length: 50, groups: ['public'] })
   firstName?: string;
 
-  @Property({ nullable: true })
+  @Property({ length: 50, groups: ['public'] })
   lastName?: string;
 
-  @Property({ unique: true })
+  @Property({ length: 15 })
   phoneNo?: string;
 
-  @Property({ nullable: true })
+  @Property({ groups: ['public'] })
   picture?: string;
 
-  @Property({ default: Role.USER })
+  @Property()
   role?: Role = Role.USER;
 
-  @Property({ default: 0 })
+  @Property({ type: 'bigint', check: 'balance >= 0' })
   balance?: number = 0;
 
-  @Property({ nullable: true, type: 'string' })
+  @Enum()
   gender?: Gender;
 
-  @Property({ nullable: true })
+  @Property()
   dob?: Date;
 
-  @Property({ default: true })
-  isActive?: boolean = true;
+  @Property()
+  isBlockedUntil?: Date;
 
-  @Property({ default: false })
+  @Property()
   isVerified?: boolean = false;
 
-  constructor(partial: Partial<User>) {
-    super();
-    Object.assign(this, partial);
-  }
+  @Property()
+  emailVerifiedAt?: Date;
+
+  @Property()
+  phoneNoVerifiedAt?: Date;
+
+  @Property({ groups: ['public'] })
+  joinedAt = new Date();
+
+  @Property({ onUpdate: () => new Date() })
+  updatedAt = new Date();
+
+  @OneToOne(() => BillingAddress, (ba) => ba.user)
+  billingAddress?: BillingAddress;
+
+  @OneToMany(() => ShippingAddress, (sa) => sa.user)
+  shippingAddresses = new Collection<ShippingAddress>(this);
+
+  @OneToMany(() => UserBadge, (ub) => ub.user)
+  badges = new Collection<UserBadge>(this);
+
+  @ManyToMany()
+  communities = new Collection<CommunityUser>(this);
+
+  @OneToMany(() => Follower, (f) => f.follower, { lazy: true })
+  followers = new Collection<Follower>(this);
+
+  @OneToMany(() => Follower, (f) => f.following, { lazy: true })
+  following = new Collection<Follower>(this);
+
+  @OneToMany(() => SocialAccount, (sa) => sa.user)
+  socialAccounts = new Collection<SocialAccount>(this);
 
   @BeforeCreate()
   @BeforeUpdate()
@@ -77,5 +121,9 @@ export class User extends Base {
 
   async verifyPassword(password: string) {
     return verify(this.password, password);
+  }
+
+  constructor(partial: Partial<User>) {
+    Object.assign(this, partial);
   }
 }
