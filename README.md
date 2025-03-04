@@ -21,6 +21,10 @@ ecomanga-backend is a backend service built using NestJS, a progressive Node.js 
     # or
     yarn install
     ```
+3. Copy the sample environment file to create your own configuration:
+    ```bash
+    cp .env.sample .env
+    ```
 
 ## Running the Application
 1. Start the development server:

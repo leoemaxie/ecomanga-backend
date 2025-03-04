@@ -1,5 +1,5 @@
 export class CreateBadgeDto {
-    name!: string;
-    icon!: string;
-    description!: string;
+  name!: string;
+  icon!: string;
+  description!: string;
 }

@@ -3,16 +3,15 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { EntityManager, FilterQuery } from '@mikro-orm/postgresql';
-import { EntityName } from '@mikro-orm/nestjs';
 import { Request } from 'express';
 import {
+  BaseQueryDto,
   MappedData,
-  PaginatedResponse,
+  PaginatedResponseDto,
   Pagination,
-  PaginationQuery,
-} from '../dto';
-import { BaseQuery } from '../dto';
+  PaginationQueryDto,
+  SearchQueryDto,
+} from '../../dto';
 
 @Injectable()
 export class HelperService {
@@ -20,7 +19,7 @@ export class HelperService {
     return { message };
   }
 
-  paginate<T>(items: T[], pagination: Pagination | {}): PaginatedResponse<T> {
+  paginate<T>(items: T[], pagination: Pagination): PaginatedResponseDto<T> {
     return { data: items, pagination };
   }
 
@@ -30,10 +29,10 @@ export class HelperService {
 
   computePagination(
     req: Request,
-    query: PaginationQuery,
+    query: PaginationQueryDto,
     total: number,
-  ): Pagination | {} {
-    if (total === 0) return {};
+  ): Pagination {
+    if (total === 0) return null;
 
     const { page = 1, limit = 100 } = query;
     const url = `${req.protocol}://${req.get('host')}${req.path}`;
@@ -59,7 +58,7 @@ export class HelperService {
     };
   }
 
-  buildSearchQuery<T>(query: BaseQuery, fields: (keyof T)[]): any {
+  buildSearchQuery<T>(query: SearchQueryDto, fields: (keyof T)[]): any {
     const search = query.search?.trim();
     if (!search) return {};
 
@@ -70,7 +69,7 @@ export class HelperService {
     };
   }
 
-  buildSortQuery<T>(query: BaseQuery, fields: (keyof T)[]): any {
+  buildSortQuery<T>(query: BaseQueryDto, fields: (keyof T)[]): any {
     const sort = query.sort?.trim();
     if (!sort) return {};
 
@@ -95,7 +94,7 @@ export class HelperService {
     }, {});
   }
 
-  buildGroupQuery<T>(query: BaseQuery, fields: (keyof T)[]): any {
+  buildGroupQuery<T>(query: BaseQueryDto, fields: (keyof T)[]): any {
     const group = query.group?.trim();
     if (!group) return {};
     if (!fields.includes(group as keyof T)) return {};
@@ -105,31 +104,26 @@ export class HelperService {
     };
   }
 
-  buildQuery<T>(query: BaseQuery, fields: (keyof T)[]): any {
+  buildQuery<T>(query: BaseQueryDto, fields: (keyof T)[]): any {
     return {
-      ...this.buildSearchQuery(query, fields),
       ...this.buildSortQuery(query, fields),
       ...this.buildGroupQuery(query, fields),
     };
   }
 
-  async verifyOwnership<T extends object>(
-    em: EntityManager,
-    entityClass: EntityName<T>,
-    id: number | string,
-    userId: string,
-    ownershipCheck: (entity: T, userId: string) => boolean,
-  ): Promise<T> {
-    const entity = await em.findOne<T>(entityClass, { id } as FilterQuery<T>);
-
+  verifyOwnership<T extends object>(
+    entity: T,
+    userId: number,
+    ownershipCheck: (entity: T, userId: number) => boolean,
+  ): boolean {
     if (!entity) {
-      throw new NotFoundException(`${entityClass} not found`);
+      throw new NotFoundException(`${entity.constructor.name} not found`);
     }
     if (!ownershipCheck(entity, userId)) {
       throw new ForbiddenException(
-        `User ${userId} does not have permission on ${entityClass} with ID ${id}`,
+        `You do not have permission to modify/view this ${entity.constructor.name}`,
       );
     }
-    return entity;
+    return true;
   }
 }

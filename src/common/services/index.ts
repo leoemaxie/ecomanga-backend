@@ -1,3 +1,1 @@
-import { HelperService } from './helper.service';
-
-export { HelperService };
+export { HelperService } from './helper/helper.service';

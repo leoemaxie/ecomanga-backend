@@ -31,26 +31,24 @@ export class PostService {
     return this.em.findOne(Post, id);
   }
 
-  async update(id: number, userId: string, dto: UpdatePostDto): Promise<Post> {
-    const post = await this.hs.verifyOwnership<Post>(
-      this.em,
-      Post,
-      id,
+  async update(id: number, userId: number, dto: UpdatePostDto): Promise<Post> {
+    const post = await this.em.findOne(Post, id);
+    this.hs.verifyOwnership<Post>(
+      post,
       userId,
-      (entity, userId) => entity.author.userId === userId,
+      (entity, userId) => entity.author.id === userId,
     );
     this.em.assign(post, dto);
     await this.em.flush();
     return post;
   }
 
-  async remove(id: number, userId: string): Promise<void> {
-    const post = await this.hs.verifyOwnership<Post>(
-      this.em,
-      Post,
-      id,
+  async remove(id: number, userId: number): Promise<void> {
+    const post = await this.em.findOne(Post, id);
+    this.hs.verifyOwnership<Post>(
+      post,
       userId,
-      (entity, userId) => entity.author.userId === userId,
+      (entity, userId) => entity.author.id === userId,
     );
     await this.em.removeAndFlush(post);
   }
@@ -80,34 +78,38 @@ export class PostService {
     return comment;
   }
 
-  async getComment(id: string): Promise<Comment> {
+  async getComment(id: number): Promise<Comment> {
     return this.em.findOne(Comment, { id });
   }
 
   async updateComment(
-    id: string,
-    userId: string,
+    id: number,
+    postId: number,
+    userId: number,
     content: string,
   ): Promise<Comment> {
-    const comment = await this.hs.verifyOwnership<Comment>(
-      this.em,
-      Comment,
-      id,
+    const comment = await this.em.findOne(Comment, { id, targetId: postId });
+
+    this.hs.verifyOwnership<Comment>(
+      comment,
       userId,
-      (entity, userId) => entity.user.userId === userId,
+      (entity, userId) => entity.user.id === userId,
     );
     this.em.assign(comment, { content });
     await this.em.flush();
     return comment;
   }
 
-  async deleteComment(id: string, userId: string): Promise<void> {
-    const comment = await this.hs.verifyOwnership<Comment>(
-      this.em,
-      Comment,
-      id,
+  async deleteComment(
+    id: number,
+    postId: number,
+    userId: number,
+  ): Promise<void> {
+    const comment = await this.em.findOne(Comment, { id, targetId: postId });
+    this.hs.verifyOwnership<Comment>(
+      comment,
       userId,
-      (entity, userId) => entity.user.userId === userId,
+      (entity, userId) => entity.user.id === userId,
     );
     await this.em.removeAndFlush(comment);
   }
@@ -118,12 +120,13 @@ export class PostService {
 
   async addReaction(
     postId: number,
-    userId: string,
+    userId: number,
     dto: CreateReactionDto,
   ): Promise<Reaction> {
     const post = await this.em.findOne(Post, postId);
 
     if (!post) throw new NotFoundException('Post not found');
+
     const reaction = new Reaction(userId, postId, dto.type);
     this.em.persist(reaction);
     await this.em.flush();
@@ -135,14 +138,15 @@ export class PostService {
   }
 
   async updateReaction(
-    id: string,
-    userId: string,
+    id: number,
+    postId: number,
+    userId: number,
     dto: UpdateReactionDto,
   ): Promise<Reaction> {
-    const reaction = await this.hs.verifyOwnership<Reaction>(
-      this.em,
-      Reaction,
-      id,
+    const reaction = await this.em.findOne(Reaction, { id, targetId: postId });
+
+    this.hs.verifyOwnership<Reaction>(
+      reaction,
       userId,
       (entity, userId) => entity.userId === userId,
     );
@@ -151,11 +155,14 @@ export class PostService {
     return reaction;
   }
 
-  async deleteReaction(reactionId: number, userId: string): Promise<void> {
-    const reaction = await this.hs.verifyOwnership<Reaction>(
-      this.em,
-      Reaction,
-      reactionId,
+  async deleteReaction(
+    id: number,
+    postId: number,
+    userId: number,
+  ): Promise<void> {
+    const reaction = await this.em.findOne(Reaction, { id, targetId: postId });
+    this.hs.verifyOwnership<Reaction>(
+      reaction,
       userId,
       (entity, userId) => entity.userId === userId,
     );
@@ -164,7 +171,7 @@ export class PostService {
 
   async addCommentReaction(
     commentId: string,
-    userId: string,
+    userId: number,
     dto: CreateReactionDto,
   ): Promise<Reaction> {
     const comment = await this.em.findOne(Comment, commentId);
@@ -176,7 +183,7 @@ export class PostService {
     return reaction;
   }
 
-  async getReactionsByUser(userId: string): Promise<Reaction[]> {
+  async getReactionsByUser(userId: number): Promise<Reaction[]> {
     return this.em.find(Reaction, { userId });
   }
 

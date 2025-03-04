@@ -5,7 +5,7 @@ import { ReactionType } from '../common/constants';
 @Entity()
 export class Reaction extends Base {
   @Property()
-  userId!: string;
+  userId!: number;
 
   @Property()
   targetId!: number | string;
@@ -13,7 +13,7 @@ export class Reaction extends Base {
   @Enum(() => ReactionType)
   type!: ReactionType;
 
-  constructor(userId: string, targetId: number | string, type: ReactionType) {
+  constructor(userId: number, targetId: number | string, type: ReactionType) {
     super();
     this.userId = userId;
     this.targetId = targetId;

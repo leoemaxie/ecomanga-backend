@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
-import { CreateProductDto } from './dto';
+import { CreateProductDto, UpdateProductDto } from './dto';
 import { Product } from 'src/entities/product.entity';
 import { HelperService } from 'src/common/services';
 
@@ -25,8 +25,8 @@ export class ProductService {
     return this.em.findOne(Product, { id });
   }
 
-  async update(id: number, dto: CreateProductDto) {
-    const product = await this.em.findOne(Product, { id });
+  async update(id: number, dto: UpdateProductDto) {
+    const product = await this.em.findOne(Product, id);
     this.em.assign(product, dto);
     await this.em.persistAndFlush(product);
     return product;

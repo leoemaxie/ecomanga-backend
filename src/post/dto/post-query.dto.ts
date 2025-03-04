@@ -1,7 +1,7 @@
 import { IsDate, IsOptional, MinDate } from 'class-validator';
-import { BaseQuery } from 'src/common/dto';
+import { BaseQueryDto } from 'src/common/dto';
 
-export class PostQuery extends BaseQuery {
+export class PostQueryDto extends BaseQueryDto {
   @IsOptional()
   author: string;
 

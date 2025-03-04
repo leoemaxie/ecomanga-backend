@@ -17,7 +17,9 @@ import { CartModule } from './cart/cart.module';
 import { LeaderboardModule } from './leaderboard/leaderboard.module';
 import { BadgeModule } from './badge/badge.module';
 import { ChallengeModule } from './challenge/challenge.module';
-import dbConfig  from '../mikro-orm.config';
+import { ProfileModule } from './profile/profile.module';
+import { HelperModule } from './common/services/helper/helper.module';
+import dbConfig from '../mikro-orm.config';
 
 @Module({
   imports: [
@@ -26,6 +28,7 @@ import dbConfig  from '../mikro-orm.config';
     }),
     EventEmitterModule.forRoot(),
     MikroOrmModule.forRoot(dbConfig),
+    HelperModule.forRoot(),
     AuthModule,
     UserModule,
     PaymentModule,
@@ -37,6 +40,7 @@ import dbConfig  from '../mikro-orm.config';
     LeaderboardModule,
     BadgeModule,
     ChallengeModule,
+    ProfileModule,
   ],
   providers: [
     {

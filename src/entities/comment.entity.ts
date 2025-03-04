@@ -1,13 +1,7 @@
-import {
-  Entity,
-  ManyToOne,
-  Property,
-} from '@mikro-orm/core';
+import { Entity, ManyToOne, Property } from '@mikro-orm/core';
 import { Base } from './base.entity';
 import { Reaction } from './reaction.entity';
 import { User } from './user.entity';
-import { Challenge, Post, Product } from '.';
-import { Activity } from './activity.entity';
 
 @Entity()
 export class Comment extends Base {
@@ -41,5 +35,3 @@ export class Comment extends Base {
     this.parentId = parentId;
   }
 }
-
-type Target = Comment | Post | Product | Challenge | Activity;

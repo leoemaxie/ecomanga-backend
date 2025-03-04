@@ -1,45 +1,59 @@
 import {
   Controller,
   Get,
-  Post,
-  Body,
-  Patch,
   Param,
   Delete,
+  Query,
+  ParseIntPipe,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import { Activity } from 'src/entities';
 import { ActivityService } from './activity.service';
-import { CreateActivityDto } from './dto/create-activity.dto';
-import { UpdateActivityDto } from './dto/update-activity.dto';
+import {
+  ApiDataResponse,
+  ApiException,
+  NoContent,
+  User,
+} from 'src/common/decorators';
+import { DeleteActivityQueryDto, GetActivityQueryDto } from './dto';
 
 @Controller('activity')
+@ApiBearerAuth()
+@ApiException()
 export class ActivityController {
   constructor(private readonly activityService: ActivityService) {}
-
-  @Post()
-  create(@Body() createActivityDto: CreateActivityDto) {
-    return this.activityService.create(createActivityDto);
-  }
-
   @Get()
-  findAll() {
-    return this.activityService.findAll();
+  @ApiOperation({ summary: 'Get all activities' })
+  @ApiDataResponse(Activity)
+  findAll(@User('id') userId: number, @Query() query: GetActivityQueryDto) {
+    return this.activityService.getActivities(userId, query);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.activityService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(
-    @Param('id') id: string,
-    @Body() updateActivityDto: UpdateActivityDto,
-  ) {
-    return this.activityService.update(+id, updateActivityDto);
+  @ApiOperation({ summary: 'Get an activity' })
+  @ApiDataResponse(Activity)
+  findOne(@User('id') userId: number, @Param('id', ParseIntPipe) id: number) {
+    return this.activityService.getActivity(id, userId);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.activityService.remove(+id);
+  @NoContent({
+    summary: 'Delete an activity',
+    description: 'Activity deleted successfully',
+  })
+  remove(@User('id') userId: number, @Param('id', ParseIntPipe) id: number) {
+    return this.activityService.deleteActivity(id, userId);
+  }
+
+  @Delete()
+  @NoContent({
+    summary: 'Delete all activities',
+    description: 'Activities deleted successfully',
+  })
+  removeAll(
+    @User('id') userId: number,
+    @Query() query: DeleteActivityQueryDto,
+  ) {
+    return this.activityService.deleteActivities(userId, query);
   }
 }

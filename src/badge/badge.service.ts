@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
-import { Badge, } from 'src/entities';
+import { Badge } from 'src/entities';
 import { Roles } from 'src/common/decorators';
 import { Role } from 'src/common/constants';
 import { CreateBadgeDto, UpdateBadgeDto } from './dto';
@@ -8,9 +8,7 @@ import { CreateBadgeDto, UpdateBadgeDto } from './dto';
 @Injectable()
 @Roles([Role.ADMIN])
 export class BadgeService {
-  constructor(
-    private readonly em: EntityManager,
-  ) {}
+  constructor(private readonly em: EntityManager) {}
 
   async create(dto: CreateBadgeDto): Promise<Badge> {
     const badge = new Badge(dto);

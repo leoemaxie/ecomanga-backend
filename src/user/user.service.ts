@@ -1,21 +1,16 @@
 import { ConflictException, Injectable } from '@nestjs/common';
-import { EntityManager, Transactional, wrap } from '@mikro-orm/postgresql';
+import { ConfigService } from '@nestjs/config';
+import { EntityManager, Transactional } from '@mikro-orm/postgresql';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { v2 as cloudinary } from 'cloudinary';
 import { Request } from 'express';
 import { LoginDevice, Token, User, UserLogin } from '../entities';
 import { HelperService } from 'src/common/services';
 import { MappedData } from 'src/common/dto';
-import {
-  CreateUserDto,
-  UpdateUserDto,
-  UserQuery,
-  UserQueryResponseDto,
-} from './dto';
+import { CreateUserDto, UpdateUserDto, UserQueryDto } from './dto';
 import { Account, DeviceType, Role, TokenType } from 'src/common/constants';
 import { AccountCreatedEvent } from 'src/common/events';
-import { FileUploadResponseDto, PaginatedResponse } from 'src/common/dto';
-import { ConfigService } from '@nestjs/config';
+import { FileUploadResponseDto } from 'src/common/dto';
 
 @Injectable()
 export class UserService {
@@ -73,6 +68,7 @@ export class UserService {
   }
 
   async remove(user: User): Promise<void> {
+    //TODO: Anonymise user posts, comments, reactions
     await this.removePicture(user);
     this.em.remove(user);
     await this.em.flush();
@@ -95,7 +91,7 @@ export class UserService {
     return this.em.findOne(User, { email });
   }
 
-  async findAll(req: Request, query: UserQuery)  {
+  async findAll(req: Request, query: UserQueryDto) {
     const [items, total] = await this.em.findAndCount(
       User,
       {
@@ -112,6 +108,7 @@ export class UserService {
           'lastName',
           'picture',
           'role',
+          'gender',
           'joinedAt',
         ],
       },

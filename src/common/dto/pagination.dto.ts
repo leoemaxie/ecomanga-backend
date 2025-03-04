@@ -1,25 +1,18 @@
-import { IsOptional, IsInt, Min, Max } from 'class-validator';
-import { Type } from 'class-transformer';
+import { IsOptional, Max, IsPositive } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
-export class PaginationQuery {
+export class PaginationQueryDto {
   @IsOptional()
-  @IsInt()
-  @Min(1)
-  @Type(() => Number)
+  @IsPositive()
   page?: number;
 
   @IsOptional()
-  @IsInt()
-  @Min(0)
-  @Type(() => Number)
+  @IsPositive()
   offset?: number;
 
   @IsOptional()
-  @IsInt()
-  @Min(1)
+  @IsPositive()
   @Max(100)
-  @Type(() => Number)
   limit?: number;
 }
 
@@ -66,10 +59,15 @@ export class Pagination {
   };
 }
 
-export class PaginatedResponse<T> {
+export class PaginatedResponseDto<T> {
   @ApiProperty({
     description: 'The Data to be returned',
   })
   data: T[];
-  pagination: Pagination | {};
+
+  @ApiProperty({
+    description: 'The Pagination information',
+    type: Pagination,
+  })
+  pagination: Pagination;
 }

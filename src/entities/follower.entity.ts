@@ -1,7 +1,4 @@
-import {
-  Entity,
-  ManyToOne,
-} from '@mikro-orm/core';
+import { Entity, ManyToOne } from '@mikro-orm/core';
 import { Base } from './base.entity';
 import { User } from './user.entity';
 

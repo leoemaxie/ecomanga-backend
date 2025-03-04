@@ -1,10 +1,8 @@
 import { BaseEntity, Filter, Property } from '@mikro-orm/core';
+import { timePeriodFilters } from 'src/common/constants';
 
+timePeriodFilters.forEach((filter) => Filter(filter));
 @Filter({ name: 'soft-delete', cond: { deletedAt: null } })
-@Filter({
-  name: 'date',
-  cond: (args) => ({ createdAt: { $gte: args.date } }),
-})
 export abstract class Base extends BaseEntity {
   @Property({ primary: true, autoincrement: true })
   id?: number | bigint;

@@ -1,4 +1,10 @@
-import { Entity, Property, ManyToMany, Collection, Enum } from '@mikro-orm/core';
+import {
+  Entity,
+  Property,
+  ManyToMany,
+  Collection,
+  Enum,
+} from '@mikro-orm/core';
 import { Base } from './base.entity';
 import { User } from './user.entity';
 import { CommunityType } from '../common/constants';
