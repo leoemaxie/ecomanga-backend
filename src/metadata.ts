@@ -834,10 +834,6 @@ export default async () => {
           { OrderQueryDto: { date: { required: true, type: () => Date } } },
         ],
         [
-          import('./notification/dto/create-notification.dto'),
-          { CreateNotificationDto: {} },
-        ],
-        [
           import('./post/dto/create-post.dto'),
           {
             CreatePostDto: {
@@ -942,8 +938,6 @@ export default async () => {
           import('./leaderboard/entities/leaderboard.entity'),
           { Leaderboard: {} },
         ],
-        [import('./news/dto/create-news.dto'), { CreateNewsDto: {} }],
-        [import('./news/dto/update-news.dto'), { UpdateNewsDto: {} }],
         [
           import('./product/dto/create-product.dto'),
           {
@@ -1189,18 +1183,6 @@ export default async () => {
           import('./community/community.controller'),
           {
             CommunityController: {
-              create: { type: String },
-              findAll: { type: String },
-              findOne: { type: String },
-              update: { type: String },
-              remove: { type: String },
-            },
-          },
-        ],
-        [
-          import('./news/news.controller'),
-          {
-            NewsController: {
               create: { type: String },
               findAll: { type: String },
               findOne: { type: String },
