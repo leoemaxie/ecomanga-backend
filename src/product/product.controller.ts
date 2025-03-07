@@ -19,7 +19,13 @@ import {
   NoContent,
   ApiPaginatedResponse,
 } from 'src/common/decorators';
-import { CreateProductDto, GetProductDto, ProductQueryDto, ListProductDto, UpdateProductDto } from './dto';
+import {
+  CreateProductDto,
+  GetProductDto,
+  ProductQueryDto,
+  ListProductDto,
+  UpdateProductDto,
+} from './dto';
 import { ProductService } from './product.service';
 import { Product, User as UserEntity } from 'src/entities';
 
@@ -64,7 +70,6 @@ export class ProductController {
   findOne(@Param('id', ParseIntPipe) id: number, @User('id') userId: number) {
     return this.productService.findOne(id, userId);
   }
-
 
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a product' })

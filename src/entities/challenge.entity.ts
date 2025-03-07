@@ -1,4 +1,10 @@
-import { Collection, Entity, OneToMany, ManyToOne, Property } from '@mikro-orm/core';
+import {
+  Collection,
+  Entity,
+  OneToMany,
+  ManyToOne,
+  Property,
+} from '@mikro-orm/core';
 import { Base } from './base.entity';
 import { Comment } from './comment.entity';
 import { User } from './user.entity';

@@ -1,3 +1,3 @@
-import { BaseQueryDto } from "src/common/dto";
+import { BaseQueryDto } from 'src/common/dto';
 
 export class ChallengeQueryDto extends BaseQueryDto {}

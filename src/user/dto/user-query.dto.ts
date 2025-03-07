@@ -1,5 +1,5 @@
 import { IsBoolean, IsEnum, IsOptional, IsString } from 'class-validator';
-import {  SearchQueryDto } from 'src/common/dto';
+import { SearchQueryDto } from 'src/common/dto';
 import { Gender, Role } from 'src/common/constants';
 
 export class UserQueryDto extends SearchQueryDto {

@@ -1,6 +1,6 @@
-import { IsPositive } from "class-validator";
+import { IsPositive } from 'class-validator';
 
 export class CreateOrderDto {
-    @IsPositive()
-    cartId: number;
+  @IsPositive()
+  cartId: number;
 }

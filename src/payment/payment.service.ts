@@ -25,7 +25,7 @@ export class PaymentService {
       user,
       dto.cardNumber,
       dto.expirationDate,
-      dto.cvv
+      dto.cvv,
     );
     await this.em.persistAndFlush(paymentMethod);
     return this.hs.mapData(paymentMethod);
@@ -40,10 +40,12 @@ export class PaymentService {
     id: number,
     user: User,
   ): Promise<MappedData<PaymentMethod>> {
-    const paymentMethod = await this.em.findOneOrFail(PaymentMethod, { id, user: user.id });
+    const paymentMethod = await this.em.findOneOrFail(PaymentMethod, {
+      id,
+      user: user.id,
+    });
     return this.hs.mapData(paymentMethod);
   }
-
 
   async getProducts(): Promise<Stripe.Product[]> {
     const products = await this.stripe.products.list();

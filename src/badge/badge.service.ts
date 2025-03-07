@@ -8,7 +8,10 @@ import { HelperService } from 'src/common/services';
 
 @Injectable()
 export class BadgeService {
-  constructor(private readonly em: EntityManager, private readonly hs: HelperService) {}
+  constructor(
+    private readonly em: EntityManager,
+    private readonly hs: HelperService,
+  ) {}
 
   async create(dto: CreateBadgeDto, user: User): Promise<MappedData<Badge>> {
     const badge = new Badge({ ...dto, issuer: user });
@@ -16,7 +19,11 @@ export class BadgeService {
     return this.hs.mapData(badge);
   }
 
-  async update(id: number, userId: number, dto: UpdateBadgeDto): Promise<MappedData<Badge>> {
+  async update(
+    id: number,
+    userId: number,
+    dto: UpdateBadgeDto,
+  ): Promise<MappedData<Badge>> {
     const badge = await this.em.findOneOrFail(Badge, { id, issuer: userId });
 
     if (!badge) {
@@ -32,9 +39,19 @@ export class BadgeService {
     return this.hs.mapData(badge);
   }
 
-  async findAll(req: Request, userId: number, query: BadgeQueryDto): Promise<MappedData<Badge[]>> {
-    const [badges, count] = await this.em.findAndCount(Badge, { ...query, issuer: userId });
-    return this.hs.paginate(badges, this.hs.computePagination(req, query, count));
+  async findAll(
+    req: Request,
+    userId: number,
+    query: BadgeQueryDto,
+  ): Promise<MappedData<Badge[]>> {
+    const [badges, count] = await this.em.findAndCount(Badge, {
+      ...query,
+      issuer: userId,
+    });
+    return this.hs.paginate(
+      badges,
+      this.hs.computePagination(req, query, count),
+    );
   }
 
   async remove(id: number, userId: number): Promise<void> {

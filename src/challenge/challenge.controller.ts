@@ -1,4 +1,3 @@
-
 import {
   Controller,
   Get,
@@ -41,7 +40,10 @@ export class ChallengeController {
   @Post()
   @ApiDataResponse(Challenge)
   @Roles([Role.ADMIN])
-  create(@User() user: UserEntity, @Body() createChallengeDto: CreateChallengeDto) {
+  create(
+    @User() user: UserEntity,
+    @Body() createChallengeDto: CreateChallengeDto,
+  ) {
     return this.challengeService.create(createChallengeDto, user);
   }
 
