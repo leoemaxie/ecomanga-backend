@@ -13,7 +13,7 @@ import { OrderStatus } from '../common/constants';
 @Entity()
 export class Order extends Base {
   @Property()
-  userId!: string;
+  userId!: number;
 
   @Property()
   totalPrice!: number;

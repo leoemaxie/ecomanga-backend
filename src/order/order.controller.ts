@@ -10,7 +10,6 @@ import {
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { ApiException } from 'src/common/decorators';
 import { OrderService } from './order.service';
-import { CreateOrderDto, UpdateOrderDto } from './dto';
 
 @Controller('order')
 @ApiBearerAuth()

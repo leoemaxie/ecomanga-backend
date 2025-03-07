@@ -6,37 +6,81 @@ import {
   Patch,
   Param,
   Delete,
+  ParseIntPipe,
+  Req,
+  Query,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import { Request } from 'express';
+import {
+  ApiException,
+  ApiDataResponse,
+  User,
+  NoContent,
+  ApiPaginatedResponse,
+} from 'src/common/decorators';
+import { CreateCartDto, UpdateCartDto, CartQueryDto, ListCartDto } from './dto';
 import { CartService } from './cart.service';
-import { CreateCartDto } from './dto/create-cart.dto';
-import { UpdateCartDto } from './dto/update-cart.dto';
+import { Cart, User as UserEntity } from 'src/entities';
 
 @Controller('cart')
+@ApiBearerAuth()
+@ApiException()
 export class CartController {
   constructor(private readonly cartService: CartService) {}
 
   @Post()
-  create(@Body() createCartDto: CreateCartDto) {
-    return this.cartService.create(createCartDto);
-  }
-
-  @Get()
-  findAll() {
-    return this.cartService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.cartService.findOne(+id);
+  @ApiOperation({ summary: 'Create a cart' })
+  @ApiDataResponse(Cart)
+  create(@User() user: UserEntity, @Body() createCartDto: CreateCartDto) {
+    return this.cartService.create(createCartDto, user);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateCartDto: UpdateCartDto) {
-    return this.cartService.update(+id, updateCartDto);
+  @ApiOperation({ summary: 'Update a cart' })
+  @ApiDataResponse(Cart)
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @User() user: UserEntity,
+    @Body() updateCartDto: UpdateCartDto,
+  ) {
+    return this.cartService.update(id, user.id, updateCartDto);
+  }
+
+  @Get()
+  @ApiOperation({ summary: 'Get all carts' })
+  @ApiPaginatedResponse(ListCartDto)
+  findAll(
+    @Req() req: Request,
+    @User('id') userId: number,
+    @Query() query: CartQueryDto,
+  ) {
+    return this.cartService.findAll(req, query, userId);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get a cart' })
+  findOne(@Param('id', ParseIntPipe) id: number, @User('id') userId: number) {
+    return this.cartService.getOne(id, userId);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.cartService.remove(+id);
+  @ApiOperation({ summary: 'Delete a cart' })
+  @NoContent({
+    summary: 'Delete a cart',
+    description: 'Cart deleted successfully',
+  })
+  remove(@Param('id', ParseIntPipe) id: number, @User('id') userId: number) {
+    return this.cartService.delete(id, userId);
+  }
+
+  @Delete()
+  @ApiOperation({ summary: 'Delete all carts' })
+  @NoContent({
+    summary: 'Delete all carts',
+    description: 'Carts deleted successfully',
+  })
+  removeAll(@User('id') userId: number) {
+    return this.cartService.deleteAll(userId);
   }
 }

@@ -1,6 +1,7 @@
-import { Collection, Entity, OneToMany, Property } from '@mikro-orm/core';
+import { Collection, Entity, OneToMany, ManyToOne, Property } from '@mikro-orm/core';
 import { Base } from './base.entity';
 import { Comment } from './comment.entity';
+import { User } from './user.entity';
 
 @Entity()
 export class Challenge extends Base {
@@ -16,6 +17,14 @@ export class Challenge extends Base {
   @Property()
   points!: number;
 
+  @ManyToOne()
+  creator!: User;
+
   // @OneToMany(Comment, (comment) => comment.targetId)
   // comments = new Collection<Comment>(this);
+
+  constructor(challenge: Partial<Challenge> = {}) {
+    super();
+    Object.assign(this, challenge);
+  }
 }

@@ -6,11 +6,22 @@ import {
   Patch,
   Param,
   Delete,
+  ParseIntPipe,
+  Req,
+  Query,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import { Request } from 'express';
+import {
+  ApiException,
+  ApiDataResponse,
+  User,
+  NoContent,
+  ApiPaginatedResponse,
+} from 'src/common/decorators';
+import { CreateProductDto, GetProductDto, ProductQueryDto, ListProductDto, UpdateProductDto } from './dto';
 import { ProductService } from './product.service';
-import { ApiBearerAuth } from '@nestjs/swagger';
-import { ApiException } from 'src/common/decorators';
-import { CreateProductDto, UpdateProductDto } from './dto';
+import { Product, User as UserEntity } from 'src/entities';
 
 @Controller('product')
 @ApiBearerAuth()
@@ -19,27 +30,53 @@ export class ProductController {
   constructor(private readonly productService: ProductService) {}
 
   @Post()
-  create(@Body() createProductDto: CreateProductDto) {
-    return this.productService.create(createProductDto);
+  @ApiOperation({ summary: 'Create a product' })
+  @ApiDataResponse(Product)
+  create(@User() user: UserEntity, @Body() createProductDto: CreateProductDto) {
+    return this.productService.create(createProductDto, user);
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Update a product' })
+  @ApiDataResponse(Product)
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @User('id') userId: number,
+    @Body() updateProductDto: UpdateProductDto,
+  ) {
+    return this.productService.update(id, userId, updateProductDto);
   }
 
   @Get()
-  findAll() {
-    return this.productService.findAll();
+  @ApiOperation({ summary: 'Get all products' })
+  @ApiPaginatedResponse(ListProductDto)
+  findAll(
+    @Req() req: Request,
+    @User('id') userId: number,
+    @Query() query: ProductQueryDto,
+  ) {
+    return this.productService.findAll(req, query, userId);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.productService.findOne(+id);
+  @ApiOperation({ summary: 'Get a product' })
+  @ApiDataResponse(GetProductDto)
+  findOne(@Param('id', ParseIntPipe) id: number, @User('id') userId: number) {
+    return this.productService.findOne(id, userId);
   }
 
-  // @Patch(':id')
-  // update(@Param('id') id: string, @Body() updateProductDto: UpdateProductDto) {
-  //   return this.productService.update(+id, updateProductDto);
-  // }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.productService.remove(+id);
+  @ApiOperation({ summary: 'Delete a product' })
+  @NoContent()
+  remove(@Param('id', ParseIntPipe) id: number, @User('id') userId: number) {
+    return this.productService.delete(id, userId);
+  }
+
+  @Delete()
+  @ApiOperation({ summary: 'Delete all products' })
+  @NoContent()
+  removeAll(@User('id') userId: number) {
+    return this.productService.deleteAll(userId);
   }
 }

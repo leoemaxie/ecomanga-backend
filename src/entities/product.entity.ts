@@ -1,6 +1,7 @@
-import { Collection, Entity, ManyToMany, Property } from '@mikro-orm/core';
+import { Collection, Entity, ManyToMany, ManyToOne, Property } from '@mikro-orm/core';
 import { Base } from './base.entity';
 import { Cart } from './cart.entity';
+import { User } from './user.entity';
 
 @Entity()
 export class Product extends Base {
@@ -24,6 +25,9 @@ export class Product extends Base {
 
   @Property()
   rating?: number;
+
+  @ManyToOne(() => User)
+  seller!: User;
 
   @ManyToMany(() => Cart, (cart) => cart.products)
   carts = new Collection<Cart>(this);
