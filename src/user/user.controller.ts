@@ -27,7 +27,7 @@ export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Patch()
-  @ApiOperation({ summary: 'Update the user profile' })
+  @ApiOperation({ summary: 'Update a user' })
   @ApiDataResponse(UserEntity)
   updateProfile(
     @User() user: UserEntity,
@@ -38,7 +38,7 @@ export class UserController {
 
   @Delete()
   @NoContent({
-    summary: 'Delete the user profile',
+    summary: 'Delete a user',
     description: 'User deleted successfully',
   })
   remove(@User() user: UserEntity) {

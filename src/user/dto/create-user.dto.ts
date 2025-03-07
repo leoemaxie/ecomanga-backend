@@ -15,21 +15,21 @@ import { Role } from 'src/common/constants';
 export class CreateUserDto {
   @IsAlpha()
   @IsNotEmpty()
-  // @Transform(
-  //   ({ value }) => value[0].toUpperCase() + value.slice(1).toLowerCase(),
-  // )
+  @Transform(
+    ({ value }) => value[0].toUpperCase() + value.slice(1).toLowerCase(),
+  )
   firstName!: string;
 
   @IsAlpha()
   @IsNotEmpty()
-  // @Transform(
-  //   ({ value }) => value[0].toUpperCase() + value.slice(1).toLowerCase(),
-  // )
+  @Transform(
+    ({ value }) => value[0].toUpperCase() + value.slice(1).toLowerCase(),
+  )
   lastName!: string;
 
   @IsNotEmpty()
   @IsAlphanumeric()
-  // @Transform(({ value }) => value.toLowerCase())
+  @Transform(({ value }) => value.toLowerCase())
   username!: string;
 
   @IsEmail()
