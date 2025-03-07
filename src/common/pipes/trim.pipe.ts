@@ -2,7 +2,6 @@ import {
   Injectable,
   PipeTransform,
   ArgumentMetadata,
-  BadRequestException,
 } from '@nestjs/common';
 
 @Injectable()
@@ -32,6 +31,6 @@ export class TrimPipe implements PipeTransform {
       return this.trim(values);
     }
 
-    throw new BadRequestException('Validation failed');
+    return values;
   }
 }
