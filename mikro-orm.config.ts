@@ -37,6 +37,13 @@ const options = {} as Options;
 export default defineConfig({
   entities: ['dist/**/*.entity.js'],
   entitiesTs: ['src/**/*.entity.ts'],
+  driverOptions: {
+    connection: {
+      ssl: {
+        rejectUnauthorized: false,
+      }
+    },
+  },
   clientUrl:
     process.env.NODE_ENV === 'production'
       ? process.env.DB_URL

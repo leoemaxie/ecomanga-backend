@@ -16,7 +16,7 @@ export class Comment extends Base {
   @Property({ type: 'text' })
   content!: string;
 
-  @ManyToOne(() => User)
+  @ManyToOne()
   user!: User;
 
   // @OneToMany(() => Reaction, (reaction) => reaction.targetId)

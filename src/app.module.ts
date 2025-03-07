@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { Reflector, APP_GUARD } from '@nestjs/core';
+import { HealthModule } from './health/health.module';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { AuthModule } from './auth/auth.module';
@@ -26,6 +28,16 @@ import dbConfig from '../mikro-orm.config';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    ThrottlerModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => [
+        {
+          ttl: config.get('THROTTLE_TTL'),
+          limit: config.get('THROTTLE_LIMIT'),
+        },
+      ],
+    }),
     EventEmitterModule.forRoot(),
     MikroOrmModule.forRoot(dbConfig),
     HelperModule.forRoot(),
@@ -41,6 +53,7 @@ import dbConfig from '../mikro-orm.config';
     BadgeModule,
     ChallengeModule,
     ProfileModule,
+    HealthModule,
   ],
   providers: [
     {
@@ -50,6 +63,10 @@ import dbConfig from '../mikro-orm.config';
     {
       provide: APP_GUARD,
       useClass: RolesGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
     },
     Reflector,
     AppService,

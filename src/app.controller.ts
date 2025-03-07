@@ -1,7 +1,7 @@
 import { Controller, Get, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation } from '@nestjs/swagger';
 import { AppService } from './app.service';
-import { Public } from './common/decorators/auth-metadata.decorator';
+import { Public } from './common/decorators';
 
 @Controller()
 @Public()
