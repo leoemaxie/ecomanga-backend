@@ -4,6 +4,7 @@ import {
   ManyToMany,
   Collection,
   Enum,
+  ManyToOne,
 } from '@mikro-orm/core';
 import { Base } from './base.entity';
 import { User } from './user.entity';
@@ -26,8 +27,11 @@ export class Community extends Base {
   @Property()
   rating?: number;
 
+  @ManyToOne()
+  creator!: User;
+
   @ManyToMany()
-  users = new Collection<User>(this);
+  members = new Collection<User>(this);
 
   constructor(partial: Partial<Community>) {
     super();

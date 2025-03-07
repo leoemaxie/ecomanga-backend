@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { CreateNotificationDto } from './dto/create-notification.dto';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
@@ -9,9 +8,6 @@ export class NotificationService {
     private readonly em: EntityManager,
     private readonly eventEmitter: EventEmitter2,
   ) {}
-  create(createNotificationDto: CreateNotificationDto) {
-    return 'This action adds a new ntification';
-  }
 
   findAll() {
     return `This action returns all notification`;
