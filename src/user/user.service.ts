@@ -1,6 +1,10 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { EntityManager, Transactional } from '@mikro-orm/postgresql';
+import {
+  EntityManager,
+  Transactional,
+  UniqueConstraintViolationException,
+} from '@mikro-orm/postgresql';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { v2 as cloudinary } from 'cloudinary';
 import { Request } from 'express';
@@ -28,25 +32,27 @@ export class UserService {
   }
 
   async create(dto: CreateUserDto) {
-    const isUnique = await this.isUnique({
+    const duplicateFields = await this.findDuplicateFields({
       email: dto.email,
       username: dto.username,
       phoneNo: dto.phoneNo,
-    });
+      });
 
-    if (!isUnique) {
-      throw new ConflictException('Email, phoneNo or username already taken');
+      if (duplicateFields.length) {
+      throw new ConflictException(
+        duplicateFields.map((field) => `${field} already exists`),
+      );
     }
-
     const user = new User(dto);
     const token = new Token(
       user,
       TokenType.EMAIL_VERIFICATION,
+      null,
       new Date(Date.now() + 1000 * 60 * 60 * 3),
     );
 
     await this.em.persistAndFlush([user, token]);
-    this.eventEmitter.emit(
+    this.eventEmitter.emitAsync(
       Account.CREATED,
       new AccountCreatedEvent(user, token),
     );
@@ -74,13 +80,20 @@ export class UserService {
     await this.em.flush();
   }
 
-  async isUnique(
+  async findDuplicateFields(
     fields: Partial<Record<keyof User, string>>,
-  ): Promise<boolean> {
-    const conditions = Object.entries(fields).map(([key, value]) => ({
-      [key]: value,
-    }));
-    return !(await this.em.findOne(User, { $or: conditions }));
+  ): Promise<string[]> {
+    const existingUser = await this.em.findOne(User, {
+      $or: Object.entries(fields).map(([key, value]) => ({ [key]: value })),
+    });
+
+    if (!existingUser) {
+      return [];
+    }
+
+    return Object.keys(fields).filter(
+      (key) => existingUser[key] === fields[key],
+    );
   }
 
   async findById(userId: string): Promise<User | null> {

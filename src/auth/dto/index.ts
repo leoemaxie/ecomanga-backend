@@ -1,13 +1,6 @@
-import { MappedData } from 'src/common/dto';
-import { LoginDto, LoginResponseDto } from './login.dto';
-import { RefreshDto, RefreshResponseDto } from './refresh.dto';
-import { LogoutDto } from './logout.dto';
-
-export {
-  LoginDto,
-  LoginResponseDto,
-  RefreshDto,
-  RefreshResponseDto,
-  LogoutDto,
-  MappedData,
-};
+export { MappedData } from 'src/common/dto';
+export { LoginDto, LoginResponseDto } from './login.dto';
+export { RefreshDto, RefreshResponseDto } from './refresh.dto';
+export { LogoutDto } from './logout.dto';
+export { VerifyEmailDto } from './verify-email.dto';
+export { ForgotPasswordDto, ResetPasswordDto } from './password.dto';

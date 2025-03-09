@@ -6,12 +6,10 @@ import {
   Enum,
   EventArgs,
   ManyToMany,
-  ManyToOne,
   OneToMany,
   OneToOne,
   PrimaryKey,
   Property,
-  Unique,
 } from '@mikro-orm/core';
 import { ApiHideProperty } from '@nestjs/swagger';
 import { Exclude } from 'class-transformer';
@@ -28,18 +26,18 @@ import {
 } from '.';
 
 @Entity()
-@Unique({ properties: ['email', 'username', 'phoneNo', 'userId'] })
 export class User {
   @PrimaryKey({ autoincrement: true, hidden: true })
   id?: number;
 
-  @Property({ type: 'uuid' })
+  @Property({ type: 'uuid', index: true })
   userId?: string = crypto.randomUUID();
 
-  @Property()
+
+  @Property({ unique: true})
   email!: string;
 
-  @Property({ length: 30, groups: ['public'] })
+  @Property({ unique: true, length: 30, groups: ['public'] })
   username!: string;
 
   @Exclude()
@@ -53,7 +51,7 @@ export class User {
   @Property({ length: 50, groups: ['public'] })
   lastName?: string;
 
-  @Property({ length: 15 })
+  @Property({ length: 15, unique: true })
   phoneNo?: string;
 
   @Property({ groups: ['public'] })

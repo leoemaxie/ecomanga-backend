@@ -20,7 +20,7 @@ export class MailService {
       template: './welcome-user',
       context: {
         name: `${payload.user.firstName} ${payload.user.lastName}`,
-        otp: payload.token.token,
+        otp: payload.token.otp,
         expiresAt: this.formatDate(payload.token.expiresAt),
       },
     });
@@ -34,7 +34,7 @@ export class MailService {
       template: './password-reset',
       context: {
         name: `${payload.user.firstName} ${payload.user.lastName}`,
-        otp: payload.token.token,
+        otp: payload.token.otp,
         expiresAt: this.formatDate(payload.token.expiresAt),
       },
     });

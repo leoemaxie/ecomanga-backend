@@ -9,10 +9,13 @@ import { ConfigService } from '@nestjs/config';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { UserService } from '../user/user.service';
 import {
+  ForgotPasswordDto,
   LoginDto,
   LoginResponseDto,
   LogoutDto,
   RefreshResponseDto,
+  ResetPasswordDto,
+  VerifyEmailDto,
 } from './dto';
 import { Account, TokenType } from 'src/common/constants';
 import { PasswordResetEvent, UserLoggedInEvent } from 'src/common/events';
@@ -99,7 +102,8 @@ export class AuthService {
     return user;
   }
 
-  async requestPasswordReset(email: string) {
+  async forgotPassword(dto: ForgotPasswordDto) {
+    const { email } = dto;
     const user = await this.userService.findByEmail(email);
     if (!user) {
       throw new NotFoundException('User not found');
@@ -108,9 +112,8 @@ export class AuthService {
     const token = new Token(
       user,
       TokenType.PASSWORD_RESET,
-      new Date(Date.now() + 1000 * 60 * 60 * 3),
       this.jwtService.sign(
-        { sub: user.userId },
+        { userId: user.userId, email: user.email },
         {
           secret: this.configService.get('JWT_PASSWORD_RESET_SECRET'),
           expiresIn: '3h',
@@ -118,31 +121,61 @@ export class AuthService {
       ),
     );
     await this.em.persistAndFlush(token);
-    this.eventEmitter.emit(
+    this.eventEmitter.emitAsync(
       Account.PASSWORD_RESET,
       new PasswordResetEvent(user, token),
     );
   }
 
-  async resetPassword(token: string, password: string) {
+  async resetPassword(dto: ResetPasswordDto) {
+    const { email, otp, password } = dto;
     const tokenEntity = await this.em.findOne(Token, {
-      token,
+      otp,
       type: TokenType.PASSWORD_RESET,
+      user: { email },
     });
     if (!tokenEntity || tokenEntity.expiresAt < new Date()) {
       throw new NotFoundException('Token not found or expired');
     }
-    const userId = this.jwtService.verify(tokenEntity.jwt, {
-      secret: this.configService.get('JWT_PASSWORD_RESET_SECRET'),
-    }).sub;
-    if (!userId) {
-      throw new UnauthorizedException('Invalid token ');
-      tokenEntity.count += 1;
+
+    if (tokenEntity.count > +5) {
+      this.em.removeAndFlush(tokenEntity);
     }
+
+    const { userId, email: jwtEmail } = this.jwtService.verify(
+      tokenEntity.token,
+      {
+        secret: this.configService.get('JWT_PASSWORD_RESET_SECRET'),
+      },
+    );
+
+    if (!userId || jwtEmail !== email) {
+      tokenEntity.count += 1;
+      throw new UnauthorizedException('Invalid token ');
+    }
+
     const user = await this.userService.findById(userId);
     user.password = password;
     this.em.remove(tokenEntity);
     this.em.persist(user);
     await this.em.flush();
   }
+
+  async verifyEmail(dto: VerifyEmailDto) {
+    const { email, otp } = dto;
+    const tokenEntity = await this.em.findOne(Token, {
+      otp,
+      type: TokenType.EMAIL_VERIFICATION,
+      user: { email },
+    });
+    if (!tokenEntity || tokenEntity.expiresAt < new Date()) {
+      throw new NotFoundException('Token not found or expired');
+    }
+
+    const user = await this.userService.findByEmail(email);
+    user.isVerified = true;
+    this.em.remove(tokenEntity);
+    this.em.persist(user);
+    await this.em.flush();
+  } 
 }
