@@ -3,14 +3,12 @@ import { EntityManager, Transactional } from '@mikro-orm/postgresql';
 import { HelperService } from 'src/common/services';
 import { UserService } from 'src/user/user.service';
 import { Badge, Follower, User, UserBadge } from 'src/entities';
-import { PostService } from 'src/post/post.service';
 
 @Injectable()
 export class ProfileService {
   constructor(
     private readonly em: EntityManager,
     private readonly hs: HelperService,
-    private readonly postService: PostService,
     private readonly userService: UserService,
   ) {}
 
@@ -22,12 +20,27 @@ export class ProfileService {
     return user.following.getItems();
   }
 
-  async follow(user: User, userId: string) {
-    const userToFollow = await this.userService.findById(userId);
+  async follow(user: User, username: string) {
+    const userToFollow = await this.userService.findByUsername(username);
     const newFollower = new Follower(user, userToFollow);
     user.following.add(newFollower);
     await this.em.flush();
     return newFollower;
+  }
+
+  async unfollow(user: User, username: string) {
+    const userToUnfollow = await this.userService.findByUsername(username);
+    const follower = user.following
+      .getItems()
+      .find((f) => f.following.id === userToUnfollow.id);
+
+    if (!follower) {
+      throw new NotFoundException('User not found');
+    }
+
+    user.following.remove(follower);
+    await this.em.flush();
+    return follower;
   }
 
   async getBadges(user: User) {
@@ -76,7 +89,7 @@ export class ProfileService {
     return data;
   }
 
-  async getJoinedCommunities(user: User) {
-    return user.communities.getItems();
+  async getChallenges(user: User) {
+    return user.challenges.getItems();
   }
 }

@@ -23,8 +23,8 @@ export class PostService {
     return post;
   }
 
-  async findAll(): Promise<Post[]> {
-    return this.em.find(Post, {});
+  async findAll(userId?: number): Promise<Post[]> {
+    return this.em.find(Post, userId ? { author: userId } : {});
   }
 
   async findOne(id: number): Promise<Post> {

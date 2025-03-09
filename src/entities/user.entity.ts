@@ -24,6 +24,7 @@ import {
   ShippingAddress,
   SocialAccount,
   UserBadge,
+  UserChallenge,
 } from '.';
 
 @Entity()
@@ -108,6 +109,9 @@ export class User {
 
   @OneToMany(() => SocialAccount, (sa) => sa.user)
   socialAccounts = new Collection<SocialAccount>(this);
+
+  @OneToMany(() => UserChallenge, (uc) => uc.user)
+  challenges = new Collection<UserChallenge>(this);
 
   @BeforeCreate()
   @BeforeUpdate()

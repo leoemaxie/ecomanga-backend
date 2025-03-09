@@ -91,6 +91,10 @@ export class UserService {
     return this.em.findOne(User, { email });
   }
 
+  async findByUsername(username: string): Promise<User> {
+    return this.em.findOneOrFail(User, { username });
+  }
+
   async findAll(req: Request, query: UserQueryDto) {
     const [items, total] = await this.em.findAndCount(
       User,

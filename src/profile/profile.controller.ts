@@ -7,20 +7,36 @@ import {
   Param,
   Delete,
   UploadedFile,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { Multer } from 'multer';
-import { User } from 'src/common/decorators';
-import { User as UserEntity } from 'src/entities';
+import { ApiPaginatedResponse, User } from 'src/common/decorators';
+import {
+  Community,
+  Follower,
+  Payment,
+  PaymentMethod,
+  Post as PostEntity,
+  ShippingAddress,
+  SocialAccount,
+  UserBadge,
+  User as UserEntity,
+} from 'src/entities';
 import { ProfileService } from './profile.service';
+import { PostService } from 'src/post/post.service';
 import { UserService } from 'src/user/user.service';
+import { PaymentService } from 'src/payment/payment.service';
 import { FileValidator } from 'src/common/utils';
 import { FileUpload, NoContent, ApiDataResponse } from 'src/common/decorators';
+import { AddPaymentMethodDto, UpdatePaymentMethodDto } from 'src/payment/dto';
 
 @Controller('profile')
 export class ProfileController {
   constructor(
     private readonly profileService: ProfileService,
+    private readonly paymentService: PaymentService,
+    private readonly postService: PostService,
     private readonly userService: UserService,
   ) {}
 
@@ -51,5 +67,127 @@ export class ProfileController {
   })
   removePicture(@User() user: UserEntity) {
     return this.userService.removePicture(user);
+  }
+
+  @Get('posts')
+  @ApiOperation({ summary: 'Get all posts by the user' })
+  @ApiPaginatedResponse(PostEntity)
+  getPosts(@User('id') userId: number) {
+    return this.postService.findAll(userId);
+  }
+
+  @Get('following')
+  @ApiOperation({ summary: 'Get all users followed by the user' })
+  @ApiPaginatedResponse(UserEntity)
+  getFollowing(@User() user: UserEntity) {
+    return this.profileService.getFollowing(user);
+  }
+
+  @Get('followers')
+  @ApiOperation({ summary: 'Get all followers of the user' })
+  @ApiPaginatedResponse(UserEntity)
+  getFollowers(@User() user: UserEntity) {
+    return this.profileService.getFollowers(user);
+  }
+
+  @Post('follow/:username')
+  @ApiOperation({ summary: 'Follow a user' })
+  @ApiDataResponse(Follower)
+  followUser(@User() user: UserEntity, @Param('username') username: string) {
+    return this.profileService.follow(user, username);
+  }
+
+  @Delete('unfollow/:username')
+  @ApiOperation({ summary: 'Unfollow a user' })
+  @ApiDataResponse(Follower)
+  unfollowUser(@User() user: UserEntity, @Param('username') username: string) {
+    return this.profileService.unfollow(user, username);
+  }
+
+  @Get('badges')
+  @ApiOperation({ summary: 'Get all badges of the user' })
+  @ApiPaginatedResponse(UserBadge)
+  getBadges(@User() user: UserEntity) {
+    return this.profileService.getBadges(user);
+  }
+
+  @Post('payment/method')
+  @ApiOperation({ summary: 'Add a payment method' })
+  @ApiPaginatedResponse(PaymentMethod)
+  addPaymentMethod(@User() user: UserEntity, @Body() dto: AddPaymentMethodDto) {
+    return this.paymentService.addPaymentMethod(dto, user);
+  }
+
+  @Get('payment/method')
+  @ApiOperation({ summary: 'Get all payment methods' })
+  @ApiDataResponse(PaymentMethod)
+  getPaymentMethods(@User('id') userId: number) {
+    return this.paymentService.getPaymentMethods(userId);
+  }
+
+  @Get('payment/method/:id')
+  @ApiOperation({ summary: 'Get a payment method' })
+  @ApiDataResponse(PaymentMethod)
+  getPaymentMethod(
+    @Param('id', ParseIntPipe) id: number,
+    @User('id') userId: number,
+  ) {
+    return this.paymentService.getPaymentMethod(id, userId);
+  }
+
+  @Delete('payment/method/:id')
+  @ApiOperation({ summary: 'Remove a payment method' })
+  @ApiDataResponse(PaymentMethod)
+  removePaymentMethod(
+    @Param('id', ParseIntPipe) id: number,
+    @User('id') userId: number,
+  ) {
+    return this.paymentService.removePaymentMethod(id, userId);
+  }
+
+  @Get('communities')
+  @ApiOperation({ summary: 'Get all communities joined by the user' })
+  @ApiPaginatedResponse(Community)
+  getCommunities(@User() user: UserEntity) {
+    return this.profileService.getCommunities(user);
+  }
+
+  @Get('challenge')
+  @ApiOperation({ summary: 'Get all challenges created by the user' })
+  @ApiPaginatedResponse(Community)
+  getChallenges(@User() user: UserEntity) {
+    return this.profileService.getChallenges(user);
+  }
+
+  @Get('social-accounts')
+  @ApiOperation({ summary: 'Get all social accounts of the user' })
+  @ApiPaginatedResponse(SocialAccount)
+  getSocialAccounts(@User() user: UserEntity) {
+    return this.profileService.getSocialAccounts(user);
+  }
+
+  @Patch('payment/method/:id')
+  @ApiOperation({ summary: 'Update a payment method' })
+  @ApiDataResponse(PaymentMethod)
+  updatePaymentMethod(
+    @Param('id', ParseIntPipe) id: number,
+    @User('id') userId: number,
+    @Body() dto: UpdatePaymentMethodDto,
+  ) {
+    return this.paymentService.updatePaymentMethod(id, dto, userId);
+  }
+
+  @Get('payment/invoices')
+  @ApiOperation({ summary: 'Get all invoices' })
+  @ApiPaginatedResponse(Payment)
+  getInvoices(@User('id') userId: number) {
+    return this.paymentService.findAll(userId);
+  }
+
+  @Get('address/shipping')
+  @ApiOperation({ summary: 'Get the shipping address' })
+  @ApiPaginatedResponse(ShippingAddress)
+  getShippingAddress(@User() user: UserEntity) {
+    return this.profileService.getShippingAddresses(user);
   }
 }

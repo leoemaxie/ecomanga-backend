@@ -1,4 +1,4 @@
-import { Entity, ManyToMany, Property } from '@mikro-orm/core';
+import { Entity, ManyToOne, Property } from '@mikro-orm/core';
 import { Base } from './base.entity';
 import { User } from './user.entity';
 
@@ -10,6 +10,6 @@ export class UserChallenge extends Base {
   @Property()
   completed!: boolean;
 
-  @ManyToMany()
+  @ManyToOne()
   user!: User;
 }
