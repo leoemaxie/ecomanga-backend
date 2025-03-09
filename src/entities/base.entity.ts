@@ -1,5 +1,5 @@
 import { BaseEntity, Filter, Property } from '@mikro-orm/core';
-import { timePeriodFilters } from 'src/common/constants';
+import { timePeriodFilters } from '../common/constants';
 
 timePeriodFilters.forEach((filter) => Filter(filter));
 @Filter({ name: 'soft-delete', cond: { deletedAt: null } })

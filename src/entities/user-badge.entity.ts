@@ -11,7 +11,7 @@ export class UserBadge extends Base {
   user: User;
 
   @Property()
-  visible?: true;
+  visible?: boolean = true;
 
   constructor(user: User, badge: Badge) {
     super();

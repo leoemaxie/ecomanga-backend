@@ -1,7 +1,7 @@
 import { Entity, Enum, ManyToOne, Property } from '@mikro-orm/core';
 import { Base } from './base.entity';
 import { User } from './user.entity';
-import { Priority } from 'src/common/constants';
+import { Priority } from '../common/constants';
 
 @Entity()
 export class Activity extends Base {

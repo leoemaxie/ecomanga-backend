@@ -4,18 +4,13 @@ import { HelperService } from 'src/common/services';
 import { MappedData } from 'src/common/dto';
 import { PaymentMethod, User } from 'src/entities';
 import { AddPaymentMethodDto, GetPaymentMethodDto } from './dto';
-import Stripe from 'stripe';
 
 @Injectable()
 export class PaymentService {
-  private readonly stripe: Stripe;
-
   constructor(
     private readonly em: EntityManager,
     private readonly hs: HelperService,
-  ) {
-    this.stripe = new Stripe(process.env.STRIPE_API_KEY);
-  }
+  ) {}
 
   async addPaymentMethod(
     dto: AddPaymentMethodDto,
@@ -45,15 +40,5 @@ export class PaymentService {
       user: user.id,
     });
     return this.hs.mapData(paymentMethod);
-  }
-
-  async getProducts(): Promise<Stripe.Product[]> {
-    const products = await this.stripe.products.list();
-    return products.data;
-  }
-
-  async getCustomers(): Promise<Stripe.Customer[]> {
-    const customers = await this.stripe.customers.list();
-    return customers.data;
   }
 }
