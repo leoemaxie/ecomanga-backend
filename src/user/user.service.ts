@@ -50,7 +50,7 @@ export class UserService {
       Account.CREATED,
       new AccountCreatedEvent(user, token),
     );
-    return user;
+    return this.hs.mapData(user);
   }
 
   async createSocialUser(user: any): Promise<User> {

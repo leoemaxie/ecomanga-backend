@@ -7,13 +7,13 @@ import {
   Property,
 } from '@mikro-orm/core';
 import { Base } from './base.entity';
-import { OrderItem, PaymentMethod, ShippingAddress } from '.';
+import { OrderItem, PaymentMethod, ShippingAddress, User } from '.';
 import { OrderStatus } from '../common/constants';
 
 @Entity()
 export class Order extends Base {
-  @Property()
-  userId!: number;
+  @ManyToOne()
+  user!: User;
 
   @Property()
   totalPrice!: number;

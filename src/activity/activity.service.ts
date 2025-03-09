@@ -8,6 +8,9 @@ import {
   DeleteActivityQueryDto,
   GetActivityDto,
 } from './dto';
+import { OnEvent } from '@nestjs/event-emitter';
+import { Account } from 'src/common/constants';
+import { UserLoggedInEvent } from 'src/common/events';
 
 @Injectable()
 export class ActivityService {
@@ -16,10 +19,14 @@ export class ActivityService {
     private readonly hs: HelperService,
   ) {}
 
+  @OnEvent(Account.LOGGEDIN)
+  async createActivity(payload: UserLoggedInEvent) {
+    const activity = new Activity(payload);
+    await this.em.persistAndFlush(activity);
+  }
+
   async getActivity(id: number, userId: number): Promise<MappedData<Activity>> {
-    const activity = await this.em.findOne(Activity, id, {
-      fields: Object.keys(GetActivityDto) as never[],
-    });
+    const activity = await this.em.findOne(Activity, id, {});
     this.hs.verifyOwnership(
       Activity,
       userId,
@@ -36,11 +43,7 @@ export class ActivityService {
     const options = period
       ? { filters: [period], fields: Object.keys(GetActivityDto) as never[] }
       : {};
-    const activities = await this.em.find(
-      Activity,
-      { user: userId, ...rest },
-      options,
-    );
+    const activities = await this.em.find(Activity, { user: userId }, options);
     return this.hs.mapData(activities);
   }
 

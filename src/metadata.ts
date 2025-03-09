@@ -536,7 +536,10 @@ export default async () => {
           import('./entities/order.entity'),
           {
             Order: {
-              userId: { required: true, type: () => Number },
+              user: {
+                required: true,
+                type: () => t['./entities/user.entity'].User,
+              },
               totalPrice: { required: true, type: () => Number },
               status: {
                 required: false,
@@ -665,10 +668,12 @@ export default async () => {
           {
             Token: {
               token: { required: false, type: () => String },
+              jwt: { required: false, type: () => String },
               type: {
                 required: true,
                 enum: t['./common/constants/index'].TokenType,
               },
+              count: { required: false, type: () => Number, default: 0 },
               expiresAt: { required: true, type: () => Date },
               user: {
                 required: true,
@@ -724,6 +729,84 @@ export default async () => {
             },
           },
         ],
+        [
+          import('./activity/dto/activity-query.dto'),
+          {
+            GetActivityQueryDto: {
+              name: { required: false, type: () => String },
+              priority: {
+                required: false,
+                enum: t['./common/constants/index'].Priority,
+              },
+              date: { required: false, type: () => Date },
+              period: {
+                required: false,
+                enum: t['./common/constants/filter'].TimePeriod,
+              },
+            },
+            DeleteActivityQueryDto: {},
+          },
+        ],
+        [
+          import('./activity/dto/get-activity.dto'),
+          {
+            GetActivityDto: {
+              id: { required: true, type: () => Number },
+              name: { required: true, type: () => String },
+              description: { required: true, type: () => String },
+              priority: {
+                required: true,
+                enum: t['./common/constants/index'].Priority,
+              },
+              createdAt: { required: true, type: () => Date },
+              updatedAt: { required: true, type: () => Date },
+            },
+          },
+        ],
+        [
+          import('./activity/dto/list-activity.dto'),
+          {
+            ListActivityDto: {
+              id: { required: true, type: () => String },
+              name: { required: true, type: () => String },
+              description: { required: true, type: () => String },
+              priority: {
+                required: true,
+                enum: t['./common/constants/index'].Priority,
+              },
+              createdAt: { required: true, type: () => Date },
+              updatedAt: { required: true, type: () => Date },
+            },
+          },
+        ],
+        [
+          import('./product/dto/create-product.dto'),
+          {
+            CreateProductDto: {
+              name: { required: true, type: () => String },
+              description: { required: true, type: () => String },
+              price: { required: true, type: () => Number, minimum: 0 },
+              image: { required: true, type: () => String },
+              category: { required: true, type: () => String },
+              stock: { required: true, type: () => Number, minimum: 0 },
+              rating: { required: false, type: () => Number, minimum: 0 },
+            },
+          },
+        ],
+        [import('./product/dto/update-product.dto'), { UpdateProductDto: {} }],
+        [
+          import('./product/dto/product-query.dto'),
+          {
+            ProductQueryDto: {
+              name: { required: false, type: () => String },
+              description: { required: false, type: () => String },
+              price: { required: false, type: () => Number, minimum: 1 },
+              quantity: { required: false, type: () => Number, minimum: 1 },
+            },
+          },
+        ],
+        [import('./product/dto/list-product.dto'), { ListProductDto: {} }],
+        [import('./product/dto/get-product.dto'), { GetProductDto: {} }],
         [
           import('./user/dto/create-user.dto'),
           {
@@ -1050,84 +1133,6 @@ export default async () => {
           { UpdateCommunityDto: {} },
         ],
         [
-          import('./product/dto/create-product.dto'),
-          {
-            CreateProductDto: {
-              name: { required: true, type: () => String },
-              description: { required: true, type: () => String },
-              price: { required: true, type: () => Number, minimum: 0 },
-              image: { required: true, type: () => String },
-              category: { required: true, type: () => String },
-              stock: { required: true, type: () => Number, minimum: 0 },
-              rating: { required: false, type: () => Number, minimum: 0 },
-            },
-          },
-        ],
-        [import('./product/dto/update-product.dto'), { UpdateProductDto: {} }],
-        [
-          import('./activity/dto/activity-query.dto'),
-          {
-            GetActivityQueryDto: {
-              name: { required: false, type: () => String },
-              priority: {
-                required: false,
-                enum: t['./common/constants/index'].Priority,
-              },
-              date: { required: false, type: () => Date },
-              period: {
-                required: false,
-                enum: t['./common/constants/filter'].TimePeriod,
-              },
-            },
-            DeleteActivityQueryDto: {},
-          },
-        ],
-        [
-          import('./activity/dto/get-activity.dto'),
-          {
-            GetActivityDto: {
-              id: { required: true, type: () => Number },
-              name: { required: true, type: () => String },
-              description: { required: true, type: () => String },
-              priority: {
-                required: true,
-                enum: t['./common/constants/index'].Priority,
-              },
-              createdAt: { required: true, type: () => Date },
-              updatedAt: { required: true, type: () => Date },
-            },
-          },
-        ],
-        [
-          import('./activity/dto/list-activity.dto'),
-          {
-            ListActivityDto: {
-              id: { required: true, type: () => String },
-              name: { required: true, type: () => String },
-              description: { required: true, type: () => String },
-              priority: {
-                required: true,
-                enum: t['./common/constants/index'].Priority,
-              },
-              createdAt: { required: true, type: () => Date },
-              updatedAt: { required: true, type: () => Date },
-            },
-          },
-        ],
-        [
-          import('./product/dto/product-query.dto'),
-          {
-            ProductQueryDto: {
-              name: { required: false, type: () => String },
-              description: { required: false, type: () => String },
-              price: { required: false, type: () => Number, minimum: 1 },
-              quantity: { required: false, type: () => Number, minimum: 1 },
-            },
-          },
-        ],
-        [import('./product/dto/list-product.dto'), { ListProductDto: {} }],
-        [import('./product/dto/get-product.dto'), { GetProductDto: {} }],
-        [
           import('./community/dto/community-query.dto'),
           {
             CommunityQueryDto: {
@@ -1180,6 +1185,30 @@ export default async () => {
           },
         ],
         [
+          import('./activity/activity.controller'),
+          {
+            ActivityController: {
+              findAll: {},
+              findOne: {},
+              remove: {},
+              removeAll: {},
+            },
+          },
+        ],
+        [
+          import('./product/product.controller'),
+          {
+            ProductController: {
+              create: {},
+              update: {},
+              findAll: {},
+              findOne: {},
+              remove: {},
+              removeAll: {},
+            },
+          },
+        ],
+        [
           import('./auth/auth.controller'),
           {
             AuthController: {
@@ -1188,7 +1217,7 @@ export default async () => {
               facebookAuth: {},
               login: { type: t['./auth/dto/login.dto'].LoginResponseDto },
               logout: {},
-              register: { type: t['./entities/user.entity'].User },
+              register: {},
               refresh: { type: t['./auth/dto/refresh.dto'].RefreshResponseDto },
             },
           },
@@ -1214,6 +1243,10 @@ export default async () => {
               remove: {},
             },
           },
+        ],
+        [
+          import('./order/order.controller'),
+          { OrderController: { create: {} } },
         ],
         [
           import('./post/post.controller'),
@@ -1330,17 +1363,6 @@ export default async () => {
           },
         ],
         [
-          import('./activity/activity.controller'),
-          {
-            ActivityController: {
-              findAll: {},
-              findOne: {},
-              remove: {},
-              removeAll: {},
-            },
-          },
-        ],
-        [
           import('./community/community.controller'),
           {
             CommunityController: {
@@ -1354,19 +1376,6 @@ export default async () => {
               leave: {},
               getMembers: {},
               getMember: {},
-            },
-          },
-        ],
-        [
-          import('./product/product.controller'),
-          {
-            ProductController: {
-              create: {},
-              update: {},
-              findAll: {},
-              findOne: {},
-              remove: {},
-              removeAll: {},
             },
           },
         ],

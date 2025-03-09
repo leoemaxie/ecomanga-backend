@@ -1,5 +1,6 @@
 export enum Account {
   CREATED = 'created',
+  LOGGEDIN = 'logged_in',
   PASSWORD_RESET = 'password_reset',
 }
 

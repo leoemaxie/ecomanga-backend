@@ -17,10 +17,8 @@ export class Activity extends Base {
   @ManyToOne()
   user!: User;
 
-  constructor(name: string, description: string, user: User) {
+  constructor(partial: Partial<Activity>) {
     super();
-    this.name = name;
-    this.description = description;
-    this.user = user;
+    Object.assign(this, partial);
   }
 }

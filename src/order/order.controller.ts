@@ -7,9 +7,11 @@ import {
   Param,
   Delete,
 } from '@nestjs/common';
-import { ApiBearerAuth } from '@nestjs/swagger';
-import { ApiException } from 'src/common/decorators';
+import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import { ApiDataResponse, ApiException, User } from 'src/common/decorators';
 import { OrderService } from './order.service';
+import { CreateOrderDto } from './dto';
+import { Order, User as UserEntity } from 'src/entities';
 
 @Controller('order')
 @ApiBearerAuth()
@@ -17,28 +19,10 @@ import { OrderService } from './order.service';
 export class OrderController {
   constructor(private readonly orderService: OrderService) {}
 
-  // @Post()
-  // create(@Body() createOrderDto: CreateOrderDto) {
-  //   return this.orderService.create(createOrderDto);
-  // }
-
-  // @Get()
-  // findAll() {
-  //   return this.orderService.findAll();
-  // }
-
-  // @Get(':id')
-  // findOne(@Param('id') id: string) {
-  //   return this.orderService.findOne(+id);
-  // }
-
-  // @Patch(':id')
-  // update(@Param('id') id: string, @Body() updateOrderDto: UpdateOrderDto) {
-  //   return this.orderService.update(+id, updateOrderDto);
-  // }
-
-  // @Delete(':id')
-  // remove(@Param('id') id: string) {
-  //   return this.orderService.remove(+id);
-  // }
+  @Post()
+  @ApiOperation({ summary: 'Create an order' })
+  @ApiDataResponse(Order)
+  create(@User() user: UserEntity, @Body() dto: CreateOrderDto) {
+    return this.orderService.create(dto, user);
+  }
 }

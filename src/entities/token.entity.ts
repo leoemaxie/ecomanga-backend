@@ -7,10 +7,16 @@ import { TokenType } from '../common/constants';
 @Entity()
 export class Token extends Base {
   @Property()
-  token?: string = generateToken();
+  token?: string = this.generateToken();
+
+  @Property()
+  jwt?: string;
 
   @Enum()
   type!: TokenType;
+
+  @Property()
+  count?: number = 0;
 
   @Property()
   expiresAt!: Date;
@@ -18,19 +24,21 @@ export class Token extends Base {
   @ManyToOne({ deleteRule: 'cascade' })
   user!: User;
 
+  private generateToken() {
+    const digest = crypto.randomBytes(4).toString('hex');
+    return (parseInt(digest, 16) % 1000000).toString().padStart(6, '0');
+  }
+
   constructor(
     user: User,
     type: TokenType,
     expiresAt: Date = new Date(Date.now() + 1000 * 60 * 60 * 24),
+    jwt?: string,
   ) {
     super();
     this.user = user;
     this.type = type;
+    this.jwt = jwt;
     this.expiresAt = expiresAt;
   }
-}
-
-function generateToken() {
-  const digest = crypto.randomBytes(4).toString('hex');
-  return (parseInt(digest, 16) % 1000000).toString().padStart(6, '0');
 }

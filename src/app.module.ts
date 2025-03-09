@@ -5,6 +5,8 @@ import { HealthModule } from './health/health.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
+import { ActivityModule } from './activity/activity.module';
+import { ProductModule } from './product/product.module';
 import { AuthModule } from './auth/auth.module';
 import { UserModule } from './user/user.module';
 import { PaymentModule } from './payment/payment.module';
@@ -22,6 +24,7 @@ import { ChallengeModule } from './challenge/challenge.module';
 import { ProfileModule } from './profile/profile.module';
 import { HelperModule } from './common/services/helper/helper.module';
 import dbConfig from '../mikro-orm.config';
+import { Activity } from './entities';
 
 @Module({
   imports: [
@@ -41,6 +44,7 @@ import dbConfig from '../mikro-orm.config';
     EventEmitterModule.forRoot(),
     MikroOrmModule.forRoot(dbConfig),
     HelperModule.forRoot(),
+    ActivityModule,
     AuthModule,
     UserModule,
     PaymentModule,
@@ -52,6 +56,7 @@ import dbConfig from '../mikro-orm.config';
     LeaderboardModule,
     BadgeModule,
     ChallengeModule,
+    ProductModule,
     ProfileModule,
     HealthModule,
   ],

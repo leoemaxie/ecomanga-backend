@@ -23,18 +23,25 @@ export class OrderService {
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
-  // async create(dto: CreateOrderDto, user: User): Promise<MappedData<Order>> {
-  //   const cart = await this.em.findOneOrFail(Cart
-  //     , { id: dto.cartId, user: user.id }
-  //   );
-  //   const orderItem = new OrderItem({ product: cart.products.getItems()[0], quantity: 1 });
-  //   const order = new Order({ ...dto, user, items: [orderItem] });
-  //   await this.em.persistAndFlush(order);
+  async create(dto: CreateOrderDto, user: User): Promise<MappedData<Order>> {
+    const cart = await this.em.findOneOrFail(Cart, {
+      id: dto.cartId,
+      user: user.id,
+    });
+    const orderItem = new OrderItem({
+      product: cart.products.getItems()[0],
+      quantity: 1,
+    });
+    const order = new Order({ ...dto, user });
+    await this.em.persistAndFlush(order);
 
-  //   cart.products.removeAll();
-  //   await this.em.flush();
+    cart.products.removeAll();
+    await this.em.flush();
 
-  //   this.eventEmitter.emitAsync(OrderCreatedEvent.name, new OrderCreatedEvent(order));
-  //   return this.hs.mapData(order);
-  // }
+    this.eventEmitter.emitAsync(
+      OrderCreatedEvent.name,
+      new OrderCreatedEvent(order),
+    );
+    return this.hs.mapData(order);
+  }
 }
