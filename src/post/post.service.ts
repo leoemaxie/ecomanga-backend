@@ -24,7 +24,7 @@ export class PostService {
   }
 
   async findAll(userId?: number): Promise<Post[]> {
-    return this.em.find(Post, userId ? { author: userId } : {});
+    return this.em.find(Post, userId ? { author: userId } : {}, { populate: ['author.username'] });
   }
 
   async findOne(id: number): Promise<Post> {
