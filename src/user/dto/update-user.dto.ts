@@ -4,7 +4,7 @@ import { CreateUserDto } from './create-user.dto';
 import { Gender } from 'src/common/constants';
 
 export class UpdateUserDto extends PartialType(
-  OmitType(CreateUserDto, ['password', 'email', 'role']),
+  OmitType(CreateUserDto, ['password', 'email']),
 ) {
   @IsOptional()
   @IsDate()

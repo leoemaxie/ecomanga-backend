@@ -34,6 +34,7 @@ import {
   LogoutDto,
   RefreshDto,
   RefreshResponseDto,
+  ResendEmailDto,
   ResetPasswordDto,
   VerifyEmailDto,
 } from './dto';
@@ -96,11 +97,18 @@ export class AuthController {
     return this.authService.refresh(refreshDto.refreshToken);
   }
 
-  @Post('verify-email')
+  @Post('email/verify')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Verify email' })
   verifyEmail(@Body() dto: VerifyEmailDto) {
     return this.authService.verifyEmail(dto);
+  }
+
+  @Post('email/resend')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Resend verification email' })
+  resendEmail(@Body() dto: ResendEmailDto) {
+    return this.authService.requestEmailVerification(dto.email);
   }
 
   @Post('password/forgot')

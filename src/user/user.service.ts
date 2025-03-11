@@ -1,4 +1,8 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   EntityManager,
@@ -36,20 +40,18 @@ export class UserService {
       email: dto.email,
       username: dto.username,
       phoneNo: dto.phoneNo,
-      });
+    });
 
-      if (duplicateFields.length) {
+    if (duplicateFields.length) {
       throw new ConflictException(
         duplicateFields.map((field) => `${field} already exists`),
       );
     }
     const user = new User(dto);
-    const token = new Token(
+    const token = new Token({
       user,
-      TokenType.EMAIL_VERIFICATION,
-      null,
-      new Date(Date.now() + 1000 * 60 * 60 * 3),
-    );
+      type: TokenType.EMAIL_VERIFICATION,
+    });
 
     await this.em.persistAndFlush([user, token]);
     this.eventEmitter.emitAsync(
@@ -65,15 +67,23 @@ export class UserService {
   }
 
   async update(
+    userId: string,
     user: User,
     updateUserDto: UpdateUserDto,
   ): Promise<MappedData<User>> {
+    if (user.userId !== userId) {
+      throw new ForbiddenException('You are not allowed to delete this user');
+    }
+
     this.em.assign(user, updateUserDto);
     await this.em.persistAndFlush(user);
     return this.hs.mapData(user);
   }
 
-  async remove(user: User): Promise<void> {
+  async remove(userId: string, user: User): Promise<void> {
+    if (user.userId !== userId) {
+      throw new ForbiddenException('You are not allowed to delete this user');
+    }
     //TODO: Anonymise user posts, comments, reactions
     await this.removePicture(user);
     this.em.remove(user);
@@ -156,7 +166,8 @@ export class UserService {
   }
 
   @Transactional()
-  async login(user: User, deviceId: number): Promise<User> {
+  async login(user: User, deviceId?: number): Promise<User> {
+    if (!deviceId) return user;
     let device = await this.em.findOne(LoginDevice, { user, id: deviceId });
     const userLogin = await this.em.findOne(UserLogin, { user });
 

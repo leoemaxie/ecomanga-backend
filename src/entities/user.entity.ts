@@ -33,8 +33,7 @@ export class User {
   @Property({ type: 'uuid', index: true })
   userId?: string = crypto.randomUUID();
 
-
-  @Property({ unique: true})
+  @Property({ unique: true })
   email!: string;
 
   @Property({ unique: true, length: 30, groups: ['public'] })

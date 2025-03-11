@@ -24,7 +24,6 @@ import { ChallengeModule } from './challenge/challenge.module';
 import { ProfileModule } from './profile/profile.module';
 import { HelperModule } from './common/services/helper/helper.module';
 import dbConfig from '../mikro-orm.config';
-import { Activity } from './entities';
 
 @Module({
   imports: [

@@ -4,11 +4,9 @@ import {
   IsAlpha,
   IsAlphanumeric,
   IsEmail,
-  IsEnum,
   IsMobilePhone,
   IsStrongPassword,
 } from 'class-validator';
-import { Role } from 'src/common/constants';
 
 export class CreateUserDto {
   @IsAlpha()
@@ -42,7 +40,4 @@ export class CreateUserDto {
 
   @IsMobilePhone()
   phoneNo!: string;
-
-  @IsEnum(Role)
-  role?: Role = Role.USER;
 }

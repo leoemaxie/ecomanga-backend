@@ -1,4 +1,8 @@
-export { AccountCreatedEvent, PasswordResetEvent } from './account.event';
+export {
+  AccountCreatedEvent,
+  AccountLoggedOutEvent,
+  PasswordResetEvent,
+} from './account.event';
 export {
   OrderCreatedEvent,
   OrderDeletedEvent,

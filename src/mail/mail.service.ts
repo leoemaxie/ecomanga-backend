@@ -20,8 +20,8 @@ export class MailService {
       template: './welcome-user',
       context: {
         name: `${payload.user.firstName} ${payload.user.lastName}`,
-        otp: payload.token.otp,
-        expiresAt: this.formatDate(payload.token.expiresAt),
+        otp: payload.token.numericOtp,
+        expiresAt: payload.token.formatExpiresAt({}),
       },
     });
   }
@@ -34,13 +34,13 @@ export class MailService {
       template: './password-reset',
       context: {
         name: `${payload.user.firstName} ${payload.user.lastName}`,
-        otp: payload.token.otp,
-        expiresAt: this.formatDate(payload.token.expiresAt),
+        otp: payload.token.numericOtp,
+        expiresAt: payload.token.formatExpiresAt({}),
       },
     });
   }
 
-  @OnEvent(OrderStatus.CREATED)
+  // @OnEvent(OrderStatus.CREATED)
   async sendOrderConfirmation(payload: OrderCreatedEvent) {
     await this.mailerService.sendMail({
       to: payload.order.user.email,
@@ -55,7 +55,7 @@ export class MailService {
     });
   }
 
-  @OnEvent(PaymentStatus.SUCCESS)
+  // @OnEvent(PaymentStatus.SUCCESS)
   async sendPaymentConfirmation(payload: PaymentCompletedEvent) {
     await this.mailerService.sendMail({
       to: payload.payment.user.email,

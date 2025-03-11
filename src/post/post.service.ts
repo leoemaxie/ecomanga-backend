@@ -28,7 +28,9 @@ export class PostService {
   }
 
   async findOne(id: number): Promise<Post> {
-    return this.em.findOne(Post, id);
+    const post = await this.em.findOne(Post, id, { populate: false });
+    if (!post) throw new NotFoundException('Post not found');
+    return post;
   }
 
   async update(id: number, userId: number, dto: UpdatePostDto): Promise<Post> {

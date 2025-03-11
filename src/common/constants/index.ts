@@ -2,6 +2,7 @@ export enum Account {
   CREATED = 'created',
   LOGGEDIN = 'logged_in',
   PASSWORD_RESET = 'password_reset',
+  LOGGED_OUT = 'logged_out',
 }
 
 export enum CartStatus {

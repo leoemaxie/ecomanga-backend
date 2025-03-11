@@ -26,23 +26,24 @@ import { UpdateUserDto, UserQueryDto } from './dto';
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
-  @Patch()
+  @Patch(':id')
   @ApiOperation({ summary: 'Update a user' })
   @ApiDataResponse(UserEntity)
   updateProfile(
+    @Param('id') id: string,
     @User() user: UserEntity,
     @Body() updateUserDto: UpdateUserDto,
   ) {
-    return this.userService.update(user, updateUserDto);
+    return this.userService.update(id, user, updateUserDto);
   }
 
-  @Delete()
+  @Delete(':id')
   @NoContent({
     summary: 'Delete a user',
     description: 'User deleted successfully',
   })
-  remove(@User() user: UserEntity) {
-    return this.userService.remove(user);
+  remove(@Param('id') id: string, @User() user: UserEntity) {
+    return this.userService.remove(id, user);
   }
 
   @Get()

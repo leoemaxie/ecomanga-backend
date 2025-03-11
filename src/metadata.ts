@@ -667,14 +667,13 @@ export default async () => {
           import('./entities/token.entity'),
           {
             Token: {
-              token: { required: false, type: () => String },
-              jwt: { required: false, type: () => String },
+              otp: { required: false, type: () => String },
               type: {
                 required: true,
                 enum: t['./common/constants/index'].TokenType,
               },
               count: { required: false, type: () => Number, default: 0 },
-              expiresAt: { required: true, type: () => Date },
+              expiresAt: { required: false, type: () => Date },
               user: {
                 required: true,
                 type: () => t['./entities/user.entity'].User,
@@ -821,10 +820,6 @@ export default async () => {
                 type: () => String,
                 format: 'mobile-phone',
               },
-              role: {
-                required: false,
-                enum: t['./common/constants/index'].Role,
-              },
             },
           },
         ],
@@ -880,8 +875,19 @@ export default async () => {
             LoginDto: {
               email: { required: true, type: () => String, format: 'email' },
               password: { required: true, type: () => String },
+              deviceId: {
+                required: false,
+                type: () => Number,
+                description:
+                  'The device ID to be used to identify the device.\nThis is optional.\nIf not provided, the device ID will be generated.',
+              },
             },
             LoginResponseDto: {
+              userId: {
+                required: true,
+                type: () => String,
+                description: 'The user ID.',
+              },
               accessToken: {
                 required: true,
                 type: () => String,
@@ -933,6 +939,20 @@ export default async () => {
             },
           },
         ],
+        [
+          import('./auth/dto/password.dto'),
+          {
+            ResetPasswordDto: {
+              otp: {
+                required: true,
+                type: () => String,
+                pattern: '/^[0-9]{6}$/',
+              },
+            },
+            ForgotPasswordDto: {},
+          },
+        ],
+        [import('./auth/dto/verify-email.dto'), { VerifyEmailDto: {} }],
         [
           import('./payment/dto/methods/add-payment-method.dto'),
           {
@@ -1142,12 +1162,12 @@ export default async () => {
           },
         ],
         [
-          import('./community/dto/get-community.dto'),
-          { GetCommunityDto: { id: { required: true, type: () => String } } },
-        ],
-        [
           import('./community/dto/list-community.dto'),
           { ListCommunityDto: {} },
+        ],
+        [
+          import('./community/dto/get-community.dto'),
+          { GetCommunityDto: { id: { required: true, type: () => String } } },
         ],
         [
           import('./notification/dto/get-notification.dto'),
@@ -1219,6 +1239,11 @@ export default async () => {
               logout: {},
               register: {},
               refresh: { type: t['./auth/dto/refresh.dto'].RefreshResponseDto },
+              verifyEmail: {},
+              forgotPassword: {},
+              resetPassword: {
+                type: t['./auth/dto/login.dto'].LoginResponseDto,
+              },
             },
           },
         ],
