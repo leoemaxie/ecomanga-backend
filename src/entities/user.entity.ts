@@ -27,6 +27,7 @@ import {
 
 @Entity()
 export class User {
+  @ApiHideProperty()
   @PrimaryKey({ autoincrement: true, hidden: true })
   id?: number;
 

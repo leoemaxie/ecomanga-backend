@@ -1,14 +1,19 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { EntityManager } from '@mikro-orm/postgresql';
+import { EntityManager, PopulateHint } from '@mikro-orm/postgresql';
 import { HelperService } from 'src/common/services';
 import { Comment, Post, Reaction, User } from 'src/entities';
+import { Request } from 'express';
 import {
   CreateCommentDto,
   CreatePostDto,
   CreateReactionDto,
+  GetPostDto,
+  ListPostDto,
+  PostQueryDto,
   UpdatePostDto,
   UpdateReactionDto,
 } from './dto';
+import { MappedData, PaginatedResponseDto } from 'src/common/dto';
 
 @Injectable()
 export class PostService {
@@ -23,19 +28,40 @@ export class PostService {
     return post;
   }
 
-  async findAll(userId?: number): Promise<Post[]> {
-    return this.em.find(Post, userId ? { author: userId } : {}, { populate: ['author.username'] });
+  async findAll(
+    req: Request,
+    query: PostQueryDto,
+    userId?: number,
+  ): Promise<PaginatedResponseDto<Post>> {
+    const fields = this.hs.mapDtoToFields(Post, ListPostDto);
+    const [posts, count] = await this.em.findAndCount(
+      Post,
+      {},
+      {
+        fields,
+        populate: ['author.username'],
+      },
+    );
+    return this.hs.paginate(
+      posts,
+      //this.hs.mapEntityToDto(posts, ListPostDto, { author: 'username' }),
+      this.hs.computePagination(req, query, count),
+    );
   }
 
-  async findOne(id: number): Promise<Post> {
-    const post = await this.em.findOne(Post, id, { populate: false });
+  async findOne(id: number): Promise<MappedData<GetPostDto>> {
+    const fields = this.hs.mapDtoToFields(Post, GetPostDto);
+    const post = await this.em.findOne(Post, id, {
+      fields,
+      populate: ['content', 'author.username'],
+    });
     if (!post) throw new NotFoundException('Post not found');
-    return post;
+    return this.hs.mapEntityToDto(post, GetPostDto, { author: 'username' });
   }
 
   async update(id: number, userId: number, dto: UpdatePostDto): Promise<Post> {
     const post = await this.em.findOne(Post, id);
-    this.hs.verifyOwnership<Post>(
+    this.hs.verifyOwnership(
       post,
       userId,
       (entity, userId) => entity.author.id === userId,
@@ -47,7 +73,7 @@ export class PostService {
 
   async remove(id: number, userId: number): Promise<void> {
     const post = await this.em.findOne(Post, id);
-    this.hs.verifyOwnership<Post>(
+    this.hs.verifyOwnership(
       post,
       userId,
       (entity, userId) => entity.author.id === userId,
@@ -75,8 +101,7 @@ export class PostService {
 
     if (!post) throw new NotFoundException('Post not found');
     const comment = new Comment(user, dto.content, postId, dto.parentId);
-    this.em.persist(comment);
-    await this.em.flush();
+    this.em.persistAndFlush(comment);
     return comment;
   }
 

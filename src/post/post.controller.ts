@@ -7,6 +7,8 @@ import {
   Param,
   Delete,
   ParseIntPipe,
+  Query,
+  Req,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import {
@@ -19,7 +21,6 @@ import {
 } from 'src/common/decorators';
 import {
   Comment as CommentEntity,
-  Post as PostEntity,
   Reaction as ReactionEntity,
   User as UserEntity,
 } from 'src/entities';
@@ -27,8 +28,12 @@ import {
   CreateCommentDto,
   CreatePostDto,
   CreateReactionDto,
+  GetPostDto,
+  ListPostDto,
+  PostQueryDto,
   UpdatePostDto,
 } from './dto';
+import { Request } from 'express';
 import { PostService } from './post.service';
 
 @Controller('post')
@@ -46,21 +51,21 @@ export class PostController {
 
   @Get()
   @ApiOperation({ summary: 'Get all posts' })
-  @ApiPaginatedResponse(PostEntity)
-  findAll() {
-    return this.postService.findAll();
+  @ApiPaginatedResponse(ListPostDto)
+  findAll(@Req() req: Request, @Query() query: PostQueryDto) {
+    return this.postService.findAll(req, query);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a post by id' })
-  @ApiDataResponse(PostEntity)
+  @ApiDataResponse(GetPostDto)
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.postService.findOne(id);
   }
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update a post by id' })
-  @ApiDataResponse(PostEntity)
+  @ApiDataResponse(GetPostDto)
   update(
     @Param('id', ParseIntPipe) id: number,
     @User('id') userId: number,
@@ -78,9 +83,9 @@ export class PostController {
     return this.postService.remove(id, userId);
   }
 
-  @Get(':slug')
+  @Get('slug/:slug')
   @ApiOperation({ summary: 'Get a post by slug' })
-  @ApiDataResponse(PostEntity)
+  @ApiDataResponse(GetPostDto)
   findBySlug(@Param('slug') slug: string) {
     return this.postService.findBySlug(slug);
   }
@@ -118,7 +123,7 @@ export class PostController {
 
   @Post(':id/reactions')
   @ApiOperation({ summary: 'React to a post' })
-  @ApiDataResponse(PostEntity)
+  @ApiDataResponse(ReactionEntity)
   react(
     @Param('id', ParseIntPipe) id: number,
     @User('id') userId: number,

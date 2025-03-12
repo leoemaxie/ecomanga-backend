@@ -27,7 +27,7 @@ export class Post extends Base {
   @Property()
   image?: string;
 
-  @ManyToOne()
+  @ManyToOne({})
   author!: User;
 
   // @OneToMany(() => Reaction, (reaction) => reaction.targetId)

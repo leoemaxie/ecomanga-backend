@@ -12,6 +12,8 @@ import {
   PaginationQueryDto,
   SearchQueryDto,
 } from '../../dto';
+import { EntityClass, EntityName, Loaded } from '@mikro-orm/core';
+import { User } from 'src/entities';
 
 @Injectable()
 export class HelperService {
@@ -125,5 +127,38 @@ export class HelperService {
       );
     }
     return true;
+  }
+
+  mapEntityToDto<K, T, U>(
+    entity: Loaded<K>,
+    dtoClass: new () => T,
+    relationships: Partial<Record<keyof T, keyof U | keyof User>> = {},
+  ): MappedData<T> {
+    const dto = new dtoClass();
+    Object.keys(dto).forEach((key) => {
+      if (entity.hasOwnProperty(key)) {
+        if (relationships && relationships[key]) {
+          dto[key] = entity[key][relationships[key]];
+        } else {
+          (dto as any)[key] = (entity as any)[key];
+        }
+      }
+    });
+    return this.mapData(dto);
+  }
+
+  mapDtoToFields<T, U>(
+    entityClass: EntityClass<T>,
+    dtoClass: new () => U,
+  ): any {
+    const dto = new dtoClass();
+    const fields: (keyof U | string)[] = [];
+
+    Object.keys(dto).forEach((key) => {
+      if (key in entityClass.prototype) {
+        fields.push(key as keyof U);
+      }
+    });
+    return fields;
   }
 }

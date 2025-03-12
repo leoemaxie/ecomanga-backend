@@ -2,6 +2,7 @@ import 'dotenv/config';
 import {
   defineConfig,
   GeneratedCacheAdapter,
+  LoadStrategy,
   Options,
 } from '@mikro-orm/postgresql';
 import { TsMorphMetadataProvider } from '@mikro-orm/reflection';
@@ -51,5 +52,6 @@ export default defineConfig({
   debug: true,
   extensions: [Migrator, EntityGenerator, SeedManager],
   metadataProvider: TsMorphMetadataProvider,
+  loadStrategy: LoadStrategy.JOINED,
   ...options,
 });

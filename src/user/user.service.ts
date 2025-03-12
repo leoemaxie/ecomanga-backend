@@ -2,6 +2,7 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
@@ -106,16 +107,30 @@ export class UserService {
     );
   }
 
-  async findById(userId: string): Promise<User | null> {
-    return this.em.findOne(User, { userId });
+  async findById(userId: string): Promise<User> {
+    return this.findByProperty('userId', userId);
   }
 
-  async findByEmail(email: string): Promise<User | null> {
-    return this.em.findOne(User, { email });
+  private async findByProperty(key: keyof User, value: string): Promise<User> {
+    const user = await this.em.findOne(
+      User,
+      { [key]: value },
+      { populate: false },
+    );
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return user;
   }
 
   async findByUsername(username: string): Promise<User> {
-    return this.em.findOneOrFail(User, { username });
+    return this.findByProperty('username', username);
+  }
+
+  async findByEmail(email: string): Promise<User> {
+    return this.findByProperty('email', email);
   }
 
   async findAll(req: Request, query: UserQueryDto) {

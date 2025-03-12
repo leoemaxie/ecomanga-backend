@@ -11,3 +11,8 @@ export class ResetPasswordDto extends PickType(CreateUserDto, [
 }
 
 export class ForgotPasswordDto extends PickType(CreateUserDto, ['email']) {}
+
+export class ForgotPasswordResponseDto {
+  message: string;
+  passwordResetCount: number;
+}

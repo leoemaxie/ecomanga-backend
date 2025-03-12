@@ -3,4 +3,8 @@ export { LoginDto, LoginResponseDto } from './login.dto';
 export { RefreshDto, RefreshResponseDto } from './refresh.dto';
 export { LogoutDto } from './logout.dto';
 export { ResendEmailDto, VerifyEmailDto } from './verify-email.dto';
-export { ForgotPasswordDto, ResetPasswordDto } from './password.dto';
+export {
+  ForgotPasswordDto,
+  ForgotPasswordResponseDto,
+  ResetPasswordDto,
+} from './password.dto';

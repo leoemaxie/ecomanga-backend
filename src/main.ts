@@ -5,6 +5,12 @@ import { AppModule } from './app.module';
 import { TrimPipe } from './common/pipes';
 import metadata from './metadata';
 
+declare global {
+  interface BigInt {
+    toJSON: () => number | string;
+  }
+}
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
@@ -26,6 +32,12 @@ async function bootstrap() {
       whitelist: true,
     }),
   );
+
+  BigInt.prototype.toJSON = function () {
+    const int = Number.parseInt(this.toString());
+    return int ?? this.toString();
+  };
+
   await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap();

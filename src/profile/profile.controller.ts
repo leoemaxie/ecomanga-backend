@@ -69,12 +69,12 @@ export class ProfileController {
     return this.userService.removePicture(user);
   }
 
-  @Get('posts')
-  @ApiOperation({ summary: 'Get all posts by the user' })
-  @ApiPaginatedResponse(PostEntity)
-  getPosts(@User('id') userId: number) {
-    return this.postService.findAll(userId);
-  }
+  // @Get('posts')
+  // @ApiOperation({ summary: 'Get all posts by the user' })
+  // getPosts(
+  //   @User('id') userId: number) {
+  //   return this.postService.findAll(req, query, userId);
+  // }
 
   @Get('following')
   @ApiOperation({ summary: 'Get all users followed by the user' })

@@ -1,4 +1,3 @@
-import { access } from 'fs';
 import { Token, User } from 'src/entities';
 
 export class AccountCreatedEvent {

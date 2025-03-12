@@ -15,6 +15,7 @@ import * as argon from 'argon2';
 import { UserService } from '../user/user.service';
 import {
   ForgotPasswordDto,
+  ForgotPasswordResponseDto,
   LoginDto,
   LoginResponseDto,
   LogoutDto,
@@ -29,7 +30,7 @@ import {
   PasswordResetEvent,
   UserLoggedInEvent,
 } from 'src/common/events';
-import { Token } from 'src/entities';
+import { Token, User } from 'src/entities';
 
 @Injectable()
 export class AuthService {
@@ -42,11 +43,29 @@ export class AuthService {
     private em: EntityManager,
   ) {}
 
-  async validateUser(email: string, password: string) {
+  private async getUserByEmail(email: string) {
     const user = await this.userService.findByEmail(email);
+    if (!user) throw new NotFoundException('User not found');
+    return user;
+  }
 
-    if (!user || !(await user.verifyPassword(password))) {
-      throw new UnauthorizedException();
+  private async generateTokens(user: User, deviceId: number) {
+    const payload = { sub: user.userId, role: user.role, device: deviceId };
+    const accessToken = this.jwtService.sign(payload, {
+      secret: this.configService.get('JWT_SECRET'),
+      expiresIn: this.configService.get('JWT_EXPIRATION_TIME') ?? '60m',
+    });
+    const refreshToken = this.jwtService.sign(payload, {
+      secret: this.configService.get('JWT_REFRESH_SECRET'),
+      expiresIn: this.configService.get('JWT_REFRESH_EXPIRATION_TIME') ?? '7d',
+    });
+    return { accessToken, refreshToken };
+  }
+
+  async validateUser(email: string, password: string) {
+    const user = await this.getUserByEmail(email);
+    if (!(await user.verifyPassword(password))) {
+      throw new UnauthorizedException('Invalid email address or password');
     }
     if (user.isBlockedUntil && user.isBlockedUntil > new Date()) {
       throw new UnauthorizedException('User is blocked');
@@ -57,73 +76,15 @@ export class AuthService {
   async login(loginDto: LoginDto): Promise<LoginResponseDto> {
     const user = await this.validateUser(loginDto.email, loginDto.password);
     await this.userService.login(user, loginDto.deviceId);
-    const payload = {
-      sub: user.userId,
-      role: user.role,
-      device: loginDto.deviceId,
-    };
-    const data = {
-      userId: user.userId,
-      accessToken: this.jwtService.sign(payload, {
-        secret: this.configService.get('JWT_SECRET'),
-        expiresIn: this.configService.get('JWT_EXPIRATION_TIME') ?? '60m',
-      }),
-      refreshToken: this.jwtService.sign(payload, {
-        secret: this.configService.get('JWT_REFRESH_SECRET'),
-        expiresIn:
-          this.configService.get('JWT_REFRESH_EXPIRATION_TIME') ?? '7d',
-      }),
-    };
-
+    const tokens = await this.generateTokens(user, loginDto.deviceId);
     this.eventEmitter.emitAsync(Account.LOGGEDIN, new UserLoggedInEvent(user));
-    this.eventEmitter.emitAsync('login.success', data);
-    this.cacheManager.set(
-      data.userId,
-      argon.hash(data.refreshToken),
+    this.eventEmitter.emitAsync('login.success', tokens);
+    await this.cacheManager.set(
+      user.userId,
+      argon.hash(tokens.refreshToken),
       60 * 60 * 24 * 7,
     );
-    return data;
-  }
-
-  @OnEvent('login.success')
-  async cacheRefreshToken(payload) {
-    const tokens =
-      (await this.cacheManager.get<string[]>(payload.userId)) || [];
-    tokens.push(await argon.hash(payload.refreshToken));
-    await this.cacheManager.set(payload.userId, tokens, 60 * 60 * 24 * 7);
-  }
-
-  private async verifyRefreshToken(refreshToken: string, userId: string) {
-    const token = await this.cacheManager.get<string[]>(userId);
-
-    for (const t of token) {
-      if (await argon.verify(t, refreshToken)) {
-        return t;
-      }
-    }
-
-    throw new UnauthorizedException('Invalid refresh token');
-  }
-
-  @OnEvent(Account.PASSWORD_RESET)
-  clearAllRefreshTokens(userId: string) {
-    this.cacheManager.del(userId);
-  }
-
-  @OnEvent(Account.LOGGED_OUT)
-  async clearRefreshToken(payload: AccountLoggedOutEvent) {
-    const hashedToken = await this.verifyRefreshToken(
-      payload.refreshToken,
-      payload.userId,
-    );
-    const tokens =
-      (await this.cacheManager.get<string[]>(payload.userId)) || [];
-    const index = tokens.indexOf(hashedToken);
-
-    if (index > -1) {
-      tokens.splice(index, 1);
-    }
-    await this.cacheManager.set(payload.userId, tokens, 60 * 60 * 24 * 7);
+    return { userId: user.userId, ...tokens };
   }
 
   async logout(logoutDto: LogoutDto) {
@@ -139,68 +100,44 @@ export class AuthService {
         secret: this.configService.get('JWT_REFRESH_SECRET'),
       });
       await this.verifyRefreshToken(refreshToken, sub);
-      const expirationTime =
-        this.configService.get('JWT_EXPIRATION_TIME') ?? 3600;
-      return {
-        accessToken: this.jwtService.sign(
-          { sub, role },
-          {
-            secret: this.configService.get('JWT_SECRET'),
-            expiresIn: expirationTime,
-          },
-        ),
-        expiresIn: expirationTime,
-      };
+      const expiresIn = this.configService.get('JWT_EXPIRATION_TIME') ?? 3600;
+      const accessToken = this.jwtService.sign(
+        { sub, role },
+        { secret: this.configService.get('JWT_SECRET'), expiresIn },
+      );
+      return { accessToken, expiresIn };
     } catch (error) {
-      throw error;
+      throw new UnauthorizedException('Invalid refresh token');
     }
   }
 
   async googleLogin(req) {
-    if (!req.user) {
-      return 'No user from google';
-    }
-
-    const user = await this.userService.findByEmail(req.user.email);
-    if (!user) {
-      return 'No user from google';
-    }
-
+    if (!req.user) return 'No user from google';
+    const user = await this.getUserByEmail(req.user.email);
     return user;
   }
 
-  async forgotPassword(dto: ForgotPasswordDto) {
-    const { email } = dto;
-    const user = await this.userService.findByEmail(email);
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-
+  async forgotPassword(
+    dto: ForgotPasswordDto,
+  ): Promise<ForgotPasswordResponseDto> {
+    const user = await this.getUserByEmail(dto.email);
     if (user.isBlockedUntil && user.isBlockedUntil > new Date()) {
       throw new UnauthorizedException('User is blocked');
     }
-
     if (!user.isVerified) {
       throw new BadRequestException('Email not verified');
     }
 
-    let count = 0;
     const existingToken = await this.em.findOne(Token, {
-      user: { email },
+      user: { email: dto.email },
       type: TokenType.PASSWORD_RESET,
     });
 
-    if (existingToken) {
-      count = existingToken.count;
-      this.em.remove(existingToken);
-    }
-
+    const count = existingToken ? existingToken.count : 0;
+    if (existingToken) this.em.remove(existingToken);
     if (count > 5) {
-      this.em.flush();
-      throw new BadRequestException({
-        message: 'Too many requests',
-        NextRetry: new Date(Date.now() + 1000 * 60 * 60),
-      });
+      await this.em.flush();
+      throw new BadRequestException('Too many requests');
     }
 
     const token = new Token({
@@ -214,62 +151,44 @@ export class AuthService {
       new PasswordResetEvent(user, token),
     );
 
-    return {
-      message: 'Password reset link sent',
-      passwordResetCount: count,
-    };
+    return { message: 'Password reset link sent', passwordResetCount: count };
   }
 
   async resetPassword(dto: ResetPasswordDto) {
-    const { email, otp, password } = dto;
     const token = await this.em.findOne(Token, {
       type: TokenType.PASSWORD_RESET,
-      user: { email },
+      user: { email: dto.email },
     });
 
     if (!token || token.expiresAt < new Date()) {
       throw new NotFoundException('Token not found or expired');
     }
-
-    if (!(await token.verifyOtp(otp))) {
+    if (!(await token.verifyOtp(dto.otp))) {
       throw new UnauthorizedException('Invalid OTP');
     }
 
-    token.user.password = password;
+    token.user.password = dto.password;
     await this.em.removeAndFlush(token);
     this.eventEmitter.emit(Account.PASSWORD_RESET, token.user.userId);
-    return this.login({ email, password });
+    return this.login({ email: dto.email, password: dto.password });
   }
 
   async requestEmailVerification(email: string) {
-    const user = await this.userService.findByEmail(email);
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-
+    const user = await this.getUserByEmail(email);
     if (user.isVerified) {
       throw new BadRequestException('Email already verified');
     }
 
-    let count = 0;
     const existingToken = await this.em.findOne(Token, {
       user: { email },
       type: TokenType.EMAIL_VERIFICATION,
     });
 
-    //Logic error. What if a user tries to verify their email more than 5 times? the token has been removed
-    //but the count is now 0
-    if (existingToken) {
-      count = existingToken.count;
-      this.em.remove(existingToken);
-    }
-
+    const count = existingToken ? existingToken.count : 0;
+    if (existingToken) this.em.remove(existingToken);
     if (count > 5) {
-      this.em.flush();
-      throw new BadRequestException({
-        message: 'Too many requests',
-        NextRetry: new Date(Date.now() + 1000 * 60 * 60),
-      });
+      await this.em.flush();
+      throw new BadRequestException('Too many requests');
     }
 
     const token = new Token({
@@ -277,7 +196,6 @@ export class AuthService {
       type: TokenType.EMAIL_VERIFICATION,
       count: count + 1,
     });
-
     await this.em.persistAndFlush(token);
     this.eventEmitter.emitAsync(
       Account.CREATED,
@@ -285,26 +203,65 @@ export class AuthService {
     );
   }
 
+  @OnEvent(Account.LOGGED_OUT)
+  async clearRefreshToken(payload: AccountLoggedOutEvent) {
+    const hashedToken = await this.verifyRefreshToken(
+      payload.refreshToken,
+      payload.userId,
+    );
+    const tokens =
+      (await this.cacheManager.get<string[]>(payload.userId)) || [];
+    const index = tokens.indexOf(hashedToken);
+    if (index > -1) tokens.splice(index, 1);
+    await this.cacheManager.set(
+      payload.userId,
+      tokens,
+      this.configService.get('JWT_REFRESH_EXPIRATION_TIME') ?? 60 * 60 * 24 * 7,
+    );
+  }
+
   async verifyEmail(dto: VerifyEmailDto) {
-    const { email, otp } = dto;
     const token = await this.em.findOne(Token, {
       type: TokenType.EMAIL_VERIFICATION,
-      user: { email },
+      user: { email: dto.email },
     });
 
     if (!token || token.expiresAt < new Date()) {
       throw new NotFoundException('Token not found or expired');
     }
-
-    if (!(await token.verifyOtp(otp))) {
+    if (!(await token.verifyOtp(dto.otp))) {
       throw new UnauthorizedException('Invalid OTP');
     }
-
     if (token.user.isVerified) {
       throw new BadRequestException('Email already verified');
     }
 
     token.user.isVerified = true;
-    this.em.removeAndFlush(token);
+    await this.em.removeAndFlush(token);
+  }
+
+  private async verifyRefreshToken(refreshToken: string, userId: string) {
+    const tokens = await this.cacheManager.get<string[]>(userId);
+    for (const token of tokens) {
+      if (await argon.verify(token, refreshToken)) return token;
+    }
+    throw new UnauthorizedException('Invalid refresh token');
+  }
+
+  @OnEvent('login.success')
+  async cacheRefreshToken(payload: AccountLoggedOutEvent) {
+    const tokens =
+      (await this.cacheManager.get<string[]>(payload.userId)) || [];
+    tokens.push(await argon.hash(payload.refreshToken));
+    await this.cacheManager.set(
+      payload.userId,
+      tokens,
+      this.configService.get('JWT_REFRESH_EXPIRATION_TIME') ?? 60 * 60 * 24 * 7,
+    );
+  }
+
+  @OnEvent(Account.PASSWORD_RESET)
+  clearAllRefreshTokens(userId: string) {
+    this.cacheManager.del(userId);
   }
 }
