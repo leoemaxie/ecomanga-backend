@@ -1,0 +1,295 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.ProfileController = void 0;
+const openapi = require("@nestjs/swagger");
+const common_1 = require("@nestjs/common");
+const swagger_1 = require("@nestjs/swagger");
+const decorators_1 = require("../common/decorators");
+const entities_1 = require("../entities");
+const profile_service_1 = require("./profile.service");
+const post_service_1 = require("../post/post.service");
+const user_service_1 = require("../user/user.service");
+const payment_service_1 = require("../payment/payment.service");
+const utils_1 = require("../common/utils");
+const decorators_2 = require("../common/decorators");
+const dto_1 = require("../payment/dto");
+const dto_2 = require("./dto");
+let ProfileController = class ProfileController {
+    profileService;
+    paymentService;
+    postService;
+    userService;
+    constructor(profileService, paymentService, postService, userService) {
+        this.profileService = profileService;
+        this.paymentService = paymentService;
+        this.postService = postService;
+        this.userService = userService;
+    }
+    getProfile(user) {
+        return { data: user };
+    }
+    updatePicture(user, file) {
+        return this.userService.uploadPicture(user, file);
+    }
+    removePicture(user) {
+        return this.userService.removePicture(user);
+    }
+    getFollowing(user) {
+        return this.profileService.getFollowing(user);
+    }
+    getFollowers(user) {
+        return this.profileService.getFollowers(user);
+    }
+    followUser(user, username) {
+        return this.profileService.follow(user, username);
+    }
+    unfollowUser(user, username) {
+        return this.profileService.unfollow(user, username);
+    }
+    getBadges(user) {
+        return this.profileService.getBadges(user);
+    }
+    addPaymentMethod(user, dto) {
+        return this.paymentService.addPaymentMethod(dto, user);
+    }
+    getPaymentMethods(userId) {
+        return this.paymentService.getPaymentMethods(userId);
+    }
+    getPaymentMethod(id, userId) {
+        return this.paymentService.getPaymentMethod(id, userId);
+    }
+    removePaymentMethod(id, userId) {
+        return this.paymentService.removePaymentMethod(id, userId);
+    }
+    getCommunities(user) {
+        return this.profileService.getCommunities(user);
+    }
+    getChallenges(user) {
+        return this.profileService.getChallenges(user);
+    }
+    getSocialAccounts(user) {
+        return this.profileService.getSocialAccounts(user);
+    }
+    updatePaymentMethod(id, userId, dto) {
+        return this.paymentService.updatePaymentMethod(id, dto, userId);
+    }
+    getInvoices(userId) {
+        return this.paymentService.findAll(userId);
+    }
+    getShippingAddress(user) {
+        return this.profileService.getShippingAddresses(user);
+    }
+};
+exports.ProfileController = ProfileController;
+__decorate([
+    (0, common_1.Get)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Get the user profile' }),
+    (0, decorators_2.ApiDataResponse)(dto_2.GetProfileDto),
+    openapi.ApiResponse({ status: 200 }),
+    __param(0, (0, decorators_1.User)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [entities_1.User]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "getProfile", null);
+__decorate([
+    (0, common_1.Patch)('picture'),
+    (0, decorators_2.FileUpload)({
+        summary: 'Update a user profile picture',
+        description: 'Image (JPEG or PNG, max size: 2MB)',
+    }),
+    openapi.ApiResponse({ status: 200, type: require("../common/dto/file-upload.dto").FileUploadResponseDto }),
+    __param(0, (0, decorators_1.User)()),
+    __param(1, (0, common_1.UploadedFile)((0, utils_1.FileValidator)(/jpe?g|png/))),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [entities_1.User, Object]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "updatePicture", null);
+__decorate([
+    (0, common_1.Delete)('picture'),
+    (0, decorators_2.NoContent)({
+        summary: 'Delete a user profile picture',
+        description: 'Picture deleted successfully',
+    }),
+    openapi.ApiResponse({ status: 200 }),
+    __param(0, (0, decorators_1.User)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [entities_1.User]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "removePicture", null);
+__decorate([
+    (0, common_1.Get)('following'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get all users followed by the user' }),
+    (0, decorators_1.ApiPaginatedResponse)(entities_1.User),
+    openapi.ApiResponse({ status: 200, type: [require("../entities/follower.entity").Follower] }),
+    __param(0, (0, decorators_1.User)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [entities_1.User]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "getFollowing", null);
+__decorate([
+    (0, common_1.Get)('followers'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get all followers of the user' }),
+    (0, decorators_1.ApiPaginatedResponse)(entities_1.User),
+    openapi.ApiResponse({ status: 200, type: [require("../entities/follower.entity").Follower] }),
+    __param(0, (0, decorators_1.User)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [entities_1.User]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "getFollowers", null);
+__decorate([
+    (0, common_1.Post)('follow/:username'),
+    (0, swagger_1.ApiOperation)({ summary: 'Follow a user' }),
+    (0, decorators_2.ApiDataResponse)(entities_1.Follower),
+    openapi.ApiResponse({ status: 201, type: require("../entities/follower.entity").Follower }),
+    __param(0, (0, decorators_1.User)()),
+    __param(1, (0, common_1.Param)('username')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [entities_1.User, String]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "followUser", null);
+__decorate([
+    (0, common_1.Delete)('unfollow/:username'),
+    (0, swagger_1.ApiOperation)({ summary: 'Unfollow a user' }),
+    (0, decorators_2.ApiDataResponse)(entities_1.Follower),
+    openapi.ApiResponse({ status: 200, type: require("../entities/follower.entity").Follower }),
+    __param(0, (0, decorators_1.User)()),
+    __param(1, (0, common_1.Param)('username')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [entities_1.User, String]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "unfollowUser", null);
+__decorate([
+    (0, common_1.Get)('badges'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get all badges of the user' }),
+    (0, decorators_1.ApiPaginatedResponse)(entities_1.UserBadge),
+    openapi.ApiResponse({ status: 200, type: [require("../entities/user-badge.entity").UserBadge] }),
+    __param(0, (0, decorators_1.User)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [entities_1.User]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "getBadges", null);
+__decorate([
+    (0, common_1.Post)('payment/method'),
+    (0, swagger_1.ApiOperation)({ summary: 'Add a payment method' }),
+    (0, decorators_1.ApiPaginatedResponse)(entities_1.PaymentMethod),
+    openapi.ApiResponse({ status: 201, type: require("../entities/payment-method.entity").PaymentMethod }),
+    __param(0, (0, decorators_1.User)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [entities_1.User, dto_1.AddPaymentMethodDto]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "addPaymentMethod", null);
+__decorate([
+    (0, common_1.Get)('payment/method'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get all payment methods' }),
+    (0, decorators_2.ApiDataResponse)(entities_1.PaymentMethod),
+    openapi.ApiResponse({ status: 200, type: [require("../entities/payment-method.entity").PaymentMethod] }),
+    __param(0, (0, decorators_1.User)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "getPaymentMethods", null);
+__decorate([
+    (0, common_1.Get)('payment/method/:id'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get a payment method' }),
+    (0, decorators_2.ApiDataResponse)(entities_1.PaymentMethod),
+    openapi.ApiResponse({ status: 200, type: require("../entities/payment-method.entity").PaymentMethod }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, decorators_1.User)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, Number]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "getPaymentMethod", null);
+__decorate([
+    (0, common_1.Delete)('payment/method/:id'),
+    (0, swagger_1.ApiOperation)({ summary: 'Remove a payment method' }),
+    (0, decorators_2.ApiDataResponse)(entities_1.PaymentMethod),
+    openapi.ApiResponse({ status: 200, type: require("../entities/payment-method.entity").PaymentMethod }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, decorators_1.User)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, Number]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "removePaymentMethod", null);
+__decorate([
+    (0, common_1.Get)('communities'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get all communities joined by the user' }),
+    (0, decorators_1.ApiPaginatedResponse)(entities_1.Community),
+    openapi.ApiResponse({ status: 200, type: [require("../entities/community-user.entity").CommunityUser] }),
+    __param(0, (0, decorators_1.User)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [entities_1.User]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "getCommunities", null);
+__decorate([
+    (0, common_1.Get)('challenge'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get all challenges created by the user' }),
+    (0, decorators_1.ApiPaginatedResponse)(entities_1.Community),
+    openapi.ApiResponse({ status: 200, type: [require("../entities/user-challenge.entity").UserChallenge] }),
+    __param(0, (0, decorators_1.User)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [entities_1.User]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "getChallenges", null);
+__decorate([
+    (0, common_1.Get)('social-accounts'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get all social accounts of the user' }),
+    (0, decorators_1.ApiPaginatedResponse)(entities_1.SocialAccount),
+    openapi.ApiResponse({ status: 200, type: [require("../entities/social-account.entity").SocialAccount] }),
+    __param(0, (0, decorators_1.User)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [entities_1.User]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "getSocialAccounts", null);
+__decorate([
+    (0, common_1.Patch)('payment/method/:id'),
+    (0, swagger_1.ApiOperation)({ summary: 'Update a payment method' }),
+    (0, decorators_2.ApiDataResponse)(entities_1.PaymentMethod),
+    openapi.ApiResponse({ status: 200, type: require("../entities/payment-method.entity").PaymentMethod }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, decorators_1.User)('id')),
+    __param(2, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, Number, dto_1.UpdatePaymentMethodDto]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "updatePaymentMethod", null);
+__decorate([
+    (0, common_1.Get)('payment/invoices'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get all invoices' }),
+    (0, decorators_1.ApiPaginatedResponse)(entities_1.Payment),
+    openapi.ApiResponse({ status: 200, type: [require("../entities/payment.entity").Payment] }),
+    __param(0, (0, decorators_1.User)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "getInvoices", null);
+__decorate([
+    (0, common_1.Get)('address/shipping'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get the shipping address' }),
+    (0, decorators_1.ApiPaginatedResponse)(entities_1.ShippingAddress),
+    openapi.ApiResponse({ status: 200, type: [require("../entities/shipping-address.entity").ShippingAddress] }),
+    __param(0, (0, decorators_1.User)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [entities_1.User]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "getShippingAddress", null);
+exports.ProfileController = ProfileController = __decorate([
+    (0, common_1.Controller)('profile'),
+    __metadata("design:paramtypes", [profile_service_1.ProfileService,
+        payment_service_1.PaymentService,
+        post_service_1.PostService,
+        user_service_1.UserService])
+], ProfileController);
+//# sourceMappingURL=profile.controller.js.map

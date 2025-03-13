@@ -1,0 +1,33 @@
+import { JwtService } from '@nestjs/jwt';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { ConfigService } from '@nestjs/config';
+import { Cache } from 'cache-manager';
+import { EntityManager } from '@mikro-orm/postgresql';
+import { UserService } from '../user/user.service';
+import { ForgotPasswordDto, ForgotPasswordResponseDto, LoginDto, LoginResponseDto, LogoutDto, RefreshResponseDto, ResetPasswordDto, VerifyEmailDto } from './dto';
+import { AccountLoggedOutEvent } from 'src/common/events';
+import { User } from 'src/entities';
+export declare class AuthService {
+    private cacheManager;
+    private userService;
+    private jwtService;
+    private configService;
+    private eventEmitter;
+    private em;
+    constructor(cacheManager: Cache, userService: UserService, jwtService: JwtService, configService: ConfigService, eventEmitter: EventEmitter2, em: EntityManager);
+    private getUserByEmail;
+    private generateTokens;
+    validateUser(email: string, password: string): Promise<User>;
+    login(loginDto: LoginDto): Promise<LoginResponseDto>;
+    logout(logoutDto: LogoutDto): Promise<void>;
+    refresh(refreshToken: string): Promise<RefreshResponseDto>;
+    googleLogin(req: any): Promise<User | "No user from google">;
+    forgotPassword(dto: ForgotPasswordDto): Promise<ForgotPasswordResponseDto>;
+    resetPassword(dto: ResetPasswordDto): Promise<LoginResponseDto>;
+    requestEmailVerification(email: string): Promise<void>;
+    clearRefreshToken(payload: AccountLoggedOutEvent): Promise<void>;
+    verifyEmail(dto: VerifyEmailDto): Promise<void>;
+    private verifyRefreshToken;
+    cacheRefreshToken(payload: AccountLoggedOutEvent): Promise<void>;
+    clearAllRefreshTokens(userId: string): void;
+}
