@@ -2,9 +2,9 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateCartDto = void 0;
 const openapi = require("@nestjs/swagger");
-const mapped_types_1 = require("@nestjs/mapped-types");
+const swagger_1 = require("@nestjs/swagger");
 const create_cart_dto_1 = require("./create-cart.dto");
-class UpdateCartDto extends (0, mapped_types_1.PartialType)(create_cart_dto_1.CreateCartDto) {
+class UpdateCartDto extends (0, swagger_1.PartialType)(create_cart_dto_1.CreateCartDto) {
     static _OPENAPI_METADATA_FACTORY() {
         return {};
     }

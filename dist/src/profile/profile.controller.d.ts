@@ -10,9 +10,7 @@ export declare class ProfileController {
     private readonly postService;
     private readonly userService;
     constructor(profileService: ProfileService, paymentService: PaymentService, postService: PostService, userService: UserService);
-    getProfile(user: UserEntity): {
-        data: UserEntity;
-    };
+    getProfile(user: UserEntity): UserEntity;
     updatePicture(user: UserEntity, file: Express.Multer.File): Promise<import("../common/dto").FileUploadResponseDto>;
     removePicture(user: UserEntity): Promise<void>;
     getFollowing(user: UserEntity): Promise<Follower[]>;

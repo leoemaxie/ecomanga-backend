@@ -1,5 +1,10 @@
-import { GetPostDto } from './get-post.dto';
-declare const ListPostDto_base: import("@nestjs/common").Type<Omit<GetPostDto, "content">>;
-export declare class ListPostDto extends ListPostDto_base {
+export declare class ListPostDto {
+    id: number | bigint;
+    title: string;
+    slug: string;
+    description: string;
+    image: string;
+    author: string;
+    createdAt: Date;
+    updatedAt: Date;
 }
-export {};

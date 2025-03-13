@@ -1,1 +1,0 @@
-{"version":3,"sources":["../../../src/product/dto/get-product.dto.ts"],"sourcesContent":["export class GetProductDto {}\n"],"names":["GetProductDto"],"mappings":";;;;+BAAaA;;;eAAAA;;;AAAN,IAAA,AAAMA,gBAAN,MAAMA;AAAe"}

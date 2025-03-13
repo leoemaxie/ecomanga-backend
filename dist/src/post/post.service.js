@@ -26,67 +26,71 @@ let PostService = class PostService {
         const post = new entities_1.Post(dto.title, dto.content, user);
         this.em.persist(post);
         await this.em.flush();
-        return post;
+        return this.hs.mapEntityToDto(post, dto_1.GetPostDto, { author: 'username' });
     }
-    async findAll(req, query, userId) {
-        const fields = this.hs.mapDtoToFields(entities_1.Post, dto_1.ListPostDto);
+    async findAll(query, userId) {
+        const fields = this.hs.getFieldsFromDto(entities_1.Post, dto_1.ListPostDto);
         const posts = await this.em.find(entities_1.Post, {}, {
             fields,
-            populate: ['author.username'],
+            populate: ['author'],
         });
-        return posts;
+        return posts.map((post) => this.hs.mapEntityToDto(post, dto_1.ListPostDto, { author: 'username' }));
     }
     async findOne(id) {
-        const fields = this.hs.mapDtoToFields(entities_1.Post, dto_1.GetPostDto);
-        const post = await this.em.findOne(entities_1.Post, id, {
+        const fields = this.hs.getFieldsFromDto(entities_1.Post, dto_1.GetPostDto);
+        const post = await this.em.findOneOrFail(entities_1.Post, id, {
             fields,
-            populate: ['content', 'author.username'],
+            populate: ['content', 'author'],
         });
-        if (!post)
-            throw new common_1.NotFoundException('Post not found');
         return this.hs.mapEntityToDto(post, dto_1.GetPostDto, { author: 'username' });
     }
     async update(id, userId, dto) {
-        const post = await this.em.findOne(entities_1.Post, id);
+        const post = await this.em.findOneOrFail(entities_1.Post, id);
         this.hs.verifyOwnership(post, userId, (entity, userId) => entity.author.id === userId);
         this.em.assign(post, dto);
         await this.em.flush();
-        return post;
+        return this.hs.mapEntityToDto(post, dto_1.GetPostDto, { author: 'username' });
     }
     async remove(id, userId) {
-        const post = await this.em.findOne(entities_1.Post, id);
+        const post = await this.em.findOneOrFail(entities_1.Post, id);
         this.hs.verifyOwnership(post, userId, (entity, userId) => entity.author.id === userId);
         await this.em.removeAndFlush(post);
     }
     async findBySlug(slug) {
-        return this.em.findOne(entities_1.Post, { slug });
+        const post = this.em.findOneOrFail(entities_1.Post, { slug });
+        return this.hs.mapEntityToDto(post, dto_1.GetPostDto, { author: 'username' });
     }
     async getComments(postId) {
-        const [comments, count] = await this.em.findAndCount(entities_1.Comment, {
+        const comments = await this.em.find(entities_1.Comment, {
             targetId: postId,
         });
-        return comments;
+        return comments.map((comment) => this.hs.mapEntityToDto(comment, dto_1.ListCommentDto, { user: 'username' }));
     }
     async addComment(postId, user, dto) {
-        const post = await this.em.findOne(entities_1.Post, postId);
-        if (!post)
-            throw new common_1.NotFoundException('Post not found');
+        await this.em.findOneOrFail(entities_1.Post, postId);
         const comment = new entities_1.Comment(user, dto.content, postId, dto.parentId);
         this.em.persistAndFlush(comment);
-        return comment;
+        return this.hs.mapEntityToDto(comment, dto_1.GetCommentDto, { user: 'username' });
     }
     async getComment(id) {
-        return this.em.findOne(entities_1.Comment, { id });
+        const comment = this.em.findOneOrFail(entities_1.Comment, { id });
+        return this.hs.mapEntityToDto(comment, dto_1.GetCommentDto, { user: 'username' });
     }
     async updateComment(id, postId, userId, content) {
-        const comment = await this.em.findOne(entities_1.Comment, { id, targetId: postId });
+        const comment = await this.em.findOneOrFail(entities_1.Comment, {
+            id,
+            targetId: postId,
+        });
         this.hs.verifyOwnership(comment, userId, (entity, userId) => entity.user.id === userId);
         this.em.assign(comment, { content });
         await this.em.flush();
-        return comment;
+        return this.hs.mapEntityToDto(comment, dto_1.GetCommentDto, { user: 'username' });
     }
     async deleteComment(id, postId, userId) {
-        const comment = await this.em.findOne(entities_1.Comment, { id, targetId: postId });
+        const comment = await this.em.findOneOrFail(entities_1.Comment, {
+            id,
+            targetId: postId,
+        });
         this.hs.verifyOwnership(comment, userId, (entity, userId) => entity.user.id === userId);
         await this.em.removeAndFlush(comment);
     }
@@ -94,43 +98,56 @@ let PostService = class PostService {
         return this.em.find(entities_1.Reaction, { targetId: postId });
     }
     async addReaction(postId, userId, dto) {
-        const post = await this.em.findOne(entities_1.Post, postId);
-        if (!post)
-            throw new common_1.NotFoundException('Post not found');
+        await this.em.findOneOrFail(entities_1.Post, postId);
         const reaction = new entities_1.Reaction(userId, postId, dto.type);
         this.em.persist(reaction);
         await this.em.flush();
-        return reaction;
+        return this.hs.mapEntityToDto(reaction, dto_1.GetReactionDto, {
+            user: 'username',
+        });
     }
     async getReaction(id) {
-        return this.em.findOne(entities_1.Reaction, id);
+        const reaction = this.em.findOneOrFail(entities_1.Reaction, id);
+        return this.hs.mapEntityToDto(reaction, dto_1.GetReactionDto, {
+            user: 'username',
+        });
     }
     async updateReaction(id, postId, userId, dto) {
-        const reaction = await this.em.findOne(entities_1.Reaction, { id, targetId: postId });
+        const reaction = await this.em.findOneOrFail(entities_1.Reaction, {
+            id,
+            targetId: postId,
+        });
         this.hs.verifyOwnership(reaction, userId, (entity, userId) => entity.userId === userId);
         this.em.assign(reaction, dto);
         await this.em.flush();
         return reaction;
     }
     async deleteReaction(id, postId, userId) {
-        const reaction = await this.em.findOne(entities_1.Reaction, { id, targetId: postId });
+        const reaction = await this.em.findOneOrFail(entities_1.Reaction, {
+            id,
+            targetId: postId,
+        });
         this.hs.verifyOwnership(reaction, userId, (entity, userId) => entity.userId === userId);
         await this.em.removeAndFlush(reaction);
     }
     async addCommentReaction(commentId, userId, dto) {
-        const comment = await this.em.findOne(entities_1.Comment, commentId);
-        if (!comment)
-            throw new common_1.NotFoundException('Comment not found');
+        const comment = await this.em.findOneOrFail(entities_1.Comment, commentId);
         const reaction = new entities_1.Reaction(userId, commentId, dto.type);
         this.em.persist(reaction);
         await this.em.flush();
         return reaction;
     }
     async getReactionsByUser(userId) {
-        return this.em.find(entities_1.Reaction, { userId });
+        const reactions = await this.em.find(entities_1.Reaction, { userId });
+        return reactions.map((reaction) => this.hs.mapEntityToDto(reaction, dto_1.GetReactionDto, {
+            user: 'username'
+        }));
     }
     async getReactionsByPost(postId) {
-        return this.em.find(entities_1.Reaction, { targetId: postId });
+        const reaction = this.em.find(entities_1.Reaction, { targetId: postId });
+        return this.hs.mapEntityToDto(reaction, dto_1.GetReactionDto, {
+            user: 'username',
+        });
     }
 };
 exports.PostService = PostService;

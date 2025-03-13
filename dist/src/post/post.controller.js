@@ -28,8 +28,8 @@ let PostController = class PostController {
     create(user, createPostDto) {
         return this.postService.create(user, createPostDto);
     }
-    findAll(req, query) {
-        return this.postService.findAll(req, query);
+    findAll(query) {
+        return this.postService.findAll(query);
     }
     findOne(id) {
         return this.postService.findOne(id);
@@ -67,7 +67,7 @@ __decorate([
     (0, common_1.Post)(),
     (0, swagger_1.ApiOperation)({ summary: 'Create a new post' }),
     (0, decorators_1.ApiDataResponse)(dto_1.GetPostDto),
-    openapi.ApiResponse({ status: 201, type: require("../entities/post.entity").Post }),
+    openapi.ApiResponse({ status: 201, type: require("./dto/post/get-post.dto").GetPostDto }),
     __param(0, (0, decorators_1.User)()),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
@@ -78,11 +78,10 @@ __decorate([
     (0, common_1.Get)(),
     (0, swagger_1.ApiOperation)({ summary: 'Get all posts' }),
     (0, decorators_1.ApiPaginatedResponse)(dto_1.ListPostDto),
-    openapi.ApiResponse({ status: 200, type: [require("../entities/post.entity").Post] }),
-    __param(0, (0, common_1.Req)()),
-    __param(1, (0, common_1.Query)()),
+    openapi.ApiResponse({ status: 200, type: [require("./dto/post/list-post.dto").ListPostDto] }),
+    __param(0, (0, common_1.Query)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, dto_1.PostQueryDto]),
+    __metadata("design:paramtypes", [dto_1.PostQueryDto]),
     __metadata("design:returntype", void 0)
 ], PostController.prototype, "findAll", null);
 __decorate([
@@ -99,7 +98,7 @@ __decorate([
     (0, common_1.Patch)(':id'),
     (0, swagger_1.ApiOperation)({ summary: 'Update a post by id' }),
     (0, decorators_1.ApiDataResponse)(dto_1.GetPostDto),
-    openapi.ApiResponse({ status: 200, type: require("../entities/post.entity").Post }),
+    openapi.ApiResponse({ status: 200, type: require("./dto/post/get-post.dto").GetPostDto }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, decorators_1.User)('id')),
     __param(2, (0, common_1.Body)()),
@@ -124,7 +123,7 @@ __decorate([
     (0, common_1.Get)('slug/:slug'),
     (0, swagger_1.ApiOperation)({ summary: 'Get a post by slug' }),
     (0, decorators_1.ApiDataResponse)(dto_1.GetPostDto),
-    openapi.ApiResponse({ status: 200, type: require("../entities/post.entity").Post }),
+    openapi.ApiResponse({ status: 200, type: require("./dto/post/get-post.dto").GetPostDto }),
     __param(0, (0, common_1.Param)('slug')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
@@ -134,7 +133,7 @@ __decorate([
     (0, common_1.Post)(':id/comments'),
     (0, swagger_1.ApiOperation)({ summary: 'Comment on a post' }),
     (0, decorators_1.ApiDataResponse)(dto_1.GetCommentDto),
-    openapi.ApiResponse({ status: 201, type: require("../entities/comment.entity").Comment }),
+    openapi.ApiResponse({ status: 201, type: require("./dto/comment/get-comment.dto").GetCommentDto }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, decorators_1.User)()),
     __param(2, (0, common_1.Body)()),
@@ -147,7 +146,7 @@ __decorate([
     (0, common_1.Get)(':id/comments'),
     (0, swagger_1.ApiOperation)({ summary: 'Get comments on a post' }),
     (0, decorators_1.ApiPaginatedResponse)(dto_1.ListCommentDto),
-    openapi.ApiResponse({ status: 200, type: [require("../entities/comment.entity").Comment] }),
+    openapi.ApiResponse({ status: 200, type: [require("./dto/comment/list-comment.dto").ListCommentDto] }),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
@@ -171,7 +170,7 @@ __decorate([
     (0, common_1.Post)(':id/reactions'),
     (0, swagger_1.ApiOperation)({ summary: 'React to a post' }),
     (0, decorators_1.ApiDataResponse)(dto_1.GetReactionDto),
-    openapi.ApiResponse({ status: 201, type: require("../entities/reaction.entity").Reaction }),
+    openapi.ApiResponse({ status: 201, type: require("./dto/reaction/get-reaction.dto").GetReactionDto }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, decorators_1.User)('id')),
     __param(2, (0, common_1.Body)()),

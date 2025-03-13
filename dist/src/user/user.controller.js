@@ -35,7 +35,7 @@ let UserController = class UserController {
         return this.userService.findAll(query);
     }
     findOne(id) {
-        return this.userService.findById(id);
+        return this.userService.findOne(id);
     }
 };
 exports.UserController = UserController;
@@ -79,7 +79,7 @@ __decorate([
     (0, common_1.Get)(':id'),
     (0, swagger_1.ApiOperation)({ summary: 'Get a user' }),
     (0, decorators_1.ApiDataResponse)(dto_1.GetUserDto),
-    openapi.ApiResponse({ status: 200, type: require("../entities/user.entity").User }),
+    openapi.ApiResponse({ status: 200, type: require("./dto/get-user.dto").GetUserDto }),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),

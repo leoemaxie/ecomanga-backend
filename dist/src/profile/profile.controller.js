@@ -38,7 +38,7 @@ let ProfileController = class ProfileController {
         this.userService = userService;
     }
     getProfile(user) {
-        return { data: user };
+        return user;
     }
     updatePicture(user, file) {
         return this.userService.uploadPicture(user, file);
@@ -97,7 +97,7 @@ __decorate([
     (0, common_1.Get)(),
     (0, swagger_1.ApiOperation)({ summary: 'Get the user profile' }),
     (0, decorators_2.ApiDataResponse)(dto_2.GetProfileDto),
-    openapi.ApiResponse({ status: 200 }),
+    openapi.ApiResponse({ status: 200, type: require("../entities/user.entity").User }),
     __param(0, (0, decorators_1.User)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [entities_1.User]),

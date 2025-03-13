@@ -122,7 +122,7 @@ __decorate([
         type: dto_1.Conflict,
     }),
     (0, decorators_1.ApiDataResponse)(dto_3.GetProfileDto, { status: common_1.HttpStatus.CREATED }),
-    openapi.ApiResponse({ status: 201, type: require("../entities/user.entity").User }),
+    openapi.ApiResponse({ status: 201, type: require("../user/dto/get-user.dto").GetUserDto }),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [create_user_dto_1.CreateUserDto]),

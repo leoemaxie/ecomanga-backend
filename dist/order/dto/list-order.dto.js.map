@@ -1,1 +1,0 @@
-{"version":3,"sources":["../../../src/order/dto/list-order.dto.ts"],"sourcesContent":["export class ListOrderDto {}\n"],"names":["ListOrderDto"],"mappings":";;;;+BAAaA;;;eAAAA;;;AAAN,IAAA,AAAMA,eAAN,MAAMA;AAAc"}

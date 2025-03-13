@@ -1,8 +1,3 @@
-export declare class GetCommentDto {
-    id: number;
-    userId: number;
-    postId: number;
-    comment: string;
-    createdAt: Date;
-    updatedAt: Date;
+import { ListCommentDto } from "./list-comment.dto";
+export declare class GetCommentDto extends ListCommentDto {
 }

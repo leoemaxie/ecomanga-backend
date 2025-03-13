@@ -12,7 +12,7 @@ export declare class AuthController {
     facebookAuth(req: any): void;
     login(loginDto: LoginDto): Promise<import("./dto").LoginResponseDto>;
     logout(logoutDto: LogoutDto): Promise<void>;
-    register(createUserDto: CreateUserDto): Promise<User>;
+    register(createUserDto: CreateUserDto): Promise<import("../user/dto").GetUserDto>;
     refresh(refreshDto: RefreshDto): Promise<RefreshResponseDto>;
     verifyEmail(dto: VerifyEmailDto): Promise<void>;
     resendEmail(dto: ResendEmailDto): Promise<void>;

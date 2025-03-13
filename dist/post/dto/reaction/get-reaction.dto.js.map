@@ -1,1 +1,0 @@
-{"version":3,"sources":["../../../../src/post/dto/reaction/get-reaction.dto.ts"],"sourcesContent":["import { ListReactionDto } from \"./list-reaction.dto\";\n\nexport class GetReactionDto extends ListReactionDto {}\n"],"names":["GetReactionDto","ListReactionDto"],"mappings":";;;;+BAEaA;;;eAAAA;;;iCAFmB;AAEzB,IAAA,AAAMA,iBAAN,MAAMA,uBAAuBC,gCAAe;AAAE"}

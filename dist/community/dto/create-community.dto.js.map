@@ -1,1 +1,0 @@
-{"version":3,"sources":["../../../src/community/dto/create-community.dto.ts"],"sourcesContent":["export class CreateCommunityDto {}\n"],"names":["CreateCommunityDto"],"mappings":";;;;+BAAaA;;;eAAAA;;;AAAN,IAAA,AAAMA,qBAAN,MAAMA;AAAoB"}

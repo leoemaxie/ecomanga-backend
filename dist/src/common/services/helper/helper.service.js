@@ -58,9 +58,6 @@ let HelperService = class HelperService {
         };
     }
     verifyOwnership(entity, userId, ownershipCheck) {
-        if (!entity) {
-            throw new common_1.NotFoundException(`${entity.constructor.name} not found`);
-        }
         if (!ownershipCheck(entity, userId)) {
             throw new common_1.ForbiddenException(`You do not have permission to modify/view this ${entity.constructor.name}`);
         }
@@ -80,10 +77,11 @@ let HelperService = class HelperService {
         });
         return dto;
     }
-    mapDtoToFields(entityClass, dtoClass) {
+    getFieldsFromDto(entityClass, dtoClass) {
         const dto = new dtoClass();
         const fields = [];
         Object.keys(dto).forEach((key) => {
+            console.log('key', key);
             if (key in entityClass.prototype) {
                 fields.push(key);
             }

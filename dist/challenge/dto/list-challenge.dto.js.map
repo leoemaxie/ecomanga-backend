@@ -1,1 +1,0 @@
-{"version":3,"sources":["../../../src/challenge/dto/list-challenge.dto.ts"],"sourcesContent":["export class ListChallengeDto {}\n"],"names":["ListChallengeDto"],"mappings":";;;;+BAAaA;;;eAAAA;;;AAAN,IAAA,AAAMA,mBAAN,MAAMA;AAAkB"}

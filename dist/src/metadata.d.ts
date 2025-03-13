@@ -1337,8 +1337,8 @@ declare const _default: () => Promise<{
                     type: () => DateConstructor;
                 };
             };
-        })[] | (Promise<typeof import("./post/dto/post/get-post.dto")> | {
-            GetPostDto: {
+        })[] | (Promise<typeof import("./post/dto/post/list-post.dto")> | {
+            ListPostDto: {
                 id: {
                     required: boolean;
                     type: () => ObjectConstructor;
@@ -1347,11 +1347,11 @@ declare const _default: () => Promise<{
                     required: boolean;
                     type: () => StringConstructor;
                 };
-                description: {
+                slug: {
                     required: boolean;
                     type: () => StringConstructor;
                 };
-                slug: {
+                description: {
                     required: boolean;
                     type: () => StringConstructor;
                 };
@@ -1363,17 +1363,20 @@ declare const _default: () => Promise<{
                     required: boolean;
                     type: () => StringConstructor;
                 };
-                content: {
+                createdAt: {
                     required: boolean;
-                    type: () => StringConstructor;
+                    type: () => DateConstructor;
                 };
                 updatedAt: {
                     required: boolean;
                     type: () => DateConstructor;
                 };
-                createdAt: {
+            };
+        })[] | (Promise<typeof import("./post/dto/post/get-post.dto")> | {
+            GetPostDto: {
+                content: {
                     required: boolean;
-                    type: () => DateConstructor;
+                    type: () => StringConstructor;
                 };
             };
         })[] | (Promise<typeof import("./post/dto/post/create-post.dto")> | {
@@ -1391,8 +1394,6 @@ declare const _default: () => Promise<{
             };
         })[] | (Promise<typeof import("./post/dto/post/update-post.dto")> | {
             UpdatePostDto: {};
-        })[] | (Promise<typeof import("./post/dto/post/list-post.dto")> | {
-            ListPostDto: {};
         })[] | (Promise<typeof import("./post/dto/post/post-query.dto")> | {
             PostQueryDto: {
                 author: {
@@ -1404,21 +1405,25 @@ declare const _default: () => Promise<{
                     type: () => DateConstructor;
                 };
             };
-        })[] | (Promise<typeof import("./post/dto/comment/get-comment.dto")> | {
-            GetCommentDto: {
-                id: {
+        })[] | (Promise<typeof import("./post/dto/comment/list-comment.dto")> | {
+            ListCommentDto: {
+                targetId: {
                     required: boolean;
-                    type: () => NumberConstructor;
+                    type: () => StringConstructor;
                 };
-                userId: {
+                parentId: {
                     required: boolean;
-                    type: () => NumberConstructor;
+                    type: () => StringConstructor;
                 };
-                postId: {
+                reactionType: {
                     required: boolean;
-                    type: () => NumberConstructor;
+                    enum: typeof import("./common/constants/index").ReactionType;
                 };
-                comment: {
+                user: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                content: {
                     required: boolean;
                     type: () => StringConstructor;
                 };
@@ -1431,6 +1436,8 @@ declare const _default: () => Promise<{
                     type: () => DateConstructor;
                 };
             };
+        })[] | (Promise<typeof import("./post/dto/comment/get-comment.dto")> | {
+            GetCommentDto: {};
         })[] | (Promise<typeof import("./post/dto/comment/create-comment.dto")> | {
             CreateCommentDto: {
                 parentId: {
@@ -1444,17 +1451,6 @@ declare const _default: () => Promise<{
             };
         })[] | (Promise<typeof import("./post/dto/comment/update-comment.dto")> | {
             UpdateCommentDto: {};
-        })[] | (Promise<typeof import("./post/dto/comment/list-comment.dto")> | {
-            ListCommentDto: {
-                postId: {
-                    required: boolean;
-                    type: () => StringConstructor;
-                };
-                reactionType: {
-                    required: boolean;
-                    enum: typeof import("./common/constants/index").ReactionType;
-                };
-            };
         })[] | (Promise<typeof import("./post/dto/comment/comment-query.dto")> | {
             CommentQueryDto: {
                 postId: {
@@ -1462,6 +1458,8 @@ declare const _default: () => Promise<{
                     type: () => StringConstructor;
                 };
             };
+        })[] | (Promise<typeof import("./post/dto/reaction/list-reaction.dto")> | {
+            ListReactionDto: {};
         })[] | (Promise<typeof import("./post/dto/reaction/get-reaction.dto")> | {
             GetReactionDto: {};
         })[] | (Promise<typeof import("./post/dto/reaction/create-reaction.dto")> | {
@@ -1479,8 +1477,6 @@ declare const _default: () => Promise<{
                     minimum: number;
                 };
             };
-        })[] | (Promise<typeof import("./post/dto/reaction/list-reaction.dto")> | {
-            ListReactionDto: {};
         })[] | (Promise<typeof import("./post/dto/reaction/reaction-query.dto")> | {
             ReactionQueryDto: {};
         })[] | (Promise<typeof import("./cart/dto/create-cart.dto")> | {
@@ -1698,7 +1694,7 @@ declare const _default: () => Promise<{
                 };
                 logout: {};
                 register: {
-                    type: typeof import("./entities/user.entity").User;
+                    type: typeof import("./user/dto/get-user.dto").GetUserDto;
                 };
                 refresh: {
                     type: typeof import("./auth/dto/refresh.dto").RefreshResponseDto;
@@ -1722,7 +1718,7 @@ declare const _default: () => Promise<{
                     type: ObjectConstructor[];
                 };
                 findOne: {
-                    type: typeof import("./entities/user.entity").User;
+                    type: typeof import("./user/dto/get-user.dto").GetUserDto;
                 };
             };
         })[] | (Promise<typeof import("./payment/payment.controller")> | {
@@ -1747,30 +1743,30 @@ declare const _default: () => Promise<{
         })[] | (Promise<typeof import("./post/post.controller")> | {
             PostController: {
                 create: {
-                    type: typeof import("./entities/post.entity").Post;
+                    type: typeof import("./post/dto/post/get-post.dto").GetPostDto;
                 };
                 findAll: {
-                    type: typeof import("./entities/post.entity").Post[];
+                    type: typeof import("./post/dto/post/list-post.dto").ListPostDto[];
                 };
                 findOne: {
                     type: typeof import("./post/dto/post/get-post.dto").GetPostDto;
                 };
                 update: {
-                    type: typeof import("./entities/post.entity").Post;
+                    type: typeof import("./post/dto/post/get-post.dto").GetPostDto;
                 };
                 remove: {};
                 findBySlug: {
-                    type: typeof import("./entities/post.entity").Post;
+                    type: typeof import("./post/dto/post/get-post.dto").GetPostDto;
                 };
                 comment: {
-                    type: typeof import("./entities/comment.entity").Comment;
+                    type: typeof import("./post/dto/comment/get-comment.dto").GetCommentDto;
                 };
                 getComments: {
-                    type: typeof import("./entities/comment.entity").Comment[];
+                    type: typeof import("./post/dto/comment/list-comment.dto").ListCommentDto[];
                 };
                 removeComment: {};
                 react: {
-                    type: typeof import("./entities/reaction.entity").Reaction;
+                    type: typeof import("./post/dto/reaction/get-reaction.dto").GetReactionDto;
                 };
                 getReactions: {
                     type: typeof import("./entities/reaction.entity").Reaction[];
@@ -1848,7 +1844,9 @@ declare const _default: () => Promise<{
             };
         })[] | (Promise<typeof import("./profile/profile.controller")> | {
             ProfileController: {
-                getProfile: {};
+                getProfile: {
+                    type: typeof import("./entities/user.entity").User;
+                };
                 updatePicture: {
                     type: typeof import("./common/dto/file-upload.dto").FileUploadResponseDto;
                 };

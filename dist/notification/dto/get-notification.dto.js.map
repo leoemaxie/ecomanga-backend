@@ -1,1 +1,0 @@
-{"version":3,"sources":["../../../src/notification/dto/get-notification.dto.ts"],"sourcesContent":["export class GetNotificationDto {}\n"],"names":["GetNotificationDto"],"mappings":";;;;+BAAaA;;;eAAAA;;;AAAN,IAAA,AAAMA,qBAAN,MAAMA;AAAoB"}

@@ -1,11 +1,4 @@
-export declare class GetPostDto {
-    id: number | bigint;
-    title: string;
-    description: string;
-    slug: string;
-    image: string;
-    author: string;
+import { ListPostDto } from './list-post.dto';
+export declare class GetPostDto extends ListPostDto {
     content: string;
-    updatedAt: Date;
-    createdAt: Date;
 }

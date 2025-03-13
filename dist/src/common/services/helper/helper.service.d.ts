@@ -9,5 +9,5 @@ export declare class HelperService {
     buildQuery<T>(query: BaseQueryDto, fields: (keyof T)[]): any;
     verifyOwnership<T extends object>(entity: T, userId: number, ownershipCheck: (entity: T, userId: number) => boolean): boolean;
     mapEntityToDto<K, T, U>(entity: Loaded<K>, dtoClass: new () => T, relationships?: Partial<Record<keyof T, keyof U | keyof User>>): T;
-    mapDtoToFields<T, U>(entityClass: EntityClass<T>, dtoClass: new () => U): any;
+    getFieldsFromDto<T, U>(entityClass: EntityClass<T>, dtoClass: new () => U): any;
 }

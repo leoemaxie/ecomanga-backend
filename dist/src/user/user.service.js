@@ -17,6 +17,7 @@ const event_emitter_1 = require("@nestjs/event-emitter");
 const cloudinary_1 = require("cloudinary");
 const entities_1 = require("../entities");
 const services_1 = require("../common/services");
+const dto_1 = require("./dto");
 const constants_1 = require("../common/constants");
 const events_1 = require("../common/events");
 let UserService = class UserService {
@@ -51,7 +52,11 @@ let UserService = class UserService {
         });
         await this.em.persistAndFlush([user, token]);
         this.eventEmitter.emitAsync(constants_1.Account.CREATED, new events_1.AccountCreatedEvent(user, token));
-        return user;
+        return this.hs.mapEntityToDto(user, dto_1.GetUserDto);
+    }
+    async findOne(userId) {
+        const user = await this.findById(userId);
+        return this.hs.mapEntityToDto(user, dto_1.GetUserDto);
     }
     async createSocialUser(user) {
         await this.em.persistAndFlush(user);
@@ -86,11 +91,7 @@ let UserService = class UserService {
         return this.findByProperty('userId', userId);
     }
     async findByProperty(key, value) {
-        const user = await this.em.findOne(entities_1.User, { [key]: value }, { populate: false });
-        if (!user) {
-            throw new common_1.NotFoundException('User not found');
-        }
-        return user;
+        return await this.em.findOneOrFail(entities_1.User, { [key]: value }, { populate: false });
     }
     async findByUsername(username) {
         return this.findByProperty('username', username);
@@ -99,6 +100,7 @@ let UserService = class UserService {
         return this.findByProperty('email', email);
     }
     async findAll(query) {
+        const fields = this.hs.getFieldsFromDto(entities_1.User, dto_1.ListUserDto);
         const users = await this.em.find(entities_1.User, {
             ...this.hs.buildQuery(query, ['username', 'firstName', 'lastName']),
             ...(query.role && { role: query.role }),
@@ -106,15 +108,7 @@ let UserService = class UserService {
         }, {
             limit: query.limit,
             offset: query.offset,
-            fields: [
-                'username',
-                'firstName',
-                'lastName',
-                'picture',
-                'role',
-                'gender',
-                'joinedAt',
-            ],
+            fields,
         });
         return users;
     }
@@ -134,8 +128,8 @@ let UserService = class UserService {
     async login(user, deviceId) {
         if (!deviceId)
             return user;
-        let device = await this.em.findOne(entities_1.LoginDevice, { user, id: deviceId });
-        const userLogin = await this.em.findOne(entities_1.UserLogin, { user });
+        let device = await this.em.findOneOrFail(entities_1.LoginDevice, { user, id: deviceId });
+        const userLogin = await this.em.findOneOrFail(entities_1.UserLogin, { user });
         if (device) {
             device.lastLogin = new Date();
             device.loginIp = userLogin?.lastLoginIp ?? 'Unknown';

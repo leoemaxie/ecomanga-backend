@@ -39,6 +39,7 @@ const reflection_1 = require("@mikro-orm/reflection");
 const migrations_1 = require("@mikro-orm/migrations");
 const entity_generator_1 = require("@mikro-orm/entity-generator");
 const seeder_1 = require("@mikro-orm/seeder");
+const common_1 = require("@nestjs/common");
 const node_fs_1 = require("node:fs");
 const options = {};
 (async function configureOptions() {
@@ -73,6 +74,7 @@ exports.default = (0, postgresql_1.defineConfig)({
     extensions: [migrations_1.Migrator, entity_generator_1.EntityGenerator, seeder_1.SeedManager],
     metadataProvider: reflection_1.TsMorphMetadataProvider,
     loadStrategy: postgresql_1.LoadStrategy.JOINED,
+    findOneOrFailHandler: (entityName, where) => new common_1.NotFoundException(`${entityName} not found`),
     ...options,
 });
 //# sourceMappingURL=mikro-orm.config.js.map

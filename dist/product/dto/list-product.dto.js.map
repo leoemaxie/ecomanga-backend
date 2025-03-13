@@ -1,1 +1,0 @@
-{"version":3,"sources":["../../../src/product/dto/list-product.dto.ts"],"sourcesContent":["export class ListProductDto {}\n"],"names":["ListProductDto"],"mappings":";;;;+BAAaA;;;eAAAA;;;AAAN,IAAA,AAAMA,iBAAN,MAAMA;AAAgB"}

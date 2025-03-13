@@ -1,20 +1,19 @@
-import { CreateCommentDto, CreatePostDto, CreateReactionDto, GetPostDto, PostQueryDto, UpdatePostDto } from './dto';
-import { Request } from 'express';
+import { CreateCommentDto, CreatePostDto, CreateReactionDto, GetCommentDto, GetPostDto, GetReactionDto, ListCommentDto, ListPostDto, PostQueryDto, UpdatePostDto } from './dto';
 import { User as UserEntity } from 'src/entities';
 import { PostService } from './post.service';
 export declare class PostController {
     private readonly postService;
     constructor(postService: PostService);
-    create(user: UserEntity, createPostDto: CreatePostDto): Promise<import("src/entities").Post>;
-    findAll(req: Request, query: PostQueryDto): Promise<import("src/entities").Post[]>;
+    create(user: UserEntity, createPostDto: CreatePostDto): Promise<GetPostDto>;
+    findAll(query: PostQueryDto): Promise<ListPostDto[]>;
     findOne(id: number): Promise<GetPostDto>;
-    update(id: number, userId: number, updatePostDto: UpdatePostDto): Promise<import("src/entities").Post>;
+    update(id: number, userId: number, updatePostDto: UpdatePostDto): Promise<GetPostDto>;
     remove(id: number, userId: number): Promise<void>;
-    findBySlug(slug: string): Promise<import("src/entities").Post>;
-    comment(id: number, user: UserEntity, createCommentDto: CreateCommentDto): Promise<import("src/entities").Comment>;
-    getComments(id: string): Promise<import("src/entities").Comment[]>;
+    findBySlug(slug: string): Promise<GetPostDto>;
+    comment(id: number, user: UserEntity, createCommentDto: CreateCommentDto): Promise<GetCommentDto>;
+    getComments(id: string): Promise<ListCommentDto[]>;
     removeComment(id: number, commentId: number, userId: number): Promise<void>;
-    react(id: number, userId: number, reaction: CreateReactionDto): Promise<import("src/entities").Reaction>;
+    react(id: number, userId: number, reaction: CreateReactionDto): Promise<GetReactionDto>;
     getReactions(id: number): Promise<import("src/entities").Reaction[]>;
     removeReaction(id: number, reactionId: number, userId: number): Promise<void>;
 }
