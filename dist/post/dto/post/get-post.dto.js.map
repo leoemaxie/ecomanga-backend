@@ -1,0 +1,1 @@
+{"version":3,"sources":["../../../../src/post/dto/post/get-post.dto.ts"],"sourcesContent":["import { ListPostDto } from './list-post.dto';\n\nexport class GetPostDto extends ListPostDto {\n  content: string;\n}\n"],"names":["GetPostDto","ListPostDto"],"mappings":";;;;+BAEaA;;;eAAAA;;;6BAFe;AAErB,IAAA,AAAMA,aAAN,MAAMA,mBAAmBC,wBAAW;AAE3C"}

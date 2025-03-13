@@ -1,0 +1,1 @@
+{"version":3,"sources":["../../../src/leaderboard/dto/create-leaderboard.dto.ts"],"sourcesContent":["export class CreateLeaderboardDto {}\n"],"names":["CreateLeaderboardDto"],"mappings":";;;;+BAAaA;;;eAAAA;;;AAAN,IAAA,AAAMA,uBAAN,MAAMA;AAAsB"}

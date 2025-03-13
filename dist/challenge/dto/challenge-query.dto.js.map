@@ -1,0 +1,1 @@
+{"version":3,"sources":["../../../src/challenge/dto/challenge-query.dto.ts"],"sourcesContent":["import { BaseQueryDto } from 'src/common/dto';\n\nexport class ChallengeQueryDto extends BaseQueryDto {}\n"],"names":["ChallengeQueryDto","BaseQueryDto"],"mappings":";;;;+BAEaA;;;eAAAA;;;qBAFgB;AAEtB,IAAA,AAAMA,oBAAN,MAAMA,0BAA0BC,iBAAY;AAAE"}

@@ -1,0 +1,1 @@
+{"version":3,"sources":["../../../../src/post/dto/reaction/reaction-query.dto.ts"],"sourcesContent":["import { BaseQueryDto } from 'src/common/dto';\n\nexport class ReactionQueryDto extends BaseQueryDto {}\n"],"names":["ReactionQueryDto","BaseQueryDto"],"mappings":";;;;+BAEaA;;;eAAAA;;;qBAFgB;AAEtB,IAAA,AAAMA,mBAAN,MAAMA,yBAAyBC,iBAAY;AAAE"}

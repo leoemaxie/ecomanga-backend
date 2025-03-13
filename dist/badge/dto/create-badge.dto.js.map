@@ -1,0 +1,1 @@
+{"version":3,"sources":["../../../src/badge/dto/create-badge.dto.ts"],"sourcesContent":["export class CreateBadgeDto {\n  name!: string;\n  icon!: string;\n  description!: string;\n}\n"],"names":["CreateBadgeDto"],"mappings":";;;;+BAAaA;;;eAAAA;;;AAAN,IAAA,AAAMA,iBAAN,MAAMA;AAIb"}

@@ -1,0 +1,1 @@
+{"version":3,"sources":["../../../../src/post/dto/comment/get-comment.dto.ts"],"sourcesContent":["import { ListCommentDto } from \"./list-comment.dto\";\n\nexport class GetCommentDto extends ListCommentDto {}\n"],"names":["GetCommentDto","ListCommentDto"],"mappings":";;;;+BAEaA;;;eAAAA;;;gCAFkB;AAExB,IAAA,AAAMA,gBAAN,MAAMA,sBAAsBC,8BAAc;AAAE"}

@@ -1,0 +1,1 @@
+{"version":3,"sources":["../../../src/user/dto/list-user.dto.ts"],"sourcesContent":["import { Gender, Role } from 'src/common/constants';\n\nexport class ListUserDto {\n  username: string;\n  firstName: string;\n  lastName: string;\n  role: Role;\n  gender: Gender;\n}\n"],"names":["ListUserDto"],"mappings":";;;;+BAEaA;;;eAAAA;;;AAAN,IAAA,AAAMA,cAAN,MAAMA;AAMb"}

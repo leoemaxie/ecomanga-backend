@@ -1,0 +1,1 @@
+{"version":3,"sources":["../../../src/common/decorators/roles.decorator.ts"],"sourcesContent":["import { Reflector } from '@nestjs/core';\n\nexport const Roles = Reflector.createDecorator<string[]>();\n"],"names":["Roles","Reflector","createDecorator"],"mappings":";;;;+BAEaA;;;eAAAA;;;sBAFa;AAEnB,MAAMA,QAAQC,eAAS,CAACC,eAAe"}

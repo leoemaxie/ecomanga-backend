@@ -1,0 +1,1 @@
+{"version":3,"sources":["../../../src/order/dto/create-order.dto.ts"],"sourcesContent":["import { IsPositive } from 'class-validator';\n\nexport class CreateOrderDto {\n  @IsPositive()\n  cartId: number;\n}\n"],"names":["CreateOrderDto"],"mappings":";;;;+BAEaA;;;eAAAA;;;gCAFc;;;;;;;;;;AAEpB,IAAA,AAAMA,iBAAN,MAAMA;AAGb"}
