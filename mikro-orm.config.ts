@@ -9,6 +9,7 @@ import { TsMorphMetadataProvider } from '@mikro-orm/reflection';
 import { Migrator } from '@mikro-orm/migrations';
 import { EntityGenerator } from '@mikro-orm/entity-generator';
 import { SeedManager } from '@mikro-orm/seeder';
+import { NotFoundException } from '@nestjs/common';
 import { existsSync, readFileSync } from 'node:fs';
 
 const options = {} as Options;
@@ -53,5 +54,7 @@ export default defineConfig({
   extensions: [Migrator, EntityGenerator, SeedManager],
   metadataProvider: TsMorphMetadataProvider,
   loadStrategy: LoadStrategy.JOINED,
+  findOneOrFailHandler
+    : (entityName: string, where: any) => new NotFoundException(`${entityName} not found`),
   ...options,
 });

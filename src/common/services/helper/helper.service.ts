@@ -1,8 +1,4 @@
-import {
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import { BaseQueryDto, SearchQueryDto } from 'src/common/dto';
 import { EntityClass, Loaded } from '@mikro-orm/core';
 import { User } from 'src/entities';
@@ -67,9 +63,6 @@ export class HelperService {
     userId: number,
     ownershipCheck: (entity: T, userId: number) => boolean,
   ): boolean {
-    if (!entity) {
-      throw new NotFoundException(`${entity.constructor.name} not found`);
-    }
     if (!ownershipCheck(entity, userId)) {
       throw new ForbiddenException(
         `You do not have permission to modify/view this ${entity.constructor.name}`,
@@ -96,14 +89,16 @@ export class HelperService {
     return dto;
   }
 
-  mapDtoToFields<T, U>(
+  getFieldsFromDto<T, U>(
     entityClass: EntityClass<T>,
     dtoClass: new () => U,
   ): any {
     const dto = new dtoClass();
     const fields: (keyof U | string)[] = [];
 
+
     Object.keys(dto).forEach((key) => {
+      console.log('key', key);
       if (key in entityClass.prototype) {
         fields.push(key as keyof U);
       }

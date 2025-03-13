@@ -1,1 +1,1 @@
-export { ResponseTransformer } from './response-transformer';
+export { ResponseTransformer } from './response-transformer.interceptor';

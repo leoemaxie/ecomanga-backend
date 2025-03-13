@@ -2,7 +2,6 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
-  NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { EntityManager, Transactional } from '@mikro-orm/postgresql';
@@ -10,7 +9,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { v2 as cloudinary } from 'cloudinary';
 import { LoginDevice, Token, User, UserLogin } from '../entities';
 import { HelperService } from 'src/common/services';
-import { CreateUserDto, UpdateUserDto, UserQueryDto } from './dto';
+import { CreateUserDto, GetUserDto, ListUserDto, UpdateUserDto, UserQueryDto } from './dto';
 import { Account, DeviceType, Role, TokenType } from 'src/common/constants';
 import { AccountCreatedEvent } from 'src/common/events';
 import { FileUploadResponseDto } from 'src/common/dto';
@@ -53,7 +52,12 @@ export class UserService {
       Account.CREATED,
       new AccountCreatedEvent(user, token),
     );
-    return user;
+    return this.hs.mapEntityToDto(user, GetUserDto);
+  }
+
+  async findOne(userId: string) {
+    const user = await this.findById(userId);
+    return this.hs.mapEntityToDto(user, GetUserDto);
   }
 
   async createSocialUser(user: any): Promise<User> {
@@ -106,17 +110,12 @@ export class UserService {
   }
 
   private async findByProperty(key: keyof User, value: string): Promise<User> {
-    const user = await this.em.findOne(
+    return await this.em.findOneOrFail(
       User,
       { [key]: value },
       { populate: false },
     );
 
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-
-    return user;
   }
 
   async findByUsername(username: string): Promise<User> {
@@ -128,6 +127,7 @@ export class UserService {
   }
 
   async findAll(query: UserQueryDto) {
+    const fields = this.hs.getFieldsFromDto(User, ListUserDto);
     const users = await this.em.find(
       User,
       {
@@ -138,15 +138,7 @@ export class UserService {
       {
         limit: query.limit,
         offset: query.offset,
-        fields: [
-          'username',
-          'firstName',
-          'lastName',
-          'picture',
-          'role',
-          'gender',
-          'joinedAt',
-        ],
+        fields,
       },
     );
 
@@ -174,8 +166,8 @@ export class UserService {
   @Transactional()
   async login(user: User, deviceId?: number): Promise<User> {
     if (!deviceId) return user;
-    let device = await this.em.findOne(LoginDevice, { user, id: deviceId });
-    const userLogin = await this.em.findOne(UserLogin, { user });
+    let device = await this.em.findOneOrFail(LoginDevice, { user, id: deviceId });
+    const userLogin = await this.em.findOneOrFail(UserLogin, { user });
 
     if (device) {
       device.lastLogin = new Date();

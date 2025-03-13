@@ -45,7 +45,7 @@ export class ProfileController {
   @ApiOperation({ summary: 'Get the user profile' })
   @ApiDataResponse(GetProfileDto)
   getProfile(@User() user: UserEntity) {
-    return { data: user };
+    return user;
   }
 
   @Patch('picture')

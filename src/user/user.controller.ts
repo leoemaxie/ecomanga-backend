@@ -56,6 +56,6 @@ export class UserController {
   @ApiOperation({ summary: 'Get a user' })
   @ApiDataResponse(GetUserDto)
   findOne(@Param('id') id: string) {
-    return this.userService.findById(id);
+    return this.userService.findOne(id);
   }
 }
