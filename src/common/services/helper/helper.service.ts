@@ -3,63 +3,12 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Request } from 'express';
-import {
-  BaseQueryDto,
-  MappedData,
-  PaginatedResponseDto,
-  Pagination,
-  PaginationQueryDto,
-  SearchQueryDto,
-} from '../../dto';
-import { EntityClass, EntityName, Loaded } from '@mikro-orm/core';
+import { BaseQueryDto, SearchQueryDto } from 'src/common/dto';
+import { EntityClass, Loaded } from '@mikro-orm/core';
 import { User } from 'src/entities';
 
 @Injectable()
 export class HelperService {
-  success<T>(message: T) {
-    return { message };
-  }
-
-  paginate<T>(items: T[], pagination: Pagination): PaginatedResponseDto<T> {
-    return { data: items, pagination };
-  }
-
-  mapData<T>(data: T): MappedData<T> {
-    return { data };
-  }
-
-  computePagination(
-    req: Request,
-    query: PaginationQueryDto,
-    total: number,
-  ): Pagination {
-    if (total === 0) return null;
-
-    const { page = 1, limit = 100 } = query;
-    const url = `${req.protocol}://${req.get('host')}${req.path}`;
-    const totalPages = Math.ceil(total / limit);
-    const hasNextPage = page < totalPages;
-    const hasPrevPage = page > 1;
-    const links = {
-      self: `${url}?page=${page}&limit=${limit}`,
-      first: `${url}?page=1&limit=${limit}`,
-      last: `${url}?page=${totalPages}&limit=${limit}`,
-      ...(hasPrevPage && { prev: `${url}?page=${page - 1}&limit=${limit}` }),
-      ...(hasNextPage && { next: `${url}?page=${page + 1}&limit=${limit}` }),
-    };
-
-    return {
-      page,
-      limit,
-      total,
-      totalPages,
-      hasNextPage,
-      hasPrevPage,
-      links,
-    };
-  }
-
   buildSearchQuery<T>(query: SearchQueryDto, fields: (keyof T)[]): any {
     const search = query.search?.trim();
     if (!search) return {};
@@ -133,7 +82,7 @@ export class HelperService {
     entity: Loaded<K>,
     dtoClass: new () => T,
     relationships: Partial<Record<keyof T, keyof U | keyof User>> = {},
-  ): MappedData<T> {
+  ): T {
     const dto = new dtoClass();
     Object.keys(dto).forEach((key) => {
       if (entity.hasOwnProperty(key)) {
@@ -144,7 +93,7 @@ export class HelperService {
         }
       }
     });
-    return this.mapData(dto);
+    return dto;
   }
 
   mapDtoToFields<T, U>(

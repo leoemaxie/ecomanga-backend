@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   Req,
   Query,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { Request } from 'express';
@@ -27,7 +28,7 @@ import {
   UpdateProductDto,
 } from './dto';
 import { ProductService } from './product.service';
-import { Product, User as UserEntity } from 'src/entities';
+import { User as UserEntity } from 'src/entities';
 
 @Controller('product')
 @ApiBearerAuth()
@@ -37,14 +38,14 @@ export class ProductController {
 
   @Post()
   @ApiOperation({ summary: 'Create a product' })
-  @ApiDataResponse(Product)
+  @ApiDataResponse(GetProductDto, { status: HttpStatus.CREATED })
   create(@User() user: UserEntity, @Body() createProductDto: CreateProductDto) {
     return this.productService.create(createProductDto, user);
   }
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update a product' })
-  @ApiDataResponse(Product)
+  @ApiDataResponse(GetProductDto)
   update(
     @Param('id', ParseIntPipe) id: number,
     @User('id') userId: number,

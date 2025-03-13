@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { HelperService } from 'src/common/services';
 import { Activity } from 'src/entities';
-import { MappedData } from 'src/common/dto';
 import {
   GetActivityQueryDto,
   DeleteActivityQueryDto,
@@ -25,26 +24,26 @@ export class ActivityService {
     await this.em.persistAndFlush(activity);
   }
 
-  async getActivity(id: number, userId: number): Promise<MappedData<Activity>> {
+  async getActivity(id: number, userId: number): Promise<Activity> {
     const activity = await this.em.findOne(Activity, id, {});
     this.hs.verifyOwnership(
       Activity,
       userId,
       () => activity.user.id === userId,
     );
-    return this.hs.mapData(activity);
+    return activity;
   }
 
   async getActivities(
     userId: number,
     query: GetActivityQueryDto,
-  ): Promise<MappedData<Activity[]>> {
+  ): Promise<Activity[]> {
     const { period, ...rest } = query;
     const options = period
       ? { filters: [period], fields: Object.keys(GetActivityDto) as never[] }
       : {};
     const activities = await this.em.find(Activity, { user: userId }, options);
-    return this.hs.mapData(activities);
+    return activities;
   }
 
   async deleteActivity(id: number, userId: number): Promise<void> {

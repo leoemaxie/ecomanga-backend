@@ -1,6 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
-import { Request } from 'express';
 import { Community, User } from 'src/entities';
 import {
   CreateCommunityDto,
@@ -9,7 +8,6 @@ import {
   CommunityQueryDto,
   UpdateCommunityDto,
 } from './dto';
-import { MappedData } from 'src/common/dto';
 import { HelperService } from 'src/common/services';
 
 @Injectable()
@@ -19,87 +17,80 @@ export class CommunityService {
     private readonly hs: HelperService,
   ) {}
 
-  async create(
-    dto: CreateCommunityDto,
-    user: User,
-  ): Promise<MappedData<Community>> {
+  async create(dto: CreateCommunityDto, user: User): Promise<Community> {
     const community = new Community({ ...dto, creator: user });
     await this.em.persistAndFlush(community);
-    return this.hs.mapData(community);
+    return community;
   }
 
   async update(
     id: number,
     userId: number,
     dto: UpdateCommunityDto,
-  ): Promise<MappedData<Community>> {
+  ): Promise<Community> {
     const community = await this.em.findOneOrFail(Community, {
       id,
       creator: userId,
     });
     community.assign(dto);
     await this.em.flush();
-    return this.hs.mapData(community);
+    return community;
   }
 
-  async findOne(id: number): Promise<MappedData<Community>> {
-    const community = await this.em.findOneOrFail(Community, id);
-    return this.hs.mapData(community);
+  async findOne(id: number): Promise<Community> {
+    const community = await this.em.findOne(Community, id);
+    if (!community) throw new NotFoundException('Community not found');
+    return community;
   }
 
-  async findAll(
-    req: Request,
-    query: CommunityQueryDto,
-  ): Promise<MappedData<Community[]>> {
-    const [communities, count] = await this.em.findAndCount(Community, {
+  async findAll(query: CommunityQueryDto): Promise<Community[]> {
+    const communities = await this.em.find(Community, {
       ...query,
     });
-    return this.hs.paginate(
-      communities,
-      this.hs.computePagination(req, query, count),
-    );
+    return communities;
   }
 
-  async remove(id: number, userId: number): Promise<MappedData<Community>> {
-    const community = await this.em.findOneOrFail(Community, {
+  async remove(id: number, userId: number): Promise<void> {
+    await this.em.nativeDelete(Community, {
       id,
       creator: userId,
     });
-    await this.em.removeAndFlush(community);
-    return this.hs.mapData(community);
   }
 
   async removeAll(userId: number): Promise<void> {
     await this.em.nativeDelete(Community, { creator: userId });
   }
 
-  async join(id: number, user: User): Promise<MappedData<Community>> {
-    const community = await this.em.findOneOrFail(Community, { id });
+  async join(id: number, user: User): Promise<Community> {
+    const community = await this.em.findOne(Community, { id });
+    if (!community) throw new NotFoundException('Community not found');
     community.members.add(user);
     await this.em.flush();
-    return this.hs.mapData(community);
+    return community;
   }
 
-  async leave(id: number, user: User): Promise<MappedData<Community>> {
-    const community = await this.em.findOneOrFail(Community, { id });
+  async leave(id: number, user: User): Promise<Community> {
+    const community = await this.em.findOne(Community, { id });
+    if (!community) throw new NotFoundException('Community not found');
     community.members.remove(user);
     await this.em.flush();
-    return this.hs.mapData(community);
+    return community;
   }
 
-  async getMembers(id: number): Promise<MappedData<User[]>> {
-    const community = await this.em.findOneOrFail(Community, { id });
-    return this.hs.mapData(community.members.getItems());
+  async getMembers(id: number): Promise<User[]> {
+    const community = await this.em.findOne(Community, { id });
+    if (!community) throw new NotFoundException('Community not found');
+    return community.members.getItems();
   }
 
-  async getMember(id: number, userId: number): Promise<MappedData<User>> {
+  async getMember(id: number, userId: number): Promise<User> {
     const community = await this.em.findOneOrFail(Community, { id });
     const member = community.members.getItems().find((m) => m.id === userId);
-    return this.hs.mapData(member);
+    return member;
   }
 
-  async getCommunities(userId: number): Promise<MappedData<Community[]>> {
+  async getCommunities(userId: number): Promise<Community[]> {
     const communities = await this.em.find(Community, { creator: userId });
-    return this.hs.mapData(communities);
+    return communities;
   }
 }

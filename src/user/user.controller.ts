@@ -5,20 +5,19 @@ import {
   Patch,
   Param,
   Delete,
-  Req,
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
-import { Request } from 'express';
 import {
   ApiDataResponse,
   ApiException,
+  ApiPaginatedResponse,
   NoContent,
   User,
 } from 'src/common/decorators';
 import { User as UserEntity } from 'src/entities';
 import { UserService } from './user.service';
-import { UpdateUserDto, UserQueryDto } from './dto';
+import { GetUserDto, ListUserDto, UpdateUserDto, UserQueryDto } from './dto';
 
 @Controller('users')
 @ApiBearerAuth()
@@ -28,7 +27,7 @@ export class UserController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update a user' })
-  @ApiDataResponse(UserEntity)
+  @ApiDataResponse(GetUserDto)
   updateProfile(
     @Param('id') id: string,
     @User() user: UserEntity,
@@ -48,12 +47,14 @@ export class UserController {
 
   @Get()
   @ApiOperation({ summary: 'Get all users' })
-  findAll(@Req() req: Request, @Query() query: UserQueryDto) {
-    return this.userService.findAll(req, query);
+  @ApiPaginatedResponse(ListUserDto)
+  findAll(@Query() query: UserQueryDto) {
+    return this.userService.findAll(query);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a user' })
+  @ApiDataResponse(GetUserDto)
   findOne(@Param('id') id: string) {
     return this.userService.findById(id);
   }

@@ -5,17 +5,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import {
-  EntityManager,
-  Transactional,
-  UniqueConstraintViolationException,
-} from '@mikro-orm/postgresql';
+import { EntityManager, Transactional } from '@mikro-orm/postgresql';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { v2 as cloudinary } from 'cloudinary';
-import { Request } from 'express';
 import { LoginDevice, Token, User, UserLogin } from '../entities';
 import { HelperService } from 'src/common/services';
-import { MappedData } from 'src/common/dto';
 import { CreateUserDto, UpdateUserDto, UserQueryDto } from './dto';
 import { Account, DeviceType, Role, TokenType } from 'src/common/constants';
 import { AccountCreatedEvent } from 'src/common/events';
@@ -59,7 +53,7 @@ export class UserService {
       Account.CREATED,
       new AccountCreatedEvent(user, token),
     );
-    return this.hs.mapData(user);
+    return user;
   }
 
   async createSocialUser(user: any): Promise<User> {
@@ -71,14 +65,14 @@ export class UserService {
     userId: string,
     user: User,
     updateUserDto: UpdateUserDto,
-  ): Promise<MappedData<User>> {
+  ): Promise<User> {
     if (user.userId !== userId) {
       throw new ForbiddenException('You are not allowed to delete this user');
     }
 
     this.em.assign(user, updateUserDto);
     await this.em.persistAndFlush(user);
-    return this.hs.mapData(user);
+    return user;
   }
 
   async remove(userId: string, user: User): Promise<void> {
@@ -133,8 +127,8 @@ export class UserService {
     return this.findByProperty('email', email);
   }
 
-  async findAll(req: Request, query: UserQueryDto) {
-    const [items, total] = await this.em.findAndCount(
+  async findAll(query: UserQueryDto) {
+    const users = await this.em.find(
       User,
       {
         ...this.hs.buildQuery(query, ['username', 'firstName', 'lastName']),
@@ -156,10 +150,7 @@ export class UserService {
       },
     );
 
-    return this.hs.paginate(
-      items,
-      this.hs.computePagination(req, query, total),
-    );
+    return users;
   }
 
   async uploadPicture(

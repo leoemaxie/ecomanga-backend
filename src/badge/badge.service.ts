@@ -1,9 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
-import { Request } from 'express';
 import { Badge, User } from 'src/entities';
 import { BadgeQueryDto, CreateBadgeDto, UpdateBadgeDto } from './dto';
-import { MappedData } from 'src/common/dto';
 import { HelperService } from 'src/common/services';
 
 @Injectable()
@@ -13,17 +11,17 @@ export class BadgeService {
     private readonly hs: HelperService,
   ) {}
 
-  async create(dto: CreateBadgeDto, user: User): Promise<MappedData<Badge>> {
+  async create(dto: CreateBadgeDto, user: User): Promise<Badge> {
     const badge = new Badge({ ...dto, issuer: user });
     await this.em.persistAndFlush(badge);
-    return this.hs.mapData(badge);
+    return badge;
   }
 
   async update(
     id: number,
     userId: number,
     dto: UpdateBadgeDto,
-  ): Promise<MappedData<Badge>> {
+  ): Promise<Badge> {
     const badge = await this.em.findOneOrFail(Badge, { id, issuer: userId });
 
     if (!badge) {
@@ -31,27 +29,20 @@ export class BadgeService {
     }
     badge.assign(dto);
     await this.em.flush();
-    return this.hs.mapData(badge);
+    return badge;
   }
 
-  async findOne(id: number, userId: number): Promise<MappedData<Badge>> {
+  async findOne(id: number, userId: number): Promise<Badge> {
     const badge = await this.em.findOneOrFail(Badge, { id, issuer: userId });
-    return this.hs.mapData(badge);
+    return badge;
   }
 
-  async findAll(
-    req: Request,
-    userId: number,
-    query: BadgeQueryDto,
-  ): Promise<MappedData<Badge[]>> {
-    const [badges, count] = await this.em.findAndCount(Badge, {
+  async findAll(userId: number, query: BadgeQueryDto): Promise<Badge[]> {
+    const badges = await this.em.find(Badge, {
       ...query,
       issuer: userId,
     });
-    return this.hs.paginate(
-      badges,
-      this.hs.computePagination(req, query, count),
-    );
+    return badges;
   }
 
   async remove(id: number, userId: number): Promise<void> {

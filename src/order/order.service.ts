@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { Request } from 'express';
 import { HelperService } from 'src/common/services';
 import { MappedData } from 'src/common/dto';
 import { Cart, Order, OrderItem, User } from 'src/entities';
@@ -23,7 +22,7 @@ export class OrderService {
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
-  async create(dto: CreateOrderDto, user: User): Promise<MappedData<Order>> {
+  async create(dto: CreateOrderDto, user: User): Promise<Order> {
     const cart = await this.em.findOneOrFail(Cart, {
       id: dto.cartId,
       user: user.id,
@@ -42,6 +41,6 @@ export class OrderService {
       OrderCreatedEvent.name,
       new OrderCreatedEvent(order),
     );
-    return this.hs.mapData(order);
+    return order;
   }
 }

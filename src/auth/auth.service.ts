@@ -237,6 +237,7 @@ export class AuthService {
     }
 
     token.user.isVerified = true;
+    token.user.emailVerifiedAt = new Date();
     await this.em.removeAndFlush(token);
   }
 

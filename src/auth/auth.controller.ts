@@ -38,6 +38,7 @@ import {
   ResetPasswordDto,
   VerifyEmailDto,
 } from './dto';
+import { GetProfileDto } from 'src/profile/dto';
 
 @Controller('auth')
 @Public()
@@ -83,7 +84,7 @@ export class AuthController {
     description: 'Email or username already taken',
     type: Conflict,
   })
-  @ApiDataResponse(User, { status: HttpStatus.CREATED })
+  @ApiDataResponse(GetProfileDto, { status: HttpStatus.CREATED })
   register(@Body() createUserDto: CreateUserDto) {
     return this.userService.create(createUserDto);
   }

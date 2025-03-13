@@ -4,57 +4,85 @@ import {
   ExecutionContext,
   CallHandler,
 } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { Request, Response } from 'express';
+import { Pagination, PaginationQueryDto } from '../dto';
 
 @Injectable()
 export class ResponseTransformer implements NestInterceptor {
+  constructor(private readonly reflector: Reflector) {}
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
-    const request = context.switchToHttp().getRequest();
-    const { limit, page } = request.query;
-    request.query.limit = limit || 100;
+    const isPublic = this.reflector.getAllAndOverride<boolean>('isPublic', [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    const request = context.switchToHttp().getRequest<Request>();
+    const response = context.switchToHttp().getResponse<Response>();
+    const query = request.query as PaginationQueryDto;
+
+    if (isPublic) {
+      return next.handle();
+    }
 
     return next.handle().pipe(
-      map((data) => {
-        const response = { data: data.itmes, pagination: {} };
-
-        if (data._total) {
-          response.pagination = this.computePagination(
-            data._total,
-            limit,
-            page,
-            request.url,
-          );
-          return response;
+      map((res) => {
+        if (Array.isArray(res)) {
+          const total = res.length;
+          const pagination = this.computePagination(request, query, total);
+          this.generatePaginationHeaders(response, pagination);
+          return { data: res, pagination };
         }
-
-        return { data };
+        return { data: res };
       }),
     );
   }
 
-  computePagination(total: number, limit: number, page: number, url: string) {
+  private generatePaginationHeaders(res: Response, pagination: Pagination) {
+    for (const [key, value] of Object.entries(pagination)) {
+      if (key === 'links') continue;
+      const hyphenatedKey = key
+        .replace(/([a-z])([A-Z])/g, '$1-$2')
+        .replace(/_/g, '-')
+        .toLowerCase()
+        .split('-')
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join('-');
+      res.setHeader(`X-Pagination-${hyphenatedKey}`, value);
+    }
+    for (const [key, value] of Object.entries(pagination.links)) {
+      res.setHeader(`Link`, `<${value}>; rel="${key}"`);
+    }
+  }
+
+  private computePagination(
+    req: Request,
+    query: PaginationQueryDto,
+    total: number,
+  ): Pagination {
+    if (total === 0) return null;
+
+    const { page = 1, limit = 100 } = query;
+    const url = `${req.protocol}://${req.get('host')}${req.path}`;
     const totalPages = Math.ceil(total / limit);
-    const currentPage = page > totalPages ? totalPages : page;
+    const hasNextPage = page < totalPages;
+    const hasPrevPage = page > 1;
     const links = {
-      self: `${url}?page=${currentPage}&limit=${limit}`,
+      self: `${url}?page=${page}&limit=${limit}`,
       first: `${url}?page=1&limit=${limit}`,
       last: `${url}?page=${totalPages}&limit=${limit}`,
-      prev:
-        currentPage > 1
-          ? `${url}?page=${currentPage - 1}&limit=${limit}`
-          : null,
-      next:
-        currentPage < totalPages
-          ? `${url}?page=${currentPage + 1}&limit=${limit}`
-          : null,
+      ...(hasPrevPage && { prev: `${url}?page=${page - 1}&limit=${limit}` }),
+      ...(hasNextPage && { next: `${url}?page=${page + 1}&limit=${limit}` }),
     };
 
     return {
-      totalItems: total,
+      page,
+      limit,
+      total,
       totalPages,
-      currentPage,
-      perPage: limit,
+      hasNextPage,
+      hasPrevPage,
       links,
     };
   }

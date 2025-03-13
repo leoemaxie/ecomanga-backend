@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { HelperService } from 'src/common/services';
-import { MappedData } from 'src/common/dto';
 import { Payment, PaymentMethod, User } from 'src/entities';
 import {
   AddPaymentMethodDto,
@@ -16,27 +15,24 @@ export class PaymentService {
     private readonly em: EntityManager,
     private readonly hs: HelperService,
   ) {}
-  async create(
-    dto: CreatePaymentDto,
-    user: User,
-  ): Promise<MappedData<Payment>> {
+  async create(dto: CreatePaymentDto, user: User): Promise<Payment> {
     const paymentMethod = await this.em.findOneOrFail(PaymentMethod, {
       id: dto.paymentMethodId,
       user: user.id,
     });
     const payment = new Payment({ ...dto, user, paymentMethod });
     await this.em.persistAndFlush(payment);
-    return this.hs.mapData(payment);
+    return payment;
   }
 
-  async findAll(userId: number): Promise<MappedData<Payment[]>> {
+  async findAll(userId: number): Promise<Payment[]> {
     const payments = await this.em.find(Payment, { user: userId });
-    return this.hs.mapData(payments);
+    return payments;
   }
 
-  async findOne(id: number, userId: number): Promise<MappedData<Payment>> {
+  async findOne(id: number, userId: number): Promise<Payment> {
     const payment = await this.em.findOneOrFail(Payment, { id, user: userId });
-    return this.hs.mapData(payment);
+    return payment;
   }
 
   async remove(id: number, userId: number): Promise<void> {
@@ -47,7 +43,7 @@ export class PaymentService {
   async addPaymentMethod(
     dto: AddPaymentMethodDto,
     user: User,
-  ): Promise<MappedData<PaymentMethod>> {
+  ): Promise<PaymentMethod> {
     const paymentMethod = new PaymentMethod(
       user,
       dto.cardNumber,
@@ -55,44 +51,39 @@ export class PaymentService {
       dto.cvv,
     );
     await this.em.persistAndFlush(paymentMethod);
-    return this.hs.mapData(paymentMethod);
+    return paymentMethod;
   }
 
-  async getPaymentMethods(
-    userId: number,
-  ): Promise<MappedData<PaymentMethod[]>> {
+  async getPaymentMethods(userId: number): Promise<PaymentMethod[]> {
     const paymentMethods = await this.em.find(PaymentMethod, { user: userId });
-    return this.hs.mapData(paymentMethods);
+    return paymentMethods;
   }
 
-  async getPaymentMethod(
-    id: number,
-    userId: number,
-  ): Promise<MappedData<PaymentMethod>> {
+  async getPaymentMethod(id: number, userId: number): Promise<PaymentMethod> {
     const paymentMethod = await this.em.findOneOrFail(PaymentMethod, {
       id,
       user: userId,
     });
-    return this.hs.mapData(paymentMethod);
+    return paymentMethod;
   }
 
   async removePaymentMethod(
     id: number,
     userId: number,
-  ): Promise<MappedData<PaymentMethod>> {
+  ): Promise<PaymentMethod> {
     const paymentMethod = await this.em.findOneOrFail(PaymentMethod, {
       id,
       user: userId,
     });
     await this.em.removeAndFlush(paymentMethod);
-    return this.hs.mapData(paymentMethod);
+    return paymentMethod;
   }
 
   async updatePaymentMethod(
     id: number,
     dto: UpdatePaymentMethodDto,
     userId: number,
-  ): Promise<MappedData<PaymentMethod>> {
+  ): Promise<PaymentMethod> {
     const paymentMethod = await this.em.findOneOrFail(PaymentMethod, {
       id,
       user: userId,
@@ -100,6 +91,6 @@ export class PaymentService {
 
     this.em.assign(paymentMethod, dto);
     await this.em.flush();
-    return this.hs.mapData(paymentMethod);
+    return paymentMethod;
   }
 }

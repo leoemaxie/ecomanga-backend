@@ -1,7 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Request } from 'express';
-import { MappedData, PaginatedResponseDto } from 'src/common/dto';
 import { Product, User } from 'src/entities';
 import { HelperService } from 'src/common/services';
 import {
@@ -19,59 +18,66 @@ export class ProductService {
     private readonly hs: HelperService,
   ) {}
 
-  async create(
-    dto: CreateProductDto,
-    user: User,
-  ): Promise<MappedData<Product>> {
+  async create(dto: CreateProductDto, user: User): Promise<Product> {
     const product = new Product({ ...dto, seller: user });
     await this.em.persistAndFlush(product);
-    return this.hs.mapData(product);
+    return product;
   }
 
   async findAll(
     req: Request,
     query: ProductQueryDto,
     userId: number,
-  ): Promise<PaginatedResponseDto<Product>> {
-    const [products, count] = await this.em.findAndCount(Product, {
+  ): Promise<Product[]> {
+    const products = await this.em.find(Product, {
       ...query,
       seller: userId,
     });
-    return this.hs.paginate(
-      products,
-      this.hs.computePagination(req, query, count),
-    );
+    return products;
   }
 
-  async findOne(id: number, userId: number): Promise<MappedData<Product>> {
-    const product = await this.em.findOneOrFail(Product, {
+  async findOne(id: number, userId: number): Promise<Product> {
+    const product = await this.em.findOne(Product, {
       id,
       seller: userId,
     });
-    return this.hs.mapData(product);
+
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+    return product;
   }
 
   async update(
     id: number,
     userId: number,
     dto: UpdateProductDto,
-  ): Promise<MappedData<Product>> {
-    const product = await this.em.findOneOrFail(Product, {
+  ): Promise<Product> {
+    const product = await this.em.findOne(Product, {
       id,
       seller: userId,
     });
+
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
     this.em.assign(product, dto);
     await this.em.persistAndFlush(product);
-    return this.hs.mapData(product);
+    return product;
   }
 
-  async delete(id: number, userId: number): Promise<MappedData<Product>> {
-    const product = await this.em.findOneOrFail(Product, {
+  async delete(id: number, userId: number): Promise<Product> {
+    const product = await this.em.findOne(Product, {
       id,
       seller: userId,
     });
+
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
     await this.em.removeAndFlush(product);
-    return this.hs.mapData(product);
+    return product;
   }
 
   async deleteAll(userId: number): Promise<void> {

@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   Req,
   Query,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { Request } from 'express';
@@ -19,9 +20,15 @@ import {
   NoContent,
   ApiPaginatedResponse,
 } from 'src/common/decorators';
-import { CreateCartDto, UpdateCartDto, CartQueryDto, ListCartDto } from './dto';
+import {
+  CreateCartDto,
+  UpdateCartDto,
+  CartQueryDto,
+  ListCartDto,
+  GetCartDto,
+} from './dto';
 import { CartService } from './cart.service';
-import { Cart, User as UserEntity } from 'src/entities';
+import { User as UserEntity } from 'src/entities';
 
 @Controller('cart')
 @ApiBearerAuth()
@@ -31,14 +38,14 @@ export class CartController {
 
   @Post()
   @ApiOperation({ summary: 'Create a cart' })
-  @ApiDataResponse(Cart)
+  @ApiDataResponse(GetCartDto, { status: HttpStatus.CREATED })
   create(@User() user: UserEntity, @Body() createCartDto: CreateCartDto) {
     return this.cartService.create(createCartDto, user);
   }
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update a cart' })
-  @ApiDataResponse(Cart)
+  @ApiDataResponse(GetCartDto)
   update(
     @Param('id', ParseIntPipe) id: number,
     @User() user: UserEntity,

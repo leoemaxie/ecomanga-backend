@@ -20,20 +20,20 @@ import {
   User,
 } from 'src/common/decorators';
 import {
-  Comment as CommentEntity,
-  Reaction as ReactionEntity,
-  User as UserEntity,
-} from 'src/entities';
-import {
   CreateCommentDto,
   CreatePostDto,
   CreateReactionDto,
+  GetCommentDto,
   GetPostDto,
+  GetReactionDto,
+  ListCommentDto,
   ListPostDto,
+  ListReactionDto,
   PostQueryDto,
   UpdatePostDto,
 } from './dto';
 import { Request } from 'express';
+import { User as UserEntity } from 'src/entities';
 import { PostService } from './post.service';
 
 @Controller('post')
@@ -44,7 +44,7 @@ export class PostController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new post' })
-  @ApiDataResponse(UserEntity)
+  @ApiDataResponse(GetPostDto)
   create(@User() user: UserEntity, @Body() createPostDto: CreatePostDto) {
     return this.postService.create(user, createPostDto);
   }
@@ -92,7 +92,7 @@ export class PostController {
 
   @Post(':id/comments')
   @ApiOperation({ summary: 'Comment on a post' })
-  @ApiDataResponse(CommentEntity)
+  @ApiDataResponse(GetCommentDto)
   comment(
     @Param('id', ParseIntPipe) id: number,
     @User() user: UserEntity,
@@ -103,7 +103,7 @@ export class PostController {
 
   @Get(':id/comments')
   @ApiOperation({ summary: 'Get comments on a post' })
-  @ApiPaginatedResponse(CommentEntity)
+  @ApiPaginatedResponse(ListCommentDto)
   getComments(@Param('id') id: string) {
     return this.postService.getComments(id);
   }
@@ -123,7 +123,7 @@ export class PostController {
 
   @Post(':id/reactions')
   @ApiOperation({ summary: 'React to a post' })
-  @ApiDataResponse(ReactionEntity)
+  @ApiDataResponse(GetReactionDto)
   react(
     @Param('id', ParseIntPipe) id: number,
     @User('id') userId: number,
@@ -134,7 +134,7 @@ export class PostController {
 
   @Get(':id/reactions')
   @ApiOperation({ summary: 'Get reactions on a post' })
-  @ApiPaginatedResponse(ReactionEntity)
+  @ApiPaginatedResponse(ListReactionDto)
   getReactions(@Param('id', ParseIntPipe) id: number) {
     return this.postService.getReactions(id);
   }

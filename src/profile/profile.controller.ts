@@ -30,6 +30,7 @@ import { PaymentService } from 'src/payment/payment.service';
 import { FileValidator } from 'src/common/utils';
 import { FileUpload, NoContent, ApiDataResponse } from 'src/common/decorators';
 import { AddPaymentMethodDto, UpdatePaymentMethodDto } from 'src/payment/dto';
+import { GetProfileDto } from './dto';
 
 @Controller('profile')
 export class ProfileController {
@@ -42,7 +43,7 @@ export class ProfileController {
 
   @Get()
   @ApiOperation({ summary: 'Get the user profile' })
-  @ApiDataResponse(UserEntity)
+  @ApiDataResponse(GetProfileDto)
   getProfile(@User() user: UserEntity) {
     return { data: user };
   }

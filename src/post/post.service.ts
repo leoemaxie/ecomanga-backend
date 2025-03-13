@@ -32,9 +32,9 @@ export class PostService {
     req: Request,
     query: PostQueryDto,
     userId?: number,
-  ): Promise<PaginatedResponseDto<Post>> {
+  ): Promise<Post[]> {
     const fields = this.hs.mapDtoToFields(Post, ListPostDto);
-    const [posts, count] = await this.em.findAndCount(
+    const posts = await this.em.find(
       Post,
       {},
       {
@@ -42,14 +42,10 @@ export class PostService {
         populate: ['author.username'],
       },
     );
-    return this.hs.paginate(
-      posts,
-      //this.hs.mapEntityToDto(posts, ListPostDto, { author: 'username' }),
-      this.hs.computePagination(req, query, count),
-    );
+    return posts;
   }
 
-  async findOne(id: number): Promise<MappedData<GetPostDto>> {
+  async findOne(id: number): Promise<GetPostDto> {
     const fields = this.hs.mapDtoToFields(Post, GetPostDto);
     const post = await this.em.findOne(Post, id, {
       fields,

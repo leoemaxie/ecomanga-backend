@@ -6,12 +6,10 @@ import {
   ParseIntPipe,
   Patch,
   Param,
-  Req,
   Query,
   Delete,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
-import { Request } from 'express';
 import {
   ApiDataResponse,
   ApiException,
@@ -35,8 +33,8 @@ export class CommunityController {
   @Get()
   @ApiOperation({ summary: 'Get all communities' })
   @ApiDataResponse(Community)
-  findAll(@Req() req: Request, @Query() query: CommunityQueryDto) {
-    return this.communityService.findAll(req, query);
+  findAll(@Query() query: CommunityQueryDto) {
+    return this.communityService.findAll(query);
   }
 
   @Get(':id')

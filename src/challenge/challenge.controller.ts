@@ -6,12 +6,11 @@ import {
   ParseIntPipe,
   Patch,
   Param,
-  Req,
   Query,
   Delete,
+  HttpStatus,
 } from '@nestjs/common';
-import { ApiBearerAuth } from '@nestjs/swagger';
-import { Request } from 'express';
+import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import {
   ApiException,
   ApiDataResponse,
@@ -29,7 +28,7 @@ import {
 } from './dto';
 import { ChallengeService } from './challenge.service';
 import { Role } from 'src/common/constants';
-import { Challenge, User as UserEntity } from 'src/entities';
+import { User as UserEntity } from 'src/entities';
 
 @Controller('challenge')
 @ApiBearerAuth()
@@ -38,7 +37,8 @@ export class ChallengeController {
   constructor(private readonly challengeService: ChallengeService) {}
 
   @Post()
-  @ApiDataResponse(Challenge)
+  @ApiOperation({ summary: 'Create Challenge. Requires Admin Priviledge' })
+  @ApiDataResponse(GetChallengeDto, { status: HttpStatus.CREATED })
   @Roles([Role.ADMIN])
   create(
     @User() user: UserEntity,
@@ -48,7 +48,8 @@ export class ChallengeController {
   }
 
   @Patch(':id')
-  @ApiDataResponse(Challenge)
+  @ApiOperation({ summary: 'Update Challenge. Requires Admin Priviledge' })
+  @ApiDataResponse(GetChallengeDto)
   @Roles([Role.ADMIN])
   update(
     @Param('id', ParseIntPipe) id: number,
@@ -59,22 +60,21 @@ export class ChallengeController {
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Get Challenge' })
   @ApiDataResponse(GetChallengeDto)
   findOne(@Param('id', ParseIntPipe) id: number, @User('id') userId: number) {
     return this.challengeService.findOne(id, userId);
   }
 
   @Get()
+  @ApiOperation({ summary: 'List Challenges' })
   @ApiPaginatedResponse(ListChallengeDto)
-  findAll(
-    @Req() req: Request,
-    @User('id') userId: number,
-    @Query() query: ChallengeQueryDto,
-  ) {
-    return this.challengeService.findAll(req, userId, query);
+  findAll(@User('id') userId: number, @Query() query: ChallengeQueryDto) {
+    return this.challengeService.findAll(userId, query);
   }
 
   @Delete(':id')
+  @ApiOperation({ summary: 'Delete Challenge. Requires Admin Priviledge' })
   @NoContent()
   @Roles([Role.ADMIN])
   remove(@Param('id', ParseIntPipe) id: number, @User('id') userId: number) {
@@ -83,6 +83,7 @@ export class ChallengeController {
 
   @Delete()
   @NoContent()
+  @ApiOperation({ summary: 'Delete All Challenges. Requires Admin Priviledge' })
   @Roles([Role.ADMIN])
   removeAll(@User('id', ParseIntPipe) userId: number) {
     return this.challengeService.removeAll(userId);

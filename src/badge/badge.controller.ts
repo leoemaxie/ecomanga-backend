@@ -9,8 +9,9 @@ import {
   Req,
   Query,
   Delete,
+  HttpStatus,
 } from '@nestjs/common';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { Request } from 'express';
 import {
   ApiException,
@@ -29,7 +30,7 @@ import {
 } from './dto';
 import { BadgeService } from './badge.service';
 import { Role } from 'src/common/constants';
-import { Badge, User as UserEntity } from 'src/entities';
+import { User as UserEntity } from 'src/entities';
 
 @Controller('badge')
 @ApiBearerAuth()
@@ -39,13 +40,15 @@ export class BadgeController {
   constructor(private readonly badgeService: BadgeService) {}
 
   @Post()
-  @ApiDataResponse(Badge)
+  @ApiOperation({ summary: 'Create a badge. Requires Admin Priviledge' })
+  @ApiDataResponse(GetBadgeDto, { status: HttpStatus.CREATED })
   create(@User() user: UserEntity, @Body() createBadgeDto: CreateBadgeDto) {
     return this.badgeService.create(createBadgeDto, user);
   }
 
   @Patch(':id')
-  @ApiDataResponse(Badge)
+  @ApiOperation({ summary: 'Update a badge. Requires Admin Priviledge' })
+  @ApiDataResponse(GetBadgeDto)
   update(
     @Param('id', ParseIntPipe) id: number,
     @User('id') userId: number,
@@ -55,28 +58,28 @@ export class BadgeController {
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Get a badge. Requires Admin Priviledge' })
   @ApiDataResponse(GetBadgeDto)
   findOne(@Param('id', ParseIntPipe) id: number, @User('id') userId: number) {
     return this.badgeService.findOne(id, userId);
   }
 
   @Get()
+  @ApiOperation({ summary: 'Get all badges. Requires Admin Priviledge' })
   @ApiPaginatedResponse(ListBadgeDto)
-  findAll(
-    @Req() req: Request,
-    @User('id') userId: number,
-    @Query() query: BadgeQueryDto,
-  ) {
-    return this.badgeService.findAll(req, userId, query);
+  findAll(@User('id') userId: number, @Query() query: BadgeQueryDto) {
+    return this.badgeService.findAll(userId, query);
   }
 
   @Delete(':id')
+  @ApiOperation({ summary: 'Delete a badge. Requires Admin Priviledge' })
   @NoContent()
   remove(@Param('id', ParseIntPipe) id: number, @User('id') userId: number) {
     return this.badgeService.remove(id, userId);
   }
 
   @Delete()
+  @ApiOperation({ summary: 'Delete all badges. Requires Admin Priviledge' })
   @NoContent()
   removeAll(@User('id') userId: number) {
     return this.badgeService.removeAll(userId);

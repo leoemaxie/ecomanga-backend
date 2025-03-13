@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
-import { Request } from 'express';
 import { Challenge, User } from 'src/entities';
 import {
   CreateChallengeDto,
@@ -19,50 +18,43 @@ export class ChallengeService {
     private readonly hs: HelperService,
   ) {}
 
-  async create(
-    dto: CreateChallengeDto,
-    user: User,
-  ): Promise<MappedData<Challenge>> {
+  async create(dto: CreateChallengeDto, user: User): Promise<Challenge> {
     const challenge = new Challenge({ ...dto, creator: user });
     await this.em.persistAndFlush(challenge);
-    return this.hs.mapData(challenge);
+    return challenge;
   }
 
   async update(
     id: number,
     userId: number,
     dto: UpdateChallengeDto,
-  ): Promise<MappedData<Challenge>> {
+  ): Promise<Challenge> {
     const challenge = await this.em.findOneOrFail(Challenge, {
       id,
       creator: userId,
     });
     challenge.assign(dto);
     await this.em.flush();
-    return this.hs.mapData(challenge);
+    return challenge;
   }
 
-  async findOne(id: number, userId: number): Promise<MappedData<Challenge>> {
+  async findOne(id: number, userId: number): Promise<Challenge> {
     const challenge = await this.em.findOneOrFail(Challenge, {
       id,
       creator: userId,
     });
-    return this.hs.mapData(challenge);
+    return challenge;
   }
 
   async findAll(
-    req: Request,
     userId: number,
     query: ChallengeQueryDto,
-  ): Promise<MappedData<Challenge[]>> {
-    const [challenges, count] = await this.em.findAndCount(Challenge, {
+  ): Promise<Challenge[]> {
+    const challenges = await this.em.find(Challenge, {
       ...query,
       creator: userId,
     });
-    return this.hs.paginate(
-      challenges,
-      this.hs.computePagination(req, query, count),
-    );
+    return challenges;
   }
 
   async remove(id: number, userId: number): Promise<void> {
