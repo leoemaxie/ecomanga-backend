@@ -227,7 +227,7 @@ export class PostService {
     const reactions = await this.em.find(Reaction, { userId });
     return reactions.map((reaction) =>
       this.hs.mapEntityToDto(reaction, GetReactionDto, {
-        user: 'username'
+        user: 'username',
       }),
     );
   }

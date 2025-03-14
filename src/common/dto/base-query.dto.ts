@@ -1,4 +1,4 @@
-import { IsOptional, IsString, Matches } from 'class-validator';
+import { IsAlpha, IsOptional, IsString, Matches } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PaginationQueryDto } from './pagination.dto';
 
@@ -10,10 +10,12 @@ export class BaseQueryDto extends PaginationQueryDto {
   })
   @IsOptional()
   @IsString()
-  @Matches(/^[a-zA-Z]+[a-zA-Z0-9_]*:(asc|desc)$/)
+  @Matches(/^[a-zA-Z]+[a-zA-Z0-9_]*:(asc|desc)$/, {
+    message: 'Sort must be in format: field:asc|desc',
+  })
   sort?: string;
 
   @IsOptional()
-  @IsString()
+  @IsAlpha()
   group?: string;
 }

@@ -1,19 +1,23 @@
-import { IsOptional, Max, IsPositive } from 'class-validator';
+import { IsOptional, Max, IsPositive, Min } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 
 export class PaginationQueryDto {
   @IsOptional()
   @IsPositive()
+  @Type(() => Number)
   page?: number;
 
   @IsOptional()
   @IsPositive()
+  @Type(() => Number)
   offset?: number;
 
   @IsOptional()
-  @IsPositive()
+  @Min(10)
   @Max(100)
-  limit?: number;
+  @Type(() => Number)
+  limit?: number = 50;
 }
 
 export class Pagination {

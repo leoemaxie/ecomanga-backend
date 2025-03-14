@@ -14,7 +14,7 @@ export class GetActivityQueryDto extends BaseQueryDto {
 
   @IsOptional()
   @IsDate()
-  date?: Date;
+  createdAt?: Date;
 
   @IsOptional()
   @IsEnum(TimePeriod)

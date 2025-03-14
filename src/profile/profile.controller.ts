@@ -17,7 +17,6 @@ import {
   Follower,
   Payment,
   PaymentMethod,
-  Post as PostEntity,
   ShippingAddress,
   SocialAccount,
   UserBadge,
@@ -31,6 +30,7 @@ import { FileValidator } from 'src/common/utils';
 import { FileUpload, NoContent, ApiDataResponse } from 'src/common/decorators';
 import { AddPaymentMethodDto, UpdatePaymentMethodDto } from 'src/payment/dto';
 import { GetProfileDto } from './dto';
+import { FileUploadResponseDto } from 'src/common/dto';
 
 @Controller('profile')
 export class ProfileController {
@@ -53,6 +53,7 @@ export class ProfileController {
     summary: 'Update a user profile picture',
     description: 'Image (JPEG or PNG, max size: 2MB)',
   })
+  @ApiDataResponse(FileUploadResponseDto)
   updatePicture(
     @User() user: UserEntity,
     @UploadedFile(FileValidator(/jpe?g|png/))

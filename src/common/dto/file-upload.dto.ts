@@ -13,7 +13,5 @@ export class FileUploadResponseDto {
   /**
    * The URL of the uploaded file
    */
-  data: {
-    url: string;
-  };
+  url: string;
 }

@@ -1,7 +1,7 @@
 import { Priority } from 'src/common/constants';
 
 export class ListActivityDto {
-  id: string;
+  id: number;
   name: string;
   description: string;
   priority: Priority;

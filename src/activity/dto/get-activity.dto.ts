@@ -1,10 +1,3 @@
-import { Priority } from 'src/common/constants';
+import { ListActivityDto } from './list-activity.dto';
 
-export class GetActivityDto {
-  id: number;
-  name: string;
-  description: string;
-  priority: Priority;
-  createdAt: Date;
-  updatedAt: Date;
-}
+export class GetActivityDto extends ListActivityDto {}

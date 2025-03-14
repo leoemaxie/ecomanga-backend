@@ -23,8 +23,11 @@ export class HelperService {
     const [field, order] = sort.split(':');
     if (!fields.includes(field as keyof T)) return {};
 
+    console.log({
+      orderBy: { [field]: order.toUpperCase() },
+    });
     return {
-      [field]: order === 'desc' ? 'DESC' : 'ASC',
+      orderBy: { [field]: order.toUpperCase() },
     };
   }
 
@@ -53,9 +56,26 @@ export class HelperService {
 
   buildQuery<T>(query: BaseQueryDto, fields: (keyof T)[]): any {
     return {
+      limit: query.limit,
+      offset: query.offset,
       ...this.buildSortQuery(query, fields),
       ...this.buildGroupQuery(query, fields),
     };
+  }
+
+  removeBaseQuery<T extends BaseQueryDto>(dto: T): any {
+    const { limit, offset, sort, group, page, ...rest } = dto;
+    return rest;
+  }
+
+  removeEmptyQuery<T>(query: T): any {
+    const filteredQuery = this.removeBaseQuery(query);
+    for (const key in filteredQuery) {
+      if (!filteredQuery[key]) {
+        delete filteredQuery[key];
+      }
+    }
+    return filteredQuery;
   }
 
   verifyOwnership<T extends object>(
@@ -96,9 +116,7 @@ export class HelperService {
     const dto = new dtoClass();
     const fields: (keyof U | string)[] = [];
 
-
     Object.keys(dto).forEach((key) => {
-      console.log('key', key);
       if (key in entityClass.prototype) {
         fields.push(key as keyof U);
       }

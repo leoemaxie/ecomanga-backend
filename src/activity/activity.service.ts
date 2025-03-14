@@ -6,6 +6,7 @@ import {
   GetActivityQueryDto,
   DeleteActivityQueryDto,
   GetActivityDto,
+  ListActivityDto,
 } from './dto';
 import { OnEvent } from '@nestjs/event-emitter';
 import { Account } from 'src/common/constants';
@@ -25,25 +26,24 @@ export class ActivityService {
   }
 
   async getActivity(id: number, userId: number): Promise<Activity> {
-    const activity = await this.em.findOne(Activity, id, {});
-    this.hs.verifyOwnership(
+    const fields = this.hs.getFieldsFromDto(Activity, GetActivityDto);
+    return this.em.findOne(
       Activity,
-      userId,
-      () => activity.user.id === userId,
+      { id, user: userId },
+      { fields, populate: false },
     );
-    return activity;
   }
 
-  async getActivities(
-    userId: number,
-    query: GetActivityQueryDto,
-  ): Promise<Activity[]> {
-    const { period, ...rest } = query;
-    const options = period
-      ? { filters: [period], fields: Object.keys(GetActivityDto) as never[] }
-      : {};
-    const activities = await this.em.find(Activity, { user: userId }, options);
-    return activities;
+  async getActivities(userId: number, query: GetActivityQueryDto) {
+    const { period, ...rest } = this.hs.removeEmptyQuery(query);
+    const fields = this.hs.getFieldsFromDto(Activity, ListActivityDto);
+    const baseQuery = this.hs.buildQuery(query, fields);
+    const options = { fields, ...(period && { filters: [period] }) };
+    return this.em.find(
+      Activity,
+      { user: userId, ...rest },
+      { ...options, ...baseQuery },
+    );
   }
 
   async deleteActivity(id: number, userId: number): Promise<void> {

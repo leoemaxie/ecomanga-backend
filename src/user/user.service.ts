@@ -9,7 +9,13 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { v2 as cloudinary } from 'cloudinary';
 import { LoginDevice, Token, User, UserLogin } from '../entities';
 import { HelperService } from 'src/common/services';
-import { CreateUserDto, GetUserDto, ListUserDto, UpdateUserDto, UserQueryDto } from './dto';
+import {
+  CreateUserDto,
+  GetUserDto,
+  ListUserDto,
+  UpdateUserDto,
+  UserQueryDto,
+} from './dto';
 import { Account, DeviceType, Role, TokenType } from 'src/common/constants';
 import { AccountCreatedEvent } from 'src/common/events';
 import { FileUploadResponseDto } from 'src/common/dto';
@@ -115,7 +121,6 @@ export class UserService {
       { [key]: value },
       { populate: false },
     );
-
   }
 
   async findByUsername(username: string): Promise<User> {
@@ -149,10 +154,32 @@ export class UserService {
     user: User,
     file: Express.Multer.File,
   ): Promise<FileUploadResponseDto> {
-    const { secure_url } = await cloudinary.uploader.upload(file.path);
-    user.picture = secure_url;
+    const result = await new Promise<{ secure_url: string }>(
+      (resolve, reject) => {
+        cloudinary.uploader
+          .upload_stream(
+            {
+              folder: 'users',
+              public_id: user.userId,
+              resource_type: 'image',
+              overwrite: true,
+              transformation: {
+                width: 400,
+                height: 400,
+                crop: 'fill',
+              },
+            },
+            (error, result) => {
+              if (error) return reject(error);
+              resolve(result);
+            },
+          )
+          .end(file.buffer);
+      },
+    );
+    user.picture = result.secure_url;
     await this.em.persistAndFlush(user);
-    return { data: { url: secure_url } };
+    return { url: result.secure_url };
   }
 
   async removePicture(user: User): Promise<void> {
@@ -166,7 +193,10 @@ export class UserService {
   @Transactional()
   async login(user: User, deviceId?: number): Promise<User> {
     if (!deviceId) return user;
-    let device = await this.em.findOneOrFail(LoginDevice, { user, id: deviceId });
+    let device = await this.em.findOneOrFail(LoginDevice, {
+      user,
+      id: deviceId,
+    });
     const userLogin = await this.em.findOneOrFail(UserLogin, { user });
 
     if (device) {

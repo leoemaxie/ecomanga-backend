@@ -53,7 +53,7 @@ export class PostController {
   @ApiOperation({ summary: 'Get all posts' })
   @ApiPaginatedResponse(ListPostDto)
   findAll(@Query() query: PostQueryDto) {
-    return this.postService.findAll( query);
+    return this.postService.findAll(query);
   }
 
   @Get(':id')
