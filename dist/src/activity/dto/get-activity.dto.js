@@ -2,15 +2,10 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.GetActivityDto = void 0;
 const openapi = require("@nestjs/swagger");
-class GetActivityDto {
-    id;
-    name;
-    description;
-    priority;
-    createdAt;
-    updatedAt;
+const list_activity_dto_1 = require("./list-activity.dto");
+class GetActivityDto extends list_activity_dto_1.ListActivityDto {
     static _OPENAPI_METADATA_FACTORY() {
-        return { id: { required: true, type: () => Number }, name: { required: true, type: () => String }, description: { required: true, type: () => String }, priority: { required: true, enum: require("../../common/constants/index").Priority }, createdAt: { required: true, type: () => Date }, updatedAt: { required: true, type: () => Date } };
+        return {};
     }
 }
 exports.GetActivityDto = GetActivityDto;

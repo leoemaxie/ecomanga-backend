@@ -26,8 +26,11 @@ let HelperService = class HelperService {
         const [field, order] = sort.split(':');
         if (!fields.includes(field))
             return {};
+        console.log({
+            orderBy: { [field]: order.toUpperCase() },
+        });
         return {
-            [field]: order === 'desc' ? 'DESC' : 'ASC',
+            orderBy: { [field]: order.toUpperCase() },
         };
     }
     buildFilterQuery(query, fields) {
@@ -53,9 +56,24 @@ let HelperService = class HelperService {
     }
     buildQuery(query, fields) {
         return {
+            limit: query.limit,
+            offset: query.offset,
             ...this.buildSortQuery(query, fields),
             ...this.buildGroupQuery(query, fields),
         };
+    }
+    removeBaseQuery(dto) {
+        const { limit, offset, sort, group, page, ...rest } = dto;
+        return rest;
+    }
+    removeEmptyQuery(query) {
+        const filteredQuery = this.removeBaseQuery(query);
+        for (const key in filteredQuery) {
+            if (!filteredQuery[key]) {
+                delete filteredQuery[key];
+            }
+        }
+        return filteredQuery;
     }
     verifyOwnership(entity, userId, ownershipCheck) {
         if (!ownershipCheck(entity, userId)) {
@@ -81,7 +99,6 @@ let HelperService = class HelperService {
         const dto = new dtoClass();
         const fields = [];
         Object.keys(dto).forEach((key) => {
-            console.log('key', key);
             if (key in entityClass.prototype) {
                 fields.push(key);
             }

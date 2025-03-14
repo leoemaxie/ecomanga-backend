@@ -42,7 +42,7 @@ __decorate([
     (0, common_1.Get)(),
     (0, swagger_1.ApiOperation)({ summary: 'Get all activities' }),
     (0, decorators_1.ApiPaginatedResponse)(dto_1.ListActivityDto),
-    openapi.ApiResponse({ status: 200, type: [require("../entities/activity.entity").Activity] }),
+    openapi.ApiResponse({ status: 200, type: [Object] }),
     __param(0, (0, decorators_1.User)('id')),
     __param(1, (0, common_1.Query)()),
     __metadata("design:type", Function),

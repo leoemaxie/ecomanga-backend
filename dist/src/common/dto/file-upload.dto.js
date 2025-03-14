@@ -28,9 +28,9 @@ __decorate([
     __metadata("design:type", Object)
 ], FileUploadDto.prototype, "file", void 0);
 class FileUploadResponseDto {
-    data;
+    url;
     static _OPENAPI_METADATA_FACTORY() {
-        return { data: { required: true, type: () => ({ url: { required: true, type: () => String } }), description: "The URL of the uploaded file" } };
+        return { url: { required: true, type: () => String, description: "The URL of the uploaded file" } };
     }
 }
 exports.FileUploadResponseDto = FileUploadResponseDto;

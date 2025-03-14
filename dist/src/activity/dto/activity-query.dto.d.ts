@@ -3,7 +3,7 @@ import { BaseQueryDto } from 'src/common/dto';
 export declare class GetActivityQueryDto extends BaseQueryDto {
     name?: string;
     priority?: Priority;
-    date?: Date;
+    createdAt?: Date;
     period?: TimePeriod;
 }
 declare const DeleteActivityQueryDto_base: import("@nestjs/common").Type<Pick<GetActivityQueryDto, "priority" | "period">>;

@@ -9,7 +9,7 @@ export declare class ActivityService {
     constructor(em: EntityManager, hs: HelperService);
     createActivity(payload: UserLoggedInEvent): Promise<void>;
     getActivity(id: number, userId: number): Promise<Activity>;
-    getActivities(userId: number, query: GetActivityQueryDto): Promise<Activity[]>;
+    getActivities(userId: number, query: GetActivityQueryDto): Promise<import("@mikro-orm/postgresql").Loaded<Activity, never, import("@mikro-orm/postgresql").PopulatePath.ALL, never>[]>;
     deleteActivity(id: number, userId: number): Promise<void>;
     deleteActivities(userId: number, query: DeleteActivityQueryDto): Promise<void>;
 }

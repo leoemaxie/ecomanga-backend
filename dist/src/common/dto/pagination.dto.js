@@ -13,29 +13,33 @@ exports.PaginatedResponseDto = exports.Pagination = exports.PaginationQueryDto =
 const openapi = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 const swagger_1 = require("@nestjs/swagger");
+const class_transformer_1 = require("class-transformer");
 class PaginationQueryDto {
     page;
     offset;
-    limit;
+    limit = 50;
     static _OPENAPI_METADATA_FACTORY() {
-        return { page: { required: false, type: () => Number, minimum: 1 }, offset: { required: false, type: () => Number, minimum: 1 }, limit: { required: false, type: () => Number, maximum: 100, minimum: 1 } };
+        return { page: { required: false, type: () => Number, minimum: 1 }, offset: { required: false, type: () => Number, minimum: 1 }, limit: { required: false, type: () => Number, default: 50, minimum: 10, maximum: 100 } };
     }
 }
 exports.PaginationQueryDto = PaginationQueryDto;
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsPositive)(),
+    (0, class_transformer_1.Type)(() => Number),
     __metadata("design:type", Number)
 ], PaginationQueryDto.prototype, "page", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsPositive)(),
+    (0, class_transformer_1.Type)(() => Number),
     __metadata("design:type", Number)
 ], PaginationQueryDto.prototype, "offset", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsPositive)(),
+    (0, class_validator_1.Min)(10),
     (0, class_validator_1.Max)(100),
+    (0, class_transformer_1.Type)(() => Number),
     __metadata("design:type", Number)
 ], PaginationQueryDto.prototype, "limit", void 0);
 class Pagination {

@@ -6,5 +6,6 @@ export declare class ResponseTransformer implements NestInterceptor {
     constructor(reflector: Reflector);
     intercept(context: ExecutionContext, next: CallHandler): Observable<any>;
     private generatePaginationHeaders;
+    private buildQueryString;
     private computePagination;
 }

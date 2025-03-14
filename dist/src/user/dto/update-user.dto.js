@@ -15,7 +15,8 @@ const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 const create_user_dto_1 = require("./create-user.dto");
 const constants_1 = require("../../common/constants");
-class UpdateUserDto extends (0, swagger_1.PartialType)((0, swagger_1.OmitType)(create_user_dto_1.CreateUserDto, ['password', 'email'])) {
+const class_transformer_1 = require("class-transformer");
+class UpdateUserDto extends (0, swagger_1.PartialType)((0, swagger_1.OmitType)(create_user_dto_1.CreateUserDto, ['password', 'email', 'username'])) {
     dob;
     gender;
     static _OPENAPI_METADATA_FACTORY() {
@@ -34,6 +35,7 @@ __decorate([
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsEnum)(constants_1.Gender),
+    (0, class_transformer_1.Transform)(({ value }) => constants_1.Gender[value]),
     __metadata("design:type", String)
 ], UpdateUserDto.prototype, "gender", void 0);
 //# sourceMappingURL=update-user.dto.js.map

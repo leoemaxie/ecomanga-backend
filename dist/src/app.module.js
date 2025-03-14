@@ -50,8 +50,8 @@ exports.AppModule = AppModule = __decorate([
                 inject: [config_1.ConfigService],
                 useFactory: (config) => [
                     {
-                        ttl: config.get('THROTTLE_TTL'),
-                        limit: config.get('THROTTLE_LIMIT'),
+                        ttl: config.get('THROTTLE_TTL') ?? 60,
+                        limit: config.get('THROTTLE_LIMIT') ?? 10,
                     },
                 ],
             }),

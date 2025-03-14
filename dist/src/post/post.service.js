@@ -140,7 +140,7 @@ let PostService = class PostService {
     async getReactionsByUser(userId) {
         const reactions = await this.em.find(entities_1.Reaction, { userId });
         return reactions.map((reaction) => this.hs.mapEntityToDto(reaction, dto_1.GetReactionDto, {
-            user: 'username'
+            user: 'username',
         }));
     }
     async getReactionsByPost(postId) {

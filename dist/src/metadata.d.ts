@@ -99,8 +99,9 @@ declare const _default: () => Promise<{
                 limit: {
                     required: boolean;
                     type: () => NumberConstructor;
-                    maximum: number;
+                    default: number;
                     minimum: number;
+                    maximum: number;
                 };
             };
             Pagination: {
@@ -184,14 +185,9 @@ declare const _default: () => Promise<{
                 };
             };
             FileUploadResponseDto: {
-                data: {
+                url: {
                     required: boolean;
-                    type: () => {
-                        url: {
-                            required: boolean;
-                            type: () => StringConstructor;
-                        };
-                    };
+                    type: () => StringConstructor;
                     description: string;
                 };
             };
@@ -892,7 +888,7 @@ declare const _default: () => Promise<{
                     required: boolean;
                     enum: typeof import("./common/constants/index").Priority;
                 };
-                date: {
+                createdAt: {
                     required: boolean;
                     type: () => DateConstructor;
                 };
@@ -902,8 +898,8 @@ declare const _default: () => Promise<{
                 };
             };
             DeleteActivityQueryDto: {};
-        })[] | (Promise<typeof import("./activity/dto/get-activity.dto")> | {
-            GetActivityDto: {
+        })[] | (Promise<typeof import("./activity/dto/list-activity.dto")> | {
+            ListActivityDto: {
                 id: {
                     required: boolean;
                     type: () => NumberConstructor;
@@ -929,33 +925,8 @@ declare const _default: () => Promise<{
                     type: () => DateConstructor;
                 };
             };
-        })[] | (Promise<typeof import("./activity/dto/list-activity.dto")> | {
-            ListActivityDto: {
-                id: {
-                    required: boolean;
-                    type: () => StringConstructor;
-                };
-                name: {
-                    required: boolean;
-                    type: () => StringConstructor;
-                };
-                description: {
-                    required: boolean;
-                    type: () => StringConstructor;
-                };
-                priority: {
-                    required: boolean;
-                    enum: typeof import("./common/constants/index").Priority;
-                };
-                createdAt: {
-                    required: boolean;
-                    type: () => DateConstructor;
-                };
-                updatedAt: {
-                    required: boolean;
-                    type: () => DateConstructor;
-                };
-            };
+        })[] | (Promise<typeof import("./activity/dto/get-activity.dto")> | {
+            GetActivityDto: {};
         })[] | (Promise<typeof import("./product/dto/create-product.dto")> | {
             CreateProductDto: {
                 name: {
@@ -1655,7 +1626,7 @@ declare const _default: () => Promise<{
         })[] | (Promise<typeof import("./activity/activity.controller")> | {
             ActivityController: {
                 findAll: {
-                    type: typeof import("./entities/activity.entity").Activity[];
+                    type: ObjectConstructor[];
                 };
                 findOne: {
                     type: typeof import("./entities/activity.entity").Activity;

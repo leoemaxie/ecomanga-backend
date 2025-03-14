@@ -18,10 +18,10 @@ const dto_1 = require("../../common/dto");
 class GetActivityQueryDto extends dto_1.BaseQueryDto {
     name;
     priority;
-    date;
+    createdAt;
     period;
     static _OPENAPI_METADATA_FACTORY() {
-        return { name: { required: false, type: () => String }, priority: { required: false, enum: require("../../common/constants/index").Priority }, date: { required: false, type: () => Date }, period: { required: false, enum: require("../../common/constants/filter").TimePeriod } };
+        return { name: { required: false, type: () => String }, priority: { required: false, enum: require("../../common/constants/index").Priority }, createdAt: { required: false, type: () => Date }, period: { required: false, enum: require("../../common/constants/filter").TimePeriod } };
     }
 }
 exports.GetActivityQueryDto = GetActivityQueryDto;
@@ -39,7 +39,7 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsDate)(),
     __metadata("design:type", Date)
-], GetActivityQueryDto.prototype, "date", void 0);
+], GetActivityQueryDto.prototype, "createdAt", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsEnum)(constants_1.TimePeriod),

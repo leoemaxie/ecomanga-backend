@@ -113,10 +113,28 @@ let UserService = class UserService {
         return users;
     }
     async uploadPicture(user, file) {
-        const { secure_url } = await cloudinary_1.v2.uploader.upload(file.path);
-        user.picture = secure_url;
+        const result = await new Promise((resolve, reject) => {
+            cloudinary_1.v2.uploader
+                .upload_stream({
+                folder: 'users',
+                public_id: user.userId,
+                resource_type: 'image',
+                overwrite: true,
+                transformation: {
+                    width: 400,
+                    height: 400,
+                    crop: 'fill',
+                },
+            }, (error, result) => {
+                if (error)
+                    return reject(error);
+                resolve(result);
+            })
+                .end(file.buffer);
+        });
+        user.picture = result.secure_url;
         await this.em.persistAndFlush(user);
-        return { data: { url: secure_url } };
+        return { url: result.secure_url };
     }
     async removePicture(user) {
         if (user.picture) {
@@ -128,7 +146,10 @@ let UserService = class UserService {
     async login(user, deviceId) {
         if (!deviceId)
             return user;
-        let device = await this.em.findOneOrFail(entities_1.LoginDevice, { user, id: deviceId });
+        let device = await this.em.findOneOrFail(entities_1.LoginDevice, {
+            user,
+            id: deviceId,
+        });
         const userLogin = await this.em.findOneOrFail(entities_1.UserLogin, { user });
         if (device) {
             device.lastLogin = new Date();

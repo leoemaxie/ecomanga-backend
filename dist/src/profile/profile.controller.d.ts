@@ -4,6 +4,7 @@ import { PostService } from 'src/post/post.service';
 import { UserService } from 'src/user/user.service';
 import { PaymentService } from 'src/payment/payment.service';
 import { AddPaymentMethodDto, UpdatePaymentMethodDto } from 'src/payment/dto';
+import { FileUploadResponseDto } from 'src/common/dto';
 export declare class ProfileController {
     private readonly profileService;
     private readonly paymentService;
@@ -11,7 +12,7 @@ export declare class ProfileController {
     private readonly userService;
     constructor(profileService: ProfileService, paymentService: PaymentService, postService: PostService, userService: UserService);
     getProfile(user: UserEntity): UserEntity;
-    updatePicture(user: UserEntity, file: Express.Multer.File): Promise<import("../common/dto").FileUploadResponseDto>;
+    updatePicture(user: UserEntity, file: Express.Multer.File): Promise<FileUploadResponseDto>;
     removePicture(user: UserEntity): Promise<void>;
     getFollowing(user: UserEntity): Promise<Follower[]>;
     getFollowers(user: UserEntity): Promise<Follower[]>;

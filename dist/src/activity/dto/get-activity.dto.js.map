@@ -1,1 +1,1 @@
-{"version":3,"file":"get-activity.dto.js","sourceRoot":"","sources":["../../../../src/activity/dto/get-activity.dto.ts"],"names":[],"mappings":";;;;AAEA,MAAa,cAAc;IACzB,EAAE,CAAS;IACX,IAAI,CAAS;IACb,WAAW,CAAS;IACpB,QAAQ,CAAW;IACnB,SAAS,CAAO;IAChB,SAAS,CAAO;;;;CACjB;AAPD,wCAOC"}
+{"version":3,"file":"get-activity.dto.js","sourceRoot":"","sources":["../../../../src/activity/dto/get-activity.dto.ts"],"names":[],"mappings":";;;;AAAA,2DAAsD;AAEtD,MAAa,cAAe,SAAQ,mCAAe;;;;CAAG;AAAtD,wCAAsD"}

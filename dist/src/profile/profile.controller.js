@@ -26,6 +26,7 @@ const utils_1 = require("../common/utils");
 const decorators_2 = require("../common/decorators");
 const dto_1 = require("../payment/dto");
 const dto_2 = require("./dto");
+const dto_3 = require("../common/dto");
 let ProfileController = class ProfileController {
     profileService;
     paymentService;
@@ -109,6 +110,7 @@ __decorate([
         summary: 'Update a user profile picture',
         description: 'Image (JPEG or PNG, max size: 2MB)',
     }),
+    (0, decorators_2.ApiDataResponse)(dto_3.FileUploadResponseDto),
     openapi.ApiResponse({ status: 200, type: require("../common/dto/file-upload.dto").FileUploadResponseDto }),
     __param(0, (0, decorators_1.User)()),
     __param(1, (0, common_1.UploadedFile)((0, utils_1.FileValidator)(/jpe?g|png/))),

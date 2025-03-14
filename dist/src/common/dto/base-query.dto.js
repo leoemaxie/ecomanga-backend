@@ -29,12 +29,14 @@ __decorate([
     }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.Matches)(/^[a-zA-Z]+[a-zA-Z0-9_]*:(asc|desc)$/),
+    (0, class_validator_1.Matches)(/^[a-zA-Z]+[a-zA-Z0-9_]*:(asc|desc)$/, {
+        message: 'Sort must be in format: field:asc|desc',
+    }),
     __metadata("design:type", String)
 ], BaseQueryDto.prototype, "sort", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsAlpha)(),
     __metadata("design:type", String)
 ], BaseQueryDto.prototype, "group", void 0);
 //# sourceMappingURL=base-query.dto.js.map
