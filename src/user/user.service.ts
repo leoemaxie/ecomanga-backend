@@ -41,6 +41,13 @@ export class UserService {
       username: dto.username,
       phoneNo: dto.phoneNo,
     });
+    // const existingUser = await this.em.findOneOrFail(User, {
+    //   $or: [
+    //     { email: dto.email },
+    //     { username: dto.username },
+    //     { phoneNo: dto.phoneNo },
+    //   ],
+    // }, { strict: true, failHandler: (entityName) => new ConflictException(`${entityName} exists`) });
 
     if (duplicateFields.length) {
       throw new ConflictException(
@@ -135,7 +142,11 @@ export class UserService {
     const users = await this.em.find(
       User,
       {
-        ...this.hs.buildSearchQuery(query, ['username', 'firstName', 'lastName']),
+        ...this.hs.buildSearchQuery(query, [
+          'username',
+          'firstName',
+          'lastName',
+        ]),
         ...(query.role && { role: query.role }),
         role: { $ne: Role.ADMIN },
       },

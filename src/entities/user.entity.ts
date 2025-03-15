@@ -87,10 +87,16 @@ export class User {
   @Property({ onUpdate: () => new Date() })
   updatedAt = new Date();
 
-  @OneToOne(() => BillingAddress, (ba) => ba.user)
+  @OneToOne(() => BillingAddress, (ba) => ba.user, {
+    lazy: true,
+    orphanRemoval: true,
+  })
   billingAddress?: BillingAddress;
 
-  @OneToMany(() => ShippingAddress, (sa) => sa.user)
+  @OneToMany(() => ShippingAddress, (sa) => sa.user, {
+    lazy: true,
+    orphanRemoval: true,
+  })
   shippingAddresses = new Collection<ShippingAddress>(this);
 
   @OneToMany(() => UserBadge, (ub) => ub.user)
@@ -99,16 +105,28 @@ export class User {
   @ManyToMany()
   communities = new Collection<CommunityUser>(this);
 
-  @OneToMany(() => Follower, (f) => f.follower, { lazy: true })
+  @OneToMany(() => Follower, (f) => f.follower, {
+    lazy: true,
+    orphanRemoval: true,
+  })
   followers = new Collection<Follower>(this);
 
-  @OneToMany(() => Follower, (f) => f.follower, { lazy: true })
+  @OneToMany(() => Follower, (f) => f.follower, {
+    lazy: true,
+    orphanRemoval: true,
+  })
   following = new Collection<Follower>(this);
 
-  @OneToMany(() => SocialAccount, (sa) => sa.user)
+  @OneToMany(() => SocialAccount, (sa) => sa.user, {
+    lazy: true,
+    orphanRemoval: true,
+  })
   socialAccounts = new Collection<SocialAccount>(this);
 
-  @OneToMany(() => UserChallenge, (uc) => uc.user)
+  @OneToMany(() => UserChallenge, (uc) => uc.user, {
+    lazy: true,
+    orphanRemoval: true,
+  })
   challenges = new Collection<UserChallenge>(this);
 
   @BeforeCreate()

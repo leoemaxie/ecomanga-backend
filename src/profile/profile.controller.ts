@@ -9,11 +9,13 @@ import {
   UploadedFile,
   ParseIntPipe,
   Query,
+  Put,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { Multer } from 'multer';
 import { ApiPaginatedResponse, User } from 'src/common/decorators';
 import {
+  BillingAddress,
   Community,
   Follower,
   Payment,
@@ -30,7 +32,7 @@ import { PaymentService } from 'src/payment/payment.service';
 import { FileValidator } from 'src/common/utils';
 import { FileUpload, NoContent, ApiDataResponse } from 'src/common/decorators';
 import { AddPaymentMethodDto, UpdatePaymentMethodDto } from 'src/payment/dto';
-import { GetProfileDto } from './dto';
+import { CreateAddressDto, GetAddressDto, GetProfileDto } from './dto';
 import { FileUploadResponseDto } from 'src/common/dto';
 import { ListPostDto, PostQueryDto } from 'src/post/dto';
 import { GetUserDto } from 'src/user/dto';
@@ -77,9 +79,7 @@ export class ProfileController {
   @Get('posts')
   @ApiOperation({ summary: 'Get all posts by the user' })
   @ApiPaginatedResponse(ListPostDto)
-  getPosts(
-    @Query() query: PostQueryDto,
-    @User('id') userId: number) {
+  getPosts(@Query() query: PostQueryDto, @User('id') userId: number) {
     return this.postService.findAll(query, userId);
   }
 
@@ -106,7 +106,9 @@ export class ProfileController {
 
   @Delete('unfollow/:username')
   @ApiOperation({ summary: 'Unfollow a user' })
-  @ApiDataResponse(Follower)
+  @NoContent({
+    description: 'User unfollowed successfully',
+  })
   unfollowUser(@User() user: UserEntity, @Param('username') username: string) {
     return this.profileService.unfollow(user, username);
   }
@@ -159,7 +161,7 @@ export class ProfileController {
     return this.profileService.getCommunities(user);
   }
 
-  @Get('challenge')
+  @Get('challenges')
   @ApiOperation({ summary: 'Get all challenges created by the user' })
   @ApiPaginatedResponse(Community)
   getChallenges(@User() user: UserEntity) {
@@ -193,8 +195,55 @@ export class ProfileController {
 
   @Get('address/shipping')
   @ApiOperation({ summary: 'Get the shipping address' })
-  @ApiPaginatedResponse(ShippingAddress)
+  @ApiPaginatedResponse(GetAddressDto)
   getShippingAddress(@User() user: UserEntity) {
     return this.profileService.getShippingAddresses(user);
+  }
+
+  @Post('address/shipping')
+  @ApiOperation({ summary: 'Add a shipping address' })
+  @ApiDataResponse(GetAddressDto)
+  addShippingAddress(@User() user: UserEntity, @Body() dto: CreateAddressDto) {
+    return this.profileService.addShippingAddress(user, dto);
+  }
+
+  @Patch('address/shipping/:id')
+  @ApiOperation({ summary: 'Update a shipping address' })
+  @ApiDataResponse(GetAddressDto)
+  updateShippingAddress(
+    @User() user: UserEntity,
+    @Param('id', ParseIntPipe) addressId: number,
+    @Body() dto: CreateAddressDto,
+  ) {
+    return this.profileService.updateShippingAddress(user, addressId, dto);
+  }
+
+  @Delete('address/shipping/:id')
+  @ApiOperation({ summary: 'Remove a shipping address' })
+  @NoContent({
+    description: 'Shipping address removed successfully',
+  })
+  removeShippingAddress(
+    @User() user: UserEntity,
+    @Param('id', ParseIntPipe) addressId: number,
+  ) {
+    return this.profileService.removeShippingAddress(user, addressId);
+  }
+
+  @Get('address/billing')
+  @ApiOperation({ summary: 'Get the billing address' })
+  @ApiDataResponse(GetAddressDto)
+  getBillingAddress(@User() user: UserEntity) {
+    return this.profileService.getBillingAddress(user);
+  }
+
+  @Put('address/billing')
+  @ApiOperation({ summary: 'Update the billing address' })
+  @ApiDataResponse(GetAddressDto)
+  updateBillingAddress(
+    @User() user: UserEntity,
+    @Body() dto: CreateAddressDto,
+  ) {
+    return this.profileService.updateBillingAddress(user, dto);
   }
 }

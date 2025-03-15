@@ -13,14 +13,15 @@ export class ShippingAddress extends Base {
   @Embedded()
   address!: Address;
 
-  @ManyToOne()
+  @ManyToOne({ hidden: true, deleteRule: 'set null' })
   user!: User;
 
   @OneToMany(() => Order, (order) => order.shippingAddress)
   orders = new Collection<Order>(this);
 
-  constructor(address: Address) {
+  constructor(address: Address, user: User) {
     super();
     this.address = address;
+    this.user = user;
   }
 }

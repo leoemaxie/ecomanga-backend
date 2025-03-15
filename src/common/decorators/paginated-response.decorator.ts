@@ -1,9 +1,5 @@
 import { applyDecorators, Type } from '@nestjs/common';
-import {
-  ApiExtraModels,
-  ApiResponse,
-  getSchemaPath,
-} from '@nestjs/swagger';
+import { ApiExtraModels, ApiResponse, getSchemaPath } from '@nestjs/swagger';
 import { PaginatedResponseDto } from '../dto';
 import { ResponseHeaders } from './data-response.decorator';
 
@@ -56,7 +52,7 @@ export function ApiPaginatedResponse<TModel extends Type<any>>(
             type: 'boolean',
           },
         },
-        'Link': {
+        Link: {
           description: 'Pagination links',
           schema: {
             type: 'string',

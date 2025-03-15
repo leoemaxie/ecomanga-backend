@@ -1,9 +1,21 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { EntityManager, Transactional } from '@mikro-orm/postgresql';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { EntityDTO, EntityManager, Transactional } from '@mikro-orm/postgresql';
 import { HelperService } from 'src/common/services';
 import { UserService } from 'src/user/user.service';
-import { Badge, Follower, User, UserBadge } from 'src/entities';
+import {
+  Badge,
+  BillingAddress,
+  Follower,
+  ShippingAddress,
+  User,
+  UserBadge,
+} from 'src/entities';
 import { GetUserDto } from 'src/user/dto';
+import { CreateAddressDto, GetAddressDto, UpdateAddressDto } from './dto';
 
 @Injectable()
 export class ProfileService {
@@ -14,11 +26,12 @@ export class ProfileService {
   ) {}
 
   async getFollowers(user: User) {
-    return user.followers.getItems();
+    const fields = this.hs.getFieldsFromDto(User, GetUserDto);
+    return user.followers.loadItems({ fields });
   }
 
   async getFollowing(user: User) {
-    return user.following.getItems();
+    return user.following.loadItems();
   }
 
   async follow(user: User, username: string) {
@@ -26,39 +39,39 @@ export class ProfileService {
     const userToFollow = await this.em.findOneOrFail(
       User,
       { username },
-      {
-        fields,
-      },
+      { fields },
     );
+
     if (userToFollow.id === user.id) {
       throw new BadRequestException('Cannot follow self');
     }
     if (
-      user.following.isInitialized() &&
-      user.following.getItems().some((f) => f.follower.id === userToFollow.id)
+      await user.following.loadCount({
+        where: { follower: { username } },
+        refresh: true,
+      })
     ) {
       throw new BadRequestException('Already following');
     }
     const newFollower = new Follower(userToFollow);
     user.following.add(newFollower);
     await this.em.flush();
-    return newFollower;
+    return userToFollow;
   }
 
-  async unfollow(user: User, username: string) {
-    const follower = user.following.init({
-      where: {
-        follower: { username },
-      },
+  async unfollow(user: User, username: string): Promise<void> {
+    const follower = await user.following.load({
+      where: { follower: { username } },
     });
     if (!follower) {
       throw new BadRequestException('User is not following');
     }
-    await this.em.removeAndFlush(follower);
+    this.em.remove(follower);
+    await this.em.flush();
   }
 
   async getBadges(user: User) {
-    return user.badges.init({ populate: false });
+    return user.badges.loadItems({ populate: false });
   }
 
   @Transactional()
@@ -71,34 +84,71 @@ export class ProfileService {
   }
 
   async getCommunities(user: User) {
-    return user.communities.init({ populate: false });
+    return user.communities.load({ populate: false });
   }
 
   async getSocialAccounts(user: User) {
-    return user.socialAccounts.getItems();
+    return user.socialAccounts.load({ populate: false });
   }
 
   async getBillingAddress(user: User) {
-    return user.billingAddress;
+    return user.billingAddress ? user.billingAddress.address : null;
   }
+  S;
 
   async getShippingAddresses(user: User) {
-    return user.shippingAddresses.getItems();
+    return user.shippingAddresses.load();
   }
 
-  async updateBillingAddress(user: User, data: any) {
-    user.billingAddress = data;
+  async updateBillingAddress(user: User, dto: CreateAddressDto) {
+    let address = await user.billingAddress;
+    if (!address) {
+      const newAddress = new BillingAddress(dto);
+      user.billingAddress = newAddress;
+    } else {
+      address.address = dto;
+    }
     await this.em.flush();
     return user.billingAddress;
   }
 
-  async addShippingAddress(user: User, data: any) {
-    user.shippingAddresses.add(data);
+  async addShippingAddress(user: User, dto: CreateAddressDto) {
+    const address = new ShippingAddress(dto, user);
+    user.shippingAddresses.add(address);
     await this.em.flush();
-    return data;
+    return address;
+  }
+
+  async updateShippingAddress(
+    user: User,
+    addressId: number,
+    dto: UpdateAddressDto,
+  ) {
+    const address = await user.shippingAddresses.load({
+      where: { id: addressId },
+    });
+    if (!address) {
+      throw new NotFoundException('Address not found');
+    }
+    this.em.assign(address[0].address, dto);
+    await this.em.flush();
+    return user.shippingAddresses.load({ where: { id: addressId } });
+  }
+
+  async removeShippingAddress(user: User, addressId: number) {
+    const address = await user.shippingAddresses.load({
+      where: { id: addressId },
+    });
+    if (!address) {
+      throw new NotFoundException('Address not found');
+    }
+
+    user.shippingAddresses.remove(address);
+    await this.em.flush();
+    return address;
   }
 
   async getChallenges(user: User) {
-    return user.challenges.getItems();
+    return user.challenges.load({ populate: false });
   }
 }
