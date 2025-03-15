@@ -97,6 +97,21 @@ let ProfileController = class ProfileController {
     getShippingAddress(user) {
         return this.profileService.getShippingAddresses(user);
     }
+    addShippingAddress(user, dto) {
+        return this.profileService.addShippingAddress(user, dto);
+    }
+    updateShippingAddress(user, addressId, dto) {
+        return this.profileService.updateShippingAddress(user, addressId, dto);
+    }
+    removeShippingAddress(user, addressId) {
+        return this.profileService.removeShippingAddress(user, addressId);
+    }
+    getBillingAddress(user) {
+        return this.profileService.getBillingAddress(user);
+    }
+    updateBillingAddress(user, dto) {
+        return this.profileService.updateBillingAddress(user, dto);
+    }
 };
 exports.ProfileController = ProfileController;
 __decorate([
@@ -150,7 +165,7 @@ __decorate([
     (0, common_1.Get)('following'),
     (0, swagger_1.ApiOperation)({ summary: 'Get all users followed by the user' }),
     (0, decorators_1.ApiPaginatedResponse)(dto_5.GetUserDto),
-    openapi.ApiResponse({ status: 200, type: [require("../entities/follower.entity").Follower] }),
+    openapi.ApiResponse({ status: 200, type: [Object] }),
     __param(0, (0, decorators_1.User)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [entities_1.User]),
@@ -160,7 +175,7 @@ __decorate([
     (0, common_1.Get)('followers'),
     (0, swagger_1.ApiOperation)({ summary: 'Get all followers of the user' }),
     (0, decorators_1.ApiPaginatedResponse)(entities_1.User),
-    openapi.ApiResponse({ status: 200, type: [require("../entities/follower.entity").Follower] }),
+    openapi.ApiResponse({ status: 200, type: [Object] }),
     __param(0, (0, decorators_1.User)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [entities_1.User]),
@@ -170,7 +185,7 @@ __decorate([
     (0, common_1.Post)('follow/:username'),
     (0, swagger_1.ApiOperation)({ summary: 'Follow a user' }),
     (0, decorators_2.ApiDataResponse)(entities_1.Follower),
-    openapi.ApiResponse({ status: 201, type: require("../entities/follower.entity").Follower }),
+    openapi.ApiResponse({ status: 201, type: Object }),
     __param(0, (0, decorators_1.User)()),
     __param(1, (0, common_1.Param)('username')),
     __metadata("design:type", Function),
@@ -180,7 +195,9 @@ __decorate([
 __decorate([
     (0, common_1.Delete)('unfollow/:username'),
     (0, swagger_1.ApiOperation)({ summary: 'Unfollow a user' }),
-    (0, decorators_2.ApiDataResponse)(entities_1.Follower),
+    (0, decorators_2.NoContent)({
+        description: 'User unfollowed successfully',
+    }),
     openapi.ApiResponse({ status: 200 }),
     __param(0, (0, decorators_1.User)()),
     __param(1, (0, common_1.Param)('username')),
@@ -192,7 +209,7 @@ __decorate([
     (0, common_1.Get)('badges'),
     (0, swagger_1.ApiOperation)({ summary: 'Get all badges of the user' }),
     (0, decorators_1.ApiPaginatedResponse)(entities_1.UserBadge),
-    openapi.ApiResponse({ status: 200 }),
+    openapi.ApiResponse({ status: 200, type: [Object] }),
     __param(0, (0, decorators_1.User)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [entities_1.User]),
@@ -252,10 +269,10 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], ProfileController.prototype, "getCommunities", null);
 __decorate([
-    (0, common_1.Get)('challenge'),
+    (0, common_1.Get)('challenges'),
     (0, swagger_1.ApiOperation)({ summary: 'Get all challenges created by the user' }),
     (0, decorators_1.ApiPaginatedResponse)(entities_1.Community),
-    openapi.ApiResponse({ status: 200, type: [require("../entities/user-challenge.entity").UserChallenge] }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, decorators_1.User)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [entities_1.User]),
@@ -265,7 +282,7 @@ __decorate([
     (0, common_1.Get)('social-accounts'),
     (0, swagger_1.ApiOperation)({ summary: 'Get all social accounts of the user' }),
     (0, decorators_1.ApiPaginatedResponse)(entities_1.SocialAccount),
-    openapi.ApiResponse({ status: 200, type: [require("../entities/social-account.entity").SocialAccount] }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, decorators_1.User)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [entities_1.User]),
@@ -296,13 +313,71 @@ __decorate([
 __decorate([
     (0, common_1.Get)('address/shipping'),
     (0, swagger_1.ApiOperation)({ summary: 'Get the shipping address' }),
-    (0, decorators_1.ApiPaginatedResponse)(entities_1.ShippingAddress),
-    openapi.ApiResponse({ status: 200, type: [require("../entities/shipping-address.entity").ShippingAddress] }),
+    (0, decorators_1.ApiPaginatedResponse)(dto_2.GetAddressDto),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, decorators_1.User)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [entities_1.User]),
     __metadata("design:returntype", void 0)
 ], ProfileController.prototype, "getShippingAddress", null);
+__decorate([
+    (0, common_1.Post)('address/shipping'),
+    (0, swagger_1.ApiOperation)({ summary: 'Add a shipping address' }),
+    (0, decorators_2.ApiDataResponse)(dto_2.GetAddressDto),
+    openapi.ApiResponse({ status: 201, type: require("../entities/shipping-address.entity").ShippingAddress }),
+    __param(0, (0, decorators_1.User)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [entities_1.User, dto_2.CreateAddressDto]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "addShippingAddress", null);
+__decorate([
+    (0, common_1.Patch)('address/shipping/:id'),
+    (0, swagger_1.ApiOperation)({ summary: 'Update a shipping address' }),
+    (0, decorators_2.ApiDataResponse)(dto_2.GetAddressDto),
+    openapi.ApiResponse({ status: 200 }),
+    __param(0, (0, decorators_1.User)()),
+    __param(1, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(2, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [entities_1.User, Number, dto_2.CreateAddressDto]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "updateShippingAddress", null);
+__decorate([
+    (0, common_1.Delete)('address/shipping/:id'),
+    (0, swagger_1.ApiOperation)({ summary: 'Remove a shipping address' }),
+    (0, decorators_2.NoContent)({
+        description: 'Shipping address removed successfully',
+    }),
+    openapi.ApiResponse({ status: 200 }),
+    __param(0, (0, decorators_1.User)()),
+    __param(1, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [entities_1.User, Number]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "removeShippingAddress", null);
+__decorate([
+    (0, common_1.Get)('address/billing'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get the billing address' }),
+    (0, decorators_2.ApiDataResponse)(dto_2.GetAddressDto),
+    openapi.ApiResponse({ status: 200, type: require("../entities/address.entity").Address }),
+    __param(0, (0, decorators_1.User)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [entities_1.User]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "getBillingAddress", null);
+__decorate([
+    (0, common_1.Put)('address/billing'),
+    (0, swagger_1.ApiOperation)({ summary: 'Update the billing address' }),
+    (0, decorators_2.ApiDataResponse)(dto_2.GetAddressDto),
+    openapi.ApiResponse({ status: 200, type: require("../entities/billing-address.entity").BillingAddress }),
+    __param(0, (0, decorators_1.User)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [entities_1.User,
+        dto_2.CreateAddressDto]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "updateBillingAddress", null);
 exports.ProfileController = ProfileController = __decorate([
     (0, common_1.Controller)('profile'),
     __metadata("design:paramtypes", [profile_service_1.ProfileService,

@@ -1,9 +1,10 @@
-import { Follower, Payment, PaymentMethod, ShippingAddress, SocialAccount, UserBadge, User as UserEntity } from 'src/entities';
+import { BillingAddress, Follower, Payment, PaymentMethod, ShippingAddress, SocialAccount, UserBadge, User as UserEntity } from 'src/entities';
 import { ProfileService } from './profile.service';
 import { PostService } from 'src/post/post.service';
 import { UserService } from 'src/user/user.service';
 import { PaymentService } from 'src/payment/payment.service';
 import { AddPaymentMethodDto, UpdatePaymentMethodDto } from 'src/payment/dto';
+import { CreateAddressDto } from './dto';
 import { FileUploadResponseDto } from 'src/common/dto';
 import { ListPostDto, PostQueryDto } from 'src/post/dto';
 export declare class ProfileController {
@@ -16,19 +17,24 @@ export declare class ProfileController {
     updatePicture(user: UserEntity, file: Express.Multer.File): Promise<FileUploadResponseDto>;
     removePicture(user: UserEntity): Promise<void>;
     getPosts(query: PostQueryDto, userId: number): Promise<ListPostDto[]>;
-    getFollowing(user: UserEntity): Promise<Follower[]>;
-    getFollowers(user: UserEntity): Promise<Follower[]>;
-    followUser(user: UserEntity, username: string): Promise<Follower>;
+    getFollowing(user: UserEntity): Promise<import("@mikro-orm/core").Loaded<Follower, never>[]>;
+    getFollowers(user: UserEntity): Promise<import("@mikro-orm/core").Loaded<Follower, never>[]>;
+    followUser(user: UserEntity, username: string): Promise<import("@mikro-orm/core").Loaded<UserEntity, never, "*", never>>;
     unfollowUser(user: UserEntity, username: string): Promise<void>;
-    getBadges(user: UserEntity): Promise<import("@mikro-orm/core").LoadedCollection<import("@mikro-orm/core").Loaded<UserBadge, never>>>;
+    getBadges(user: UserEntity): Promise<import("@mikro-orm/core").Loaded<UserBadge, never>[]>;
     addPaymentMethod(user: UserEntity, dto: AddPaymentMethodDto): Promise<PaymentMethod>;
     getPaymentMethods(userId: number): Promise<PaymentMethod[]>;
     getPaymentMethod(id: number, userId: number): Promise<PaymentMethod>;
     removePaymentMethod(id: number, userId: number): Promise<PaymentMethod>;
     getCommunities(user: UserEntity): Promise<import("@mikro-orm/core").LoadedCollection<import("@mikro-orm/core").Loaded<import("src/entities").CommunityUser, never>>>;
-    getChallenges(user: UserEntity): Promise<import("src/entities").UserChallenge[]>;
-    getSocialAccounts(user: UserEntity): Promise<SocialAccount[]>;
+    getChallenges(user: UserEntity): Promise<import("@mikro-orm/core").LoadedCollection<import("@mikro-orm/core").Loaded<import("src/entities").UserChallenge, never>>>;
+    getSocialAccounts(user: UserEntity): Promise<import("@mikro-orm/core").LoadedCollection<import("@mikro-orm/core").Loaded<SocialAccount, never>>>;
     updatePaymentMethod(id: number, userId: number, dto: UpdatePaymentMethodDto): Promise<PaymentMethod>;
     getInvoices(userId: number): Promise<Payment[]>;
-    getShippingAddress(user: UserEntity): Promise<ShippingAddress[]>;
+    getShippingAddress(user: UserEntity): Promise<import("@mikro-orm/core").LoadedCollection<import("@mikro-orm/core").Loaded<ShippingAddress, never>>>;
+    addShippingAddress(user: UserEntity, dto: CreateAddressDto): Promise<ShippingAddress>;
+    updateShippingAddress(user: UserEntity, addressId: number, dto: CreateAddressDto): Promise<import("@mikro-orm/core").LoadedCollection<import("@mikro-orm/core").Loaded<ShippingAddress, never>>>;
+    removeShippingAddress(user: UserEntity, addressId: number): Promise<import("@mikro-orm/core").LoadedCollection<import("@mikro-orm/core").Loaded<ShippingAddress, never>>>;
+    getBillingAddress(user: UserEntity): Promise<import("src/entities").Address>;
+    updateBillingAddress(user: UserEntity, dto: CreateAddressDto): Promise<BillingAddress>;
 }

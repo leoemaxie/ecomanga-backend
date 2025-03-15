@@ -74,7 +74,7 @@ exports.default = (0, postgresql_1.defineConfig)({
     extensions: [migrations_1.Migrator, entity_generator_1.EntityGenerator, seeder_1.SeedManager],
     metadataProvider: reflection_1.TsMorphMetadataProvider,
     loadStrategy: postgresql_1.LoadStrategy.JOINED,
-    findOneOrFailHandler: (entityName, where) => new common_1.NotFoundException(`${entityName} not found`),
+    findOneOrFailHandler: (entityName) => new common_1.NotFoundException(`${entityName} not found`),
     ...options,
 });
 //# sourceMappingURL=mikro-orm.config.js.map

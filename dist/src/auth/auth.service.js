@@ -82,7 +82,7 @@ let AuthService = class AuthService {
         const payload = { sub: user.userId, role: user.role, device: deviceId };
         const accessToken = this.jwtService.sign(payload, {
             secret: this.configService.get('JWT_SECRET'),
-            expiresIn: this.configService.get('JWT_EXPIRATION_TIME') ?? '60m',
+            expiresIn: this.configService.get('JWT_EXPIRATION_TIME') ?? '60d',
         });
         const refreshToken = this.jwtService.sign(payload, {
             secret: this.configService.get('JWT_REFRESH_SECRET'),

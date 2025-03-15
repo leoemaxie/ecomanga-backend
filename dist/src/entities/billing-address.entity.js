@@ -17,6 +17,16 @@ const _1 = require(".");
 let BillingAddress = class BillingAddress extends base_entity_1.Base {
     address;
     user;
+    toPOJO() {
+        {
+            return {
+                ...this.address,
+                id: this.id,
+                createdAt: this.createdAt,
+                updatedAt: this.updatedAt,
+            };
+        }
+    }
     constructor(address) {
         super();
         this.address = address;

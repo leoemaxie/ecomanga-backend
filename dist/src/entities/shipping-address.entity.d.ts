@@ -5,5 +5,5 @@ export declare class ShippingAddress extends Base {
     address: Address;
     user: User;
     orders: Collection<Order, object>;
-    constructor(address: Address);
+    constructor(address: Address, user: User);
 }

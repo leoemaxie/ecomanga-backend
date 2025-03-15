@@ -18,9 +18,10 @@ let ShippingAddress = class ShippingAddress extends base_entity_1.Base {
     address;
     user;
     orders = new core_1.Collection(this);
-    constructor(address) {
+    constructor(address, user) {
         super();
         this.address = address;
+        this.user = user;
     }
     static _OPENAPI_METADATA_FACTORY() {
         return { address: { required: true, type: () => require("./address.entity").Address }, user: { required: true, type: () => require("./user.entity").User }, orders: { required: true, type: () => Object, default: new core_1.Collection(this) } };
@@ -32,7 +33,7 @@ __decorate([
     __metadata("design:type", _1.Address)
 ], ShippingAddress.prototype, "address", void 0);
 __decorate([
-    (0, core_1.ManyToOne)(),
+    (0, core_1.ManyToOne)({ hidden: true, deleteRule: 'set null' }),
     __metadata("design:type", _1.User)
 ], ShippingAddress.prototype, "user", void 0);
 __decorate([
@@ -41,6 +42,6 @@ __decorate([
 ], ShippingAddress.prototype, "orders", void 0);
 exports.ShippingAddress = ShippingAddress = __decorate([
     (0, core_1.Entity)(),
-    __metadata("design:paramtypes", [_1.Address])
+    __metadata("design:paramtypes", [_1.Address, _1.User])
 ], ShippingAddress);
 //# sourceMappingURL=shipping-address.entity.js.map

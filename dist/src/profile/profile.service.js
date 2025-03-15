@@ -26,41 +26,41 @@ let ProfileService = class ProfileService {
         this.userService = userService;
     }
     async getFollowers(user) {
-        return user.followers.getItems();
+        const fields = this.hs.getFieldsFromDto(entities_1.User, dto_1.GetUserDto);
+        return user.followers.loadItems({ fields });
     }
     async getFollowing(user) {
-        return user.following.getItems();
+        return user.following.loadItems();
     }
     async follow(user, username) {
         const fields = this.hs.getFieldsFromDto(entities_1.User, dto_1.GetUserDto);
-        const userToFollow = await this.em.findOneOrFail(entities_1.User, { username }, {
-            fields,
-        });
+        const userToFollow = await this.em.findOneOrFail(entities_1.User, { username }, { fields });
         if (userToFollow.id === user.id) {
             throw new common_1.BadRequestException('Cannot follow self');
         }
-        if (user.following.isInitialized() &&
-            user.following.getItems().some((f) => f.follower.id === userToFollow.id)) {
+        if (await user.following.loadCount({
+            where: { follower: { username } },
+            refresh: true,
+        })) {
             throw new common_1.BadRequestException('Already following');
         }
         const newFollower = new entities_1.Follower(userToFollow);
         user.following.add(newFollower);
         await this.em.flush();
-        return newFollower;
+        return userToFollow;
     }
     async unfollow(user, username) {
-        const follower = user.following.init({
-            where: {
-                follower: { username },
-            },
+        const follower = await user.following.load({
+            where: { follower: { username } },
         });
         if (!follower) {
             throw new common_1.BadRequestException('User is not following');
         }
-        await this.em.removeAndFlush(follower);
+        this.em.remove(follower);
+        await this.em.flush();
     }
     async getBadges(user) {
-        return user.badges.init({ populate: false });
+        return user.badges.loadItems({ populate: false });
     }
     async addBadge(user, badgeId) {
         const badge = await this.em.findOneOrFail(entities_1.Badge, badgeId);
@@ -70,29 +70,60 @@ let ProfileService = class ProfileService {
         return badge;
     }
     async getCommunities(user) {
-        return user.communities.init({ populate: false });
+        return user.communities.load({ populate: false });
     }
     async getSocialAccounts(user) {
-        return user.socialAccounts.getItems();
+        return user.socialAccounts.load({ populate: false });
     }
     async getBillingAddress(user) {
-        return user.billingAddress;
+        return user.billingAddress ? user.billingAddress.address : null;
     }
+    S;
     async getShippingAddresses(user) {
-        return user.shippingAddresses.getItems();
+        return user.shippingAddresses.load();
     }
-    async updateBillingAddress(user, data) {
-        user.billingAddress = data;
+    async updateBillingAddress(user, dto) {
+        let address = await user.billingAddress;
+        if (!address) {
+            const newAddress = new entities_1.BillingAddress(dto);
+            user.billingAddress = newAddress;
+        }
+        else {
+            address.address = dto;
+        }
         await this.em.flush();
         return user.billingAddress;
     }
-    async addShippingAddress(user, data) {
-        user.shippingAddresses.add(data);
+    async addShippingAddress(user, dto) {
+        const address = new entities_1.ShippingAddress(dto, user);
+        user.shippingAddresses.add(address);
         await this.em.flush();
-        return data;
+        return address;
+    }
+    async updateShippingAddress(user, addressId, dto) {
+        const address = await user.shippingAddresses.load({
+            where: { id: addressId },
+        });
+        if (!address) {
+            throw new common_1.NotFoundException('Address not found');
+        }
+        this.em.assign(address[0].address, dto);
+        await this.em.flush();
+        return user.shippingAddresses.load({ where: { id: addressId } });
+    }
+    async removeShippingAddress(user, addressId) {
+        const address = await user.shippingAddresses.load({
+            where: { id: addressId },
+        });
+        if (!address) {
+            throw new common_1.NotFoundException('Address not found');
+        }
+        user.shippingAddresses.remove(address);
+        await this.em.flush();
+        return address;
     }
     async getChallenges(user) {
-        return user.challenges.getItems();
+        return user.challenges.load({ populate: false });
     }
 };
 exports.ProfileService = ProfileService;
