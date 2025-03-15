@@ -7,7 +7,7 @@ export class BillingAddress extends Base {
   @Embedded()
   address!: Address;
 
-  @OneToOne()
+  @OneToOne({ deleteRule: 'cascade'})
   user!: User;
 
   constructor(address: Address) {

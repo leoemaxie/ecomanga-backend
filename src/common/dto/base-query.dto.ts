@@ -6,7 +6,7 @@ export class BaseQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({
     description:
       'Sort by field in format: field:asc|desc where field is a column name and must be alphanumeric and start with a letter',
-    example: 'title:asc',
+    example: 'createdAt:asc',
   })
   @IsOptional()
   @IsString()

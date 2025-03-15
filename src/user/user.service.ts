@@ -91,8 +91,7 @@ export class UserService {
     }
     //TODO: Anonymise user posts, comments, reactions
     await this.removePicture(user);
-    this.em.remove(user);
-    await this.em.flush();
+    await this.em.removeAndFlush(user);
   }
 
   async findDuplicateFields(
@@ -136,13 +135,12 @@ export class UserService {
     const users = await this.em.find(
       User,
       {
-        ...this.hs.buildQuery(query, ['username', 'firstName', 'lastName']),
+        ...this.hs.buildSearchQuery(query, ['username', 'firstName', 'lastName']),
         ...(query.role && { role: query.role }),
         role: { $ne: Role.ADMIN },
       },
       {
-        limit: query.limit,
-        offset: query.offset,
+        ...this.hs.buildQuery(query, fields),
         fields,
       },
     );

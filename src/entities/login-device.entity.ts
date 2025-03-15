@@ -23,7 +23,7 @@ export class LoginDevice extends Base {
   @Property()
   lastLogin!: Date;
 
-  @ManyToOne()
+  @ManyToOne({ deleteRule: 'cascade' })
   user!: User;
 
   constructor(partial: Partial<LoginDevice>) {

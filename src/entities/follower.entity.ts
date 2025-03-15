@@ -7,12 +7,8 @@ export class Follower extends Base {
   @ManyToOne()
   follower!: User;
 
-  @ManyToOne()
-  following!: User;
-
-  constructor(follower: User, following: User) {
+  constructor(follower: User) {
     super();
     this.follower = follower;
-    this.following = following;
   }
 }

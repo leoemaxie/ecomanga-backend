@@ -102,7 +102,7 @@ export class User {
   @OneToMany(() => Follower, (f) => f.follower, { lazy: true })
   followers = new Collection<Follower>(this);
 
-  @OneToMany(() => Follower, (f) => f.following, { lazy: true })
+  @OneToMany(() => Follower, (f) => f.follower, { lazy: true })
   following = new Collection<Follower>(this);
 
   @OneToMany(() => SocialAccount, (sa) => sa.user)

@@ -14,7 +14,7 @@ export class Activity extends Base {
   @Enum(() => Priority)
   priority?: Priority = Priority.LOW;
 
-  @ManyToOne()
+  @ManyToOne({ deleteRule: 'cascade' })
   user!: User;
 
   constructor(partial: Partial<Activity>) {

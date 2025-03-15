@@ -27,7 +27,7 @@ export class Community extends Base {
   @Property()
   rating?: number;
 
-  @ManyToOne()
+  @ManyToOne({ deleteRule: 'set null'})
   creator!: User;
 
   @ManyToMany()

@@ -1,7 +1,6 @@
 import { applyDecorators, Type } from '@nestjs/common';
 import {
   ApiExtraModels,
-  ApiHeaders,
   ApiResponse,
   getSchemaPath,
 } from '@nestjs/swagger';
@@ -32,30 +31,29 @@ export function ApiDataResponse<TModel extends Type<any>>(
 }
 
 export function ResponseHeaders() {
-  return ApiHeaders([
-    {
-      name: 'x-rate-limit-limit',
-      required: true,
-      schema: {
-        type: 'integer',
-        format: 'int32',
+  return ApiResponse({
+    headers: {
+      'x-rate-limit-limit': {
+        required: true,
+        schema: {
+          type: 'integer',
+          format: 'int32',
+        },
+      },
+      'x-rate-limit-remaining': {
+        required: true,
+        schema: {
+          type: 'integer',
+          format: 'int32',
+        },
+      },
+      'x-rate-limit-reset': {
+        required: true,
+        schema: {
+          type: 'integer',
+          format: 'int32',
+        },
       },
     },
-    {
-      name: 'x-rate-limit-remaining',
-      required: true,
-      schema: {
-        type: 'integer',
-        format: 'int32',
-      },
-    },
-    {
-      name: 'x-rate-limit-reset',
-      required: true,
-      schema: {
-        type: 'integer',
-        format: 'int32',
-      },
-    },
-  ]);
+  });
 }

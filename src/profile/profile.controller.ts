@@ -8,6 +8,7 @@ import {
   Delete,
   UploadedFile,
   ParseIntPipe,
+  Query,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { Multer } from 'multer';
@@ -31,6 +32,8 @@ import { FileUpload, NoContent, ApiDataResponse } from 'src/common/decorators';
 import { AddPaymentMethodDto, UpdatePaymentMethodDto } from 'src/payment/dto';
 import { GetProfileDto } from './dto';
 import { FileUploadResponseDto } from 'src/common/dto';
+import { ListPostDto, PostQueryDto } from 'src/post/dto';
+import { GetUserDto } from 'src/user/dto';
 
 @Controller('profile')
 export class ProfileController {
@@ -71,16 +74,18 @@ export class ProfileController {
     return this.userService.removePicture(user);
   }
 
-  // @Get('posts')
-  // @ApiOperation({ summary: 'Get all posts by the user' })
-  // getPosts(
-  //   @User('id') userId: number) {
-  //   return this.postService.findAll(req, query, userId);
-  // }
+  @Get('posts')
+  @ApiOperation({ summary: 'Get all posts by the user' })
+  @ApiPaginatedResponse(ListPostDto)
+  getPosts(
+    @Query() query: PostQueryDto,
+    @User('id') userId: number) {
+    return this.postService.findAll(query, userId);
+  }
 
   @Get('following')
   @ApiOperation({ summary: 'Get all users followed by the user' })
-  @ApiPaginatedResponse(UserEntity)
+  @ApiPaginatedResponse(GetUserDto)
   getFollowing(@User() user: UserEntity) {
     return this.profileService.getFollowing(user);
   }

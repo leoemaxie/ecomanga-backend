@@ -1,8 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { EntityManager, Transactional } from '@mikro-orm/postgresql';
 import { HelperService } from 'src/common/services';
 import { UserService } from 'src/user/user.service';
 import { Badge, Follower, User, UserBadge } from 'src/entities';
+import { GetUserDto } from 'src/user/dto';
 
 @Injectable()
 export class ProfileService {
@@ -21,40 +22,48 @@ export class ProfileService {
   }
 
   async follow(user: User, username: string) {
-    const userToFollow = await this.userService.findByUsername(username);
-    const newFollower = new Follower(user, userToFollow);
+    const fields = this.hs.getFieldsFromDto(User, GetUserDto);
+    const userToFollow = await this.em.findOneOrFail(
+      User,
+      { username },
+      {
+        fields,
+      },
+    );
+    if (userToFollow.id === user.id) {
+      throw new BadRequestException('Cannot follow self');
+    }
+    if (
+      user.following.isInitialized() &&
+      user.following.getItems().some((f) => f.follower.id === userToFollow.id)
+    ) {
+      throw new BadRequestException('Already following');
+    }
+    const newFollower = new Follower(userToFollow);
     user.following.add(newFollower);
     await this.em.flush();
     return newFollower;
   }
 
   async unfollow(user: User, username: string) {
-    const userToUnfollow = await this.userService.findByUsername(username);
-    const follower = user.following
-      .getItems()
-      .find((f) => f.following.id === userToUnfollow.id);
-
+    const follower = user.following.init({
+      where: {
+        follower: { username },
+      },
+    });
     if (!follower) {
-      throw new NotFoundException('User not found');
+      throw new BadRequestException('User is not following');
     }
-
-    user.following.remove(follower);
-    await this.em.flush();
-    return follower;
+    await this.em.removeAndFlush(follower);
   }
 
   async getBadges(user: User) {
-    return user.badges.getItems();
+    return user.badges.init({ populate: false });
   }
 
   @Transactional()
   async addBadge(user: User, badgeId: number) {
-    const badge = await this.em.findOne(Badge, badgeId);
-
-    if (!Badge) {
-      throw new NotFoundException('Badge not found');
-    }
-
+    const badge = await this.em.findOneOrFail(Badge, badgeId);
     const userBadge = new UserBadge(user, badge);
     user.badges.add(userBadge);
     await this.em.flush();
@@ -62,7 +71,7 @@ export class ProfileService {
   }
 
   async getCommunities(user: User) {
-    return user.communities.getItems();
+    return user.communities.init({ populate: false });
   }
 
   async getSocialAccounts(user: User) {
