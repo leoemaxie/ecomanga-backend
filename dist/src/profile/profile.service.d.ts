@@ -10,10 +10,10 @@ export declare class ProfileService {
     getFollowers(user: User): Promise<Follower[]>;
     getFollowing(user: User): Promise<Follower[]>;
     follow(user: User, username: string): Promise<Follower>;
-    unfollow(user: User, username: string): Promise<Follower>;
-    getBadges(user: User): Promise<UserBadge[]>;
+    unfollow(user: User, username: string): Promise<void>;
+    getBadges(user: User): Promise<import("@mikro-orm/postgresql").LoadedCollection<import("@mikro-orm/postgresql").Loaded<UserBadge, never>>>;
     addBadge(user: User, badgeId: number): Promise<import("@mikro-orm/postgresql").Loaded<Badge, never, "*", never>>;
-    getCommunities(user: User): Promise<import("src/entities").CommunityUser[]>;
+    getCommunities(user: User): Promise<import("@mikro-orm/postgresql").LoadedCollection<import("@mikro-orm/postgresql").Loaded<import("src/entities").CommunityUser, never>>>;
     getSocialAccounts(user: User): Promise<import("src/entities").SocialAccount[]>;
     getBillingAddress(user: User): Promise<import("src/entities").BillingAddress>;
     getShippingAddresses(user: User): Promise<import("src/entities").ShippingAddress[]>;

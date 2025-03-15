@@ -75,8 +75,7 @@ let UserService = class UserService {
             throw new common_1.ForbiddenException('You are not allowed to delete this user');
         }
         await this.removePicture(user);
-        this.em.remove(user);
-        await this.em.flush();
+        await this.em.removeAndFlush(user);
     }
     async findDuplicateFields(fields) {
         const existingUser = await this.em.findOne(entities_1.User, {
@@ -102,12 +101,11 @@ let UserService = class UserService {
     async findAll(query) {
         const fields = this.hs.getFieldsFromDto(entities_1.User, dto_1.ListUserDto);
         const users = await this.em.find(entities_1.User, {
-            ...this.hs.buildQuery(query, ['username', 'firstName', 'lastName']),
+            ...this.hs.buildSearchQuery(query, ['username', 'firstName', 'lastName']),
             ...(query.role && { role: query.role }),
             role: { $ne: constants_1.Role.ADMIN },
         }, {
-            limit: query.limit,
-            offset: query.offset,
+            ...this.hs.buildQuery(query, fields),
             fields,
         });
         return users;

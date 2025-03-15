@@ -7,7 +7,7 @@ var TimePeriod;
     TimePeriod["LAST_30_DAYS"] = "30d";
     TimePeriod["LAST_90_DAYS"] = "90d";
     TimePeriod["LAST_180_DAYS"] = "180d";
-    TimePeriod["THIS_MONTH"] = "1M";
+    TimePeriod["THIS_MONTH"] = "1m";
     TimePeriod["THIS_WEEK"] = "1w";
     TimePeriod["THIS_YEAR"] = "1y";
 })(TimePeriod || (exports.TimePeriod = TimePeriod = {}));

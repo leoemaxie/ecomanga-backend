@@ -15,6 +15,7 @@ const postgresql_1 = require("@mikro-orm/postgresql");
 const services_1 = require("../common/services");
 const user_service_1 = require("../user/user.service");
 const entities_1 = require("../entities");
+const dto_1 = require("../user/dto");
 let ProfileService = class ProfileService {
     em;
     hs;
@@ -31,39 +32,45 @@ let ProfileService = class ProfileService {
         return user.following.getItems();
     }
     async follow(user, username) {
-        const userToFollow = await this.userService.findByUsername(username);
-        const newFollower = new entities_1.Follower(user, userToFollow);
+        const fields = this.hs.getFieldsFromDto(entities_1.User, dto_1.GetUserDto);
+        const userToFollow = await this.em.findOneOrFail(entities_1.User, { username }, {
+            fields,
+        });
+        if (userToFollow.id === user.id) {
+            throw new common_1.BadRequestException('Cannot follow self');
+        }
+        if (user.following.isInitialized() &&
+            user.following.getItems().some((f) => f.follower.id === userToFollow.id)) {
+            throw new common_1.BadRequestException('Already following');
+        }
+        const newFollower = new entities_1.Follower(userToFollow);
         user.following.add(newFollower);
         await this.em.flush();
         return newFollower;
     }
     async unfollow(user, username) {
-        const userToUnfollow = await this.userService.findByUsername(username);
-        const follower = user.following
-            .getItems()
-            .find((f) => f.following.id === userToUnfollow.id);
+        const follower = user.following.init({
+            where: {
+                follower: { username },
+            },
+        });
         if (!follower) {
-            throw new common_1.NotFoundException('User not found');
+            throw new common_1.BadRequestException('User is not following');
         }
-        user.following.remove(follower);
-        await this.em.flush();
-        return follower;
+        await this.em.removeAndFlush(follower);
     }
     async getBadges(user) {
-        return user.badges.getItems();
+        return user.badges.init({ populate: false });
     }
     async addBadge(user, badgeId) {
-        const badge = await this.em.findOne(entities_1.Badge, badgeId);
-        if (!entities_1.Badge) {
-            throw new common_1.NotFoundException('Badge not found');
-        }
+        const badge = await this.em.findOneOrFail(entities_1.Badge, badgeId);
         const userBadge = new entities_1.UserBadge(user, badge);
         user.badges.add(userBadge);
         await this.em.flush();
         return badge;
     }
     async getCommunities(user) {
-        return user.communities.getItems();
+        return user.communities.init({ populate: false });
     }
     async getSocialAccounts(user) {
         return user.socialAccounts.getItems();

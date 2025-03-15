@@ -162,7 +162,7 @@ __decorate([
     __metadata("design:type", Object)
 ], User.prototype, "followers", void 0);
 __decorate([
-    (0, core_1.OneToMany)(() => _1.Follower, (f) => f.following, { lazy: true }),
+    (0, core_1.OneToMany)(() => _1.Follower, (f) => f.follower, { lazy: true }),
     __metadata("design:type", Object)
 ], User.prototype, "following", void 0);
 __decorate([

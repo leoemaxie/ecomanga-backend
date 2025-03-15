@@ -53,7 +53,7 @@ __decorate([
     __metadata("design:type", Number)
 ], Community.prototype, "rating", void 0);
 __decorate([
-    (0, core_1.ManyToOne)(),
+    (0, core_1.ManyToOne)({ deleteRule: 'set null' }),
     __metadata("design:type", user_entity_1.User)
 ], Community.prototype, "creator", void 0);
 __decorate([

@@ -31,7 +31,7 @@ __decorate([
     __metadata("design:type", _1.Address)
 ], BillingAddress.prototype, "address", void 0);
 __decorate([
-    (0, core_1.OneToOne)(),
+    (0, core_1.OneToOne)({ deleteRule: 'cascade' }),
     __metadata("design:type", _1.User)
 ], BillingAddress.prototype, "user", void 0);
 exports.BillingAddress = BillingAddress = __decorate([

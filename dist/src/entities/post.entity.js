@@ -55,7 +55,7 @@ __decorate([
     __metadata("design:type", String)
 ], Post.prototype, "image", void 0);
 __decorate([
-    (0, core_1.ManyToOne)({}),
+    (0, core_1.ManyToOne)({ deleteRule: 'cascade' }),
     __metadata("design:type", user_entity_1.User)
 ], Post.prototype, "author", void 0);
 exports.Post = Post = __decorate([

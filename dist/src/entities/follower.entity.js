@@ -16,14 +16,12 @@ const base_entity_1 = require("./base.entity");
 const user_entity_1 = require("./user.entity");
 let Follower = class Follower extends base_entity_1.Base {
     follower;
-    following;
-    constructor(follower, following) {
+    constructor(follower) {
         super();
         this.follower = follower;
-        this.following = following;
     }
     static _OPENAPI_METADATA_FACTORY() {
-        return { follower: { required: true, type: () => require("./user.entity").User }, following: { required: true, type: () => require("./user.entity").User } };
+        return { follower: { required: true, type: () => require("./user.entity").User } };
     }
 };
 exports.Follower = Follower;
@@ -31,12 +29,8 @@ __decorate([
     (0, core_1.ManyToOne)(),
     __metadata("design:type", user_entity_1.User)
 ], Follower.prototype, "follower", void 0);
-__decorate([
-    (0, core_1.ManyToOne)(),
-    __metadata("design:type", user_entity_1.User)
-], Follower.prototype, "following", void 0);
 exports.Follower = Follower = __decorate([
     (0, core_1.Entity)(),
-    __metadata("design:paramtypes", [user_entity_1.User, user_entity_1.User])
+    __metadata("design:paramtypes", [user_entity_1.User])
 ], Follower);
 //# sourceMappingURL=follower.entity.js.map

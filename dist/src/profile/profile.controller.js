@@ -27,6 +27,8 @@ const decorators_2 = require("../common/decorators");
 const dto_1 = require("../payment/dto");
 const dto_2 = require("./dto");
 const dto_3 = require("../common/dto");
+const dto_4 = require("../post/dto");
+const dto_5 = require("../user/dto");
 let ProfileController = class ProfileController {
     profileService;
     paymentService;
@@ -46,6 +48,9 @@ let ProfileController = class ProfileController {
     }
     removePicture(user) {
         return this.userService.removePicture(user);
+    }
+    getPosts(query, userId) {
+        return this.postService.findAll(query, userId);
     }
     getFollowing(user) {
         return this.profileService.getFollowing(user);
@@ -131,9 +136,20 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], ProfileController.prototype, "removePicture", null);
 __decorate([
+    (0, common_1.Get)('posts'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get all posts by the user' }),
+    (0, decorators_1.ApiPaginatedResponse)(dto_4.ListPostDto),
+    openapi.ApiResponse({ status: 200, type: [require("../post/dto/post/list-post.dto").ListPostDto] }),
+    __param(0, (0, common_1.Query)()),
+    __param(1, (0, decorators_1.User)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [dto_4.PostQueryDto, Number]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "getPosts", null);
+__decorate([
     (0, common_1.Get)('following'),
     (0, swagger_1.ApiOperation)({ summary: 'Get all users followed by the user' }),
-    (0, decorators_1.ApiPaginatedResponse)(entities_1.User),
+    (0, decorators_1.ApiPaginatedResponse)(dto_5.GetUserDto),
     openapi.ApiResponse({ status: 200, type: [require("../entities/follower.entity").Follower] }),
     __param(0, (0, decorators_1.User)()),
     __metadata("design:type", Function),
@@ -165,7 +181,7 @@ __decorate([
     (0, common_1.Delete)('unfollow/:username'),
     (0, swagger_1.ApiOperation)({ summary: 'Unfollow a user' }),
     (0, decorators_2.ApiDataResponse)(entities_1.Follower),
-    openapi.ApiResponse({ status: 200, type: require("../entities/follower.entity").Follower }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, decorators_1.User)()),
     __param(1, (0, common_1.Param)('username')),
     __metadata("design:type", Function),
@@ -176,7 +192,7 @@ __decorate([
     (0, common_1.Get)('badges'),
     (0, swagger_1.ApiOperation)({ summary: 'Get all badges of the user' }),
     (0, decorators_1.ApiPaginatedResponse)(entities_1.UserBadge),
-    openapi.ApiResponse({ status: 200, type: [require("../entities/user-badge.entity").UserBadge] }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, decorators_1.User)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [entities_1.User]),
@@ -229,7 +245,7 @@ __decorate([
     (0, common_1.Get)('communities'),
     (0, swagger_1.ApiOperation)({ summary: 'Get all communities joined by the user' }),
     (0, decorators_1.ApiPaginatedResponse)(entities_1.Community),
-    openapi.ApiResponse({ status: 200, type: [require("../entities/community-user.entity").CommunityUser] }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, decorators_1.User)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [entities_1.User]),

@@ -22,31 +22,30 @@ function ApiDataResponse(model, options) {
     }));
 }
 function ResponseHeaders() {
-    return (0, swagger_1.ApiHeaders)([
-        {
-            name: 'x-rate-limit-limit',
-            required: true,
-            schema: {
-                type: 'integer',
-                format: 'int32',
+    return (0, swagger_1.ApiResponse)({
+        headers: {
+            'x-rate-limit-limit': {
+                required: true,
+                schema: {
+                    type: 'integer',
+                    format: 'int32',
+                },
+            },
+            'x-rate-limit-remaining': {
+                required: true,
+                schema: {
+                    type: 'integer',
+                    format: 'int32',
+                },
+            },
+            'x-rate-limit-reset': {
+                required: true,
+                schema: {
+                    type: 'integer',
+                    format: 'int32',
+                },
             },
         },
-        {
-            name: 'x-rate-limit-remaining',
-            required: true,
-            schema: {
-                type: 'integer',
-                format: 'int32',
-            },
-        },
-        {
-            name: 'x-rate-limit-reset',
-            required: true,
-            schema: {
-                type: 'integer',
-                format: 'int32',
-            },
-        },
-    ]);
+    });
 }
 //# sourceMappingURL=data-response.decorator.js.map

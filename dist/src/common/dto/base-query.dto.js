@@ -25,7 +25,7 @@ exports.BaseQueryDto = BaseQueryDto;
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({
         description: 'Sort by field in format: field:asc|desc where field is a column name and must be alphanumeric and start with a letter',
-        example: 'title:asc',
+        example: 'createdAt:asc',
     }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),

@@ -57,7 +57,7 @@ __decorate([
     __metadata("design:type", Date)
 ], LoginDevice.prototype, "lastLogin", void 0);
 __decorate([
-    (0, core_1.ManyToOne)(),
+    (0, core_1.ManyToOne)({ deleteRule: 'cascade' }),
     __metadata("design:type", user_entity_1.User)
 ], LoginDevice.prototype, "user", void 0);
 exports.LoginDevice = LoginDevice = __decorate([
