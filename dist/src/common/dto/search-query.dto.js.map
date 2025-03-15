@@ -1,1 +1,1 @@
-{"version":3,"file":"search-query.dto.js","sourceRoot":"","sources":["../../../../src/common/dto/search-query.dto.ts"],"names":[],"mappings":";;;;;;;;;;;;;AAAA,qDAA6C;AAC7C,qDAAgD;AAEhD,MAAa,cAAe,SAAQ,6BAAY;IAE9C,MAAM,CAAS;;;;CAChB;AAHD,wCAGC;AADC;IADC,IAAA,4BAAU,GAAE;;8CACE"}
+{"version":3,"file":"search-query.dto.js","sourceRoot":"","sources":["../../../../src/common/dto/search-query.dto.ts"],"names":[],"mappings":";;;;;;;;;;;;;AAAA,qDAA6C;AAC7C,qDAAgD;AAEhD,MAAa,cAAe,SAAQ,6BAAY;IAE9C,MAAM,CAAU;;;;CACjB;AAHD,wCAGC;AADC;IADC,IAAA,4BAAU,GAAE;;8CACG"}

@@ -16,7 +16,7 @@ const base_query_dto_1 = require("./base-query.dto");
 class SearchQueryDto extends base_query_dto_1.BaseQueryDto {
     search;
     static _OPENAPI_METADATA_FACTORY() {
-        return { search: { required: true, type: () => String } };
+        return { search: { required: false, type: () => String } };
     }
 }
 exports.SearchQueryDto = SearchQueryDto;

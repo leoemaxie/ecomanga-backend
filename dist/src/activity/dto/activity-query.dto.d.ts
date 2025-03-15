@@ -6,7 +6,7 @@ export declare class GetActivityQueryDto extends BaseQueryDto {
     createdAt?: Date;
     period?: TimePeriod;
 }
-declare const DeleteActivityQueryDto_base: import("@nestjs/common").Type<Pick<GetActivityQueryDto, "period" | "priority">>;
+declare const DeleteActivityQueryDto_base: import("@nestjs/common").Type<Pick<GetActivityQueryDto, "priority" | "period">>;
 export declare class DeleteActivityQueryDto extends DeleteActivityQueryDto_base {
 }
 export {};
