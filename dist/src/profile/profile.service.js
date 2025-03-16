@@ -44,8 +44,8 @@ let ProfileService = class ProfileService {
         })) {
             throw new common_1.BadRequestException('Already following');
         }
-        const newFollower = new entities_1.Follower(userToFollow);
-        user.following.add(newFollower);
+        user.following.add(new entities_1.Follower(userToFollow));
+        userToFollow.followers.add(new entities_1.Follower(user));
         await this.em.flush();
         return userToFollow;
     }

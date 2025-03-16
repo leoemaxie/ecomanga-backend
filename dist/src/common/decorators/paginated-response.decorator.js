@@ -48,7 +48,7 @@ function ApiPaginatedResponse(model, options) {
                     type: 'boolean',
                 },
             },
-            'Link': {
+            Link: {
                 description: 'Pagination links',
                 schema: {
                     type: 'string',

@@ -26,6 +26,9 @@ let BadgeController = class BadgeController {
     constructor(badgeService) {
         this.badgeService = badgeService;
     }
+    findAssignable(query) {
+        return this.badgeService.findAssignable(query);
+    }
     create(user, createBadgeDto) {
         return this.badgeService.create(createBadgeDto, user);
     }
@@ -47,7 +50,19 @@ let BadgeController = class BadgeController {
 };
 exports.BadgeController = BadgeController;
 __decorate([
+    (0, common_1.Get)('assignable'),
+    (0, decorators_1.Roles)([constants_1.Role.USER, constants_1.Role.ADMIN]),
+    (0, swagger_1.ApiOperation)({ summary: 'Get all assignable badges' }),
+    (0, decorators_1.ApiPaginatedResponse)(dto_1.ListBadgeDto),
+    openapi.ApiResponse({ status: 200, type: [require("../entities/badge.entity").Badge] }),
+    __param(0, (0, common_1.Query)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [dto_1.BadgeQueryDto]),
+    __metadata("design:returntype", void 0)
+], BadgeController.prototype, "findAssignable", null);
+__decorate([
     (0, common_1.Post)(),
+    (0, decorators_1.Roles)([constants_1.Role.ADMIN]),
     (0, swagger_1.ApiOperation)({ summary: 'Create a badge. Requires Admin Priviledge' }),
     (0, decorators_1.ApiDataResponse)(dto_1.GetBadgeDto, { status: common_1.HttpStatus.CREATED }),
     openapi.ApiResponse({ status: 201, type: require("../entities/badge.entity").Badge }),
@@ -59,6 +74,7 @@ __decorate([
 ], BadgeController.prototype, "create", null);
 __decorate([
     (0, common_1.Patch)(':id'),
+    (0, decorators_1.Roles)([constants_1.Role.ADMIN]),
     (0, swagger_1.ApiOperation)({ summary: 'Update a badge. Requires Admin Priviledge' }),
     (0, decorators_1.ApiDataResponse)(dto_1.GetBadgeDto),
     openapi.ApiResponse({ status: 200, type: require("../entities/badge.entity").Badge }),
@@ -71,6 +87,7 @@ __decorate([
 ], BadgeController.prototype, "update", null);
 __decorate([
     (0, common_1.Get)(':id'),
+    (0, decorators_1.Roles)([constants_1.Role.ADMIN]),
     (0, swagger_1.ApiOperation)({ summary: 'Get a badge. Requires Admin Priviledge' }),
     (0, decorators_1.ApiDataResponse)(dto_1.GetBadgeDto),
     openapi.ApiResponse({ status: 200, type: require("../entities/badge.entity").Badge }),
@@ -82,6 +99,7 @@ __decorate([
 ], BadgeController.prototype, "findOne", null);
 __decorate([
     (0, common_1.Get)(),
+    (0, decorators_1.Roles)([constants_1.Role.ADMIN]),
     (0, swagger_1.ApiOperation)({ summary: 'Get all badges. Requires Admin Priviledge' }),
     (0, decorators_1.ApiPaginatedResponse)(dto_1.ListBadgeDto),
     openapi.ApiResponse({ status: 200, type: [require("../entities/badge.entity").Badge] }),
@@ -93,6 +111,7 @@ __decorate([
 ], BadgeController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Delete)(':id'),
+    (0, decorators_1.Roles)([constants_1.Role.ADMIN]),
     (0, swagger_1.ApiOperation)({ summary: 'Delete a badge. Requires Admin Priviledge' }),
     (0, decorators_1.NoContent)(),
     openapi.ApiResponse({ status: 200 }),
@@ -104,6 +123,7 @@ __decorate([
 ], BadgeController.prototype, "remove", null);
 __decorate([
     (0, common_1.Delete)(),
+    (0, decorators_1.Roles)([constants_1.Role.ADMIN]),
     (0, swagger_1.ApiOperation)({ summary: 'Delete all badges. Requires Admin Priviledge' }),
     (0, decorators_1.NoContent)(),
     openapi.ApiResponse({ status: 200 }),
@@ -115,7 +135,6 @@ __decorate([
 exports.BadgeController = BadgeController = __decorate([
     (0, common_1.Controller)('badge'),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, decorators_1.Roles)([constants_1.Role.ADMIN]),
     (0, decorators_1.ApiException)(),
     __metadata("design:paramtypes", [badge_service_1.BadgeService])
 ], BadgeController);

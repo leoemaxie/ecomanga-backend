@@ -11,6 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AddPaymentMethodDto = void 0;
 const openapi = require("@nestjs/swagger");
+const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 class AddPaymentMethodDto {
     cardNumber;
@@ -27,12 +28,17 @@ __decorate([
     __metadata("design:type", String)
 ], AddPaymentMethodDto.prototype, "cardNumber", void 0);
 __decorate([
+    (0, class_validator_1.IsAlpha)(),
+    __metadata("design:type", String)
+], AddPaymentMethodDto.prototype, "cardHolder", void 0);
+__decorate([
     (0, class_validator_1.IsDateString)(),
     __metadata("design:type", String)
 ], AddPaymentMethodDto.prototype, "expirationDate", void 0);
 __decorate([
     (0, class_validator_1.Length)(3, 3),
     (0, class_validator_1.IsPositive)(),
+    (0, class_transformer_1.Type)(() => Number),
     __metadata("design:type", String)
 ], AddPaymentMethodDto.prototype, "cvv", void 0);
 //# sourceMappingURL=add-payment-method.dto.js.map

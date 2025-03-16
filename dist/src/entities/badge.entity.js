@@ -14,7 +14,6 @@ const openapi = require("@nestjs/swagger");
 const core_1 = require("@mikro-orm/core");
 const base_entity_1 = require("./base.entity");
 const user_entity_1 = require("./user.entity");
-const constants_1 = require("../common/constants");
 let Badge = class Badge extends base_entity_1.Base {
     name;
     icon;
@@ -25,7 +24,7 @@ let Badge = class Badge extends base_entity_1.Base {
         Object.assign(this, dto);
     }
     static _OPENAPI_METADATA_FACTORY() {
-        return { name: { required: true, type: () => String }, icon: { required: true, type: () => String }, description: { required: true, type: () => String }, issuer: { required: true, type: () => require("./user.entity").User } };
+        return { name: { required: true, type: () => String }, icon: { required: false, type: () => String }, description: { required: true, type: () => String }, issuer: { required: true, type: () => require("./user.entity").User } };
     }
 };
 exports.Badge = Badge;
@@ -42,7 +41,11 @@ __decorate([
     __metadata("design:type", String)
 ], Badge.prototype, "description", void 0);
 __decorate([
-    (0, core_1.ManyToOne)({ deleteRule: 'set null', check: `role === ${constants_1.Role.ADMIN}` }),
+    (0, core_1.ManyToOne)({
+        deleteRule: 'set null',
+        check: 'role = ADMIN',
+        serializer: (issuer) => issuer.userId
+    }),
     __metadata("design:type", user_entity_1.User)
 ], Badge.prototype, "issuer", void 0);
 exports.Badge = Badge = __decorate([

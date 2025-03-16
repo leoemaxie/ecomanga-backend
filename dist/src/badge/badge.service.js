@@ -46,6 +46,9 @@ let BadgeService = class BadgeService {
         });
         return badges;
     }
+    async findAssignable(query) {
+        return this.em.find(entities_1.Badge, {});
+    }
     async remove(id, userId) {
         await this.em.nativeDelete(entities_1.Badge, { id, issuer: userId });
     }

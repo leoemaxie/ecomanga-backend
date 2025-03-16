@@ -1,4 +1,4 @@
-import { Address } from "src/entities";
+import { Address } from 'src/entities';
 export declare class GetAddressDto {
     id: number;
     createdAt: Date;

@@ -15,6 +15,7 @@ const core_1 = require("@mikro-orm/core");
 const base_entity_1 = require("./base.entity");
 const user_entity_1 = require("./user.entity");
 let PaymentMethod = class PaymentMethod extends base_entity_1.Base {
+    cardName;
     cardNumber;
     expirationDate;
     cvv;
@@ -27,10 +28,14 @@ let PaymentMethod = class PaymentMethod extends base_entity_1.Base {
         this.cvv = cvv;
     }
     static _OPENAPI_METADATA_FACTORY() {
-        return { cardNumber: { required: true, type: () => String }, expirationDate: { required: true, type: () => String }, cvv: { required: true, type: () => String }, user: { required: true, type: () => require("./user.entity").User } };
+        return { cardName: { required: true, type: () => String }, cardNumber: { required: true, type: () => String }, expirationDate: { required: true, type: () => String }, cvv: { required: true, type: () => String }, user: { required: true, type: () => require("./user.entity").User } };
     }
 };
 exports.PaymentMethod = PaymentMethod;
+__decorate([
+    (0, core_1.Property)(),
+    __metadata("design:type", String)
+], PaymentMethod.prototype, "cardName", void 0);
 __decorate([
     (0, core_1.Property)(),
     __metadata("design:type", String)
@@ -44,7 +49,7 @@ __decorate([
     __metadata("design:type", String)
 ], PaymentMethod.prototype, "cvv", void 0);
 __decorate([
-    (0, core_1.ManyToOne)(),
+    (0, core_1.ManyToOne)({ hidden: true }),
     __metadata("design:type", user_entity_1.User)
 ], PaymentMethod.prototype, "user", void 0);
 exports.PaymentMethod = PaymentMethod = __decorate([

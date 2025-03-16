@@ -1,5 +1,5 @@
 declare const _default: () => Promise<{
-    "@nestjs/swagger": {
+    '@nestjs/swagger': {
         models: ((Promise<typeof import("./common/dto/error.dto.ts")> | {
             BadRequest: {
                 statusCode: {

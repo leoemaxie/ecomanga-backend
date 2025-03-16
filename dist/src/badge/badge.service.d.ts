@@ -10,6 +10,7 @@ export declare class BadgeService {
     update(id: number, userId: number, dto: UpdateBadgeDto): Promise<Badge>;
     findOne(id: number, userId: number): Promise<Badge>;
     findAll(userId: number, query: BadgeQueryDto): Promise<Badge[]>;
+    findAssignable(query: BadgeQueryDto): Promise<Badge[]>;
     remove(id: number, userId: number): Promise<void>;
     removeAll(userId: number): Promise<void>;
 }
