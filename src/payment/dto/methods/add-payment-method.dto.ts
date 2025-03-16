@@ -1,4 +1,6 @@
+import { Type } from 'class-transformer';
 import {
+  IsAlpha,
   IsCreditCard,
   IsDateString,
   IsPositive,
@@ -9,6 +11,7 @@ export class AddPaymentMethodDto {
   @IsCreditCard()
   cardNumber: string;
 
+  @IsAlpha()
   cardHolder: string;
 
   @IsDateString()
@@ -16,5 +19,6 @@ export class AddPaymentMethodDto {
 
   @Length(3, 3)
   @IsPositive()
+  @Type(() => Number)
   cvv: string;
 }

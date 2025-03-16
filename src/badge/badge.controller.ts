@@ -6,13 +6,11 @@ import {
   ParseIntPipe,
   Patch,
   Param,
-  Req,
   Query,
   Delete,
   HttpStatus,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
-import { Request } from 'express';
 import {
   ApiException,
   ApiDataResponse,
@@ -34,12 +32,19 @@ import { User as UserEntity } from 'src/entities';
 
 @Controller('badge')
 @ApiBearerAuth()
-@Roles([Role.ADMIN])
 @ApiException()
 export class BadgeController {
   constructor(private readonly badgeService: BadgeService) {}
+  @Get('assignable')
+  @Roles([Role.USER, Role.ADMIN])
+  @ApiOperation({ summary: 'Get all assignable badges' })
+  @ApiPaginatedResponse(ListBadgeDto)
+  findAssignable(@Query() query: BadgeQueryDto) {
+    return this.badgeService.findAssignable(query);
+  }
 
   @Post()
+  @Roles([Role.ADMIN])
   @ApiOperation({ summary: 'Create a badge. Requires Admin Priviledge' })
   @ApiDataResponse(GetBadgeDto, { status: HttpStatus.CREATED })
   create(@User() user: UserEntity, @Body() createBadgeDto: CreateBadgeDto) {
@@ -47,6 +52,7 @@ export class BadgeController {
   }
 
   @Patch(':id')
+  @Roles([Role.ADMIN])
   @ApiOperation({ summary: 'Update a badge. Requires Admin Priviledge' })
   @ApiDataResponse(GetBadgeDto)
   update(
@@ -58,6 +64,7 @@ export class BadgeController {
   }
 
   @Get(':id')
+  @Roles([Role.ADMIN])
   @ApiOperation({ summary: 'Get a badge. Requires Admin Priviledge' })
   @ApiDataResponse(GetBadgeDto)
   findOne(@Param('id', ParseIntPipe) id: number, @User('id') userId: number) {
@@ -65,6 +72,7 @@ export class BadgeController {
   }
 
   @Get()
+  @Roles([Role.ADMIN])
   @ApiOperation({ summary: 'Get all badges. Requires Admin Priviledge' })
   @ApiPaginatedResponse(ListBadgeDto)
   findAll(@User('id') userId: number, @Query() query: BadgeQueryDto) {
@@ -72,6 +80,7 @@ export class BadgeController {
   }
 
   @Delete(':id')
+  @Roles([Role.ADMIN])
   @ApiOperation({ summary: 'Delete a badge. Requires Admin Priviledge' })
   @NoContent()
   remove(@Param('id', ParseIntPipe) id: number, @User('id') userId: number) {
@@ -79,6 +88,7 @@ export class BadgeController {
   }
 
   @Delete()
+  @Roles([Role.ADMIN])
   @ApiOperation({ summary: 'Delete all badges. Requires Admin Priviledge' })
   @NoContent()
   removeAll(@User('id') userId: number) {

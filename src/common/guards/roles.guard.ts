@@ -1,13 +1,14 @@
-import { ExecutionContext, Injectable } from '@nestjs/common';
+
+import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { Roles } from '../decorators';
+import { Roles } from '../decorators/roles.decorator';
 
 @Injectable()
-export class RolesGuard {
+export class RolesGuard implements CanActivate {
   constructor(private reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
-    const roles = this.reflector.get<string[]>(Roles, context.getHandler());
+    const roles = this.reflector.get(Roles, context.getHandler());
     if (!roles) {
       return true;
     }

@@ -5,6 +5,9 @@ import { User } from './user.entity';
 @Entity()
 export class PaymentMethod extends Base {
   @Property()
+  cardName!: string;
+  
+  @Property()
   cardNumber!: string;
 
   @Property()
@@ -13,7 +16,7 @@ export class PaymentMethod extends Base {
   @Property()
   cvv!: string;
 
-  @ManyToOne()
+  @ManyToOne({ hidden: true })
   user!: User;
 
   constructor(

@@ -45,6 +45,10 @@ export class BadgeService {
     return badges;
   }
 
+  async findAssignable(query: BadgeQueryDto): Promise<Badge[]> {
+    return this.em.find(Badge, {});
+  }
+
   async remove(id: number, userId: number): Promise<void> {
     await this.em.nativeDelete(Badge, { id, issuer: userId });
   }

@@ -53,8 +53,8 @@ export class ProfileService {
     ) {
       throw new BadRequestException('Already following');
     }
-    const newFollower = new Follower(userToFollow);
-    user.following.add(newFollower);
+    user.following.add(new Follower(userToFollow));
+    userToFollow.followers.add(new Follower(user));
     await this.em.flush();
     return userToFollow;
   }

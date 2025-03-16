@@ -9,12 +9,16 @@ export class Badge extends Base {
   name!: string;
 
   @Property()
-  icon!: string;
+  icon?: string;
 
   @Property({ type: 'text' })
   description!: string;
 
-  @ManyToOne({ deleteRule: 'set null', check: `role === ${Role.ADMIN}` })
+  @ManyToOne({
+    deleteRule: 'set null',
+    check: 'role = ADMIN',
+    serializer: (issuer: User) => issuer.userId
+  })
   issuer!: User;
 
   constructor(dto: Partial<Badge>) {

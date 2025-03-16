@@ -1,5 +1,9 @@
+import { IsString } from "class-validator";
+
 export class CreateBadgeDto {
-  name!: string;
-  icon!: string;
-  description!: string;
+  @IsString()
+  name: string;
+
+  @IsString()
+  description: string;
 }
