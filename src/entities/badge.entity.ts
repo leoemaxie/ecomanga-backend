@@ -17,7 +17,7 @@ export class Badge extends Base {
   @ManyToOne({
     deleteRule: 'set null',
     check: 'role = ADMIN',
-    serializer: (issuer: User) => issuer.userId
+    serializer: (issuer: User) => issuer.userId,
   })
   issuer!: User;
 

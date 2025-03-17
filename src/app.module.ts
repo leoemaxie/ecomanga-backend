@@ -23,6 +23,7 @@ import { BadgeModule } from './badge/badge.module';
 import { ChallengeModule } from './challenge/challenge.module';
 import { ProfileModule } from './profile/profile.module';
 import { HelperModule } from './common/services/helper/helper.module';
+import { FileModule } from './common/services/files/files.module';
 import dbConfig from '../mikro-orm.config';
 
 @Module({
@@ -43,6 +44,7 @@ import dbConfig from '../mikro-orm.config';
     EventEmitterModule.forRoot(),
     MikroOrmModule.forRoot(dbConfig),
     HelperModule.forRoot(),
+    FileModule.forRoot(),
     ActivityModule,
     AuthModule,
     UserModule,

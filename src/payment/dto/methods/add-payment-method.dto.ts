@@ -1,24 +1,20 @@
-import { Type } from 'class-transformer';
-import {
-  IsAlpha,
-  IsCreditCard,
-  IsDateString,
-  IsPositive,
-  Length,
-} from 'class-validator';
+import { IsDateString, Matches, Max, Min } from 'class-validator';
 
 export class AddPaymentMethodDto {
-  @IsCreditCard()
+  @Matches(/^[0-9]{16}$/, {
+    message: 'Card number must contain exactly 16 digits',
+  })
   cardNumber: string;
 
-  @IsAlpha()
+  @Matches(/^[a-zA-Z ]+$/, {
+    message: 'Card holder must contain only letters and spaces',
+  })
   cardHolder: string;
 
   @IsDateString()
   expirationDate: string;
 
-  @Length(3, 3)
-  @IsPositive()
-  @Type(() => Number)
+  @Min(100)
+  @Max(999)
   cvv: string;
 }

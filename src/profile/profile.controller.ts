@@ -15,12 +15,10 @@ import { ApiOperation } from '@nestjs/swagger';
 import { Multer } from 'multer';
 import { ApiPaginatedResponse, User } from 'src/common/decorators';
 import {
-  BillingAddress,
   Community,
   Follower,
   Payment,
   PaymentMethod,
-  ShippingAddress,
   SocialAccount,
   UserBadge,
   User as UserEntity,
@@ -31,7 +29,11 @@ import { UserService } from 'src/user/user.service';
 import { PaymentService } from 'src/payment/payment.service';
 import { FileValidator } from 'src/common/utils';
 import { FileUpload, NoContent, ApiDataResponse } from 'src/common/decorators';
-import { AddPaymentMethodDto, UpdatePaymentMethodDto } from 'src/payment/dto';
+import {
+  AddPaymentMethodDto,
+  GetPaymentMethodDto,
+  UpdatePaymentMethodDto,
+} from 'src/payment/dto';
 import { CreateAddressDto, GetAddressDto, GetProfileDto } from './dto';
 import { FileUploadResponseDto } from 'src/common/dto';
 import { ListPostDto, PostQueryDto } from 'src/post/dto';
@@ -122,21 +124,21 @@ export class ProfileController {
 
   @Post('payment/method')
   @ApiOperation({ summary: 'Add a payment method' })
-  @ApiPaginatedResponse(PaymentMethod)
+  @ApiDataResponse(GetPaymentMethodDto)
   addPaymentMethod(@User() user: UserEntity, @Body() dto: AddPaymentMethodDto) {
     return this.paymentService.addPaymentMethod(dto, user);
   }
 
   @Get('payment/method')
   @ApiOperation({ summary: 'Get all payment methods' })
-  @ApiDataResponse(PaymentMethod)
+  @ApiPaginatedResponse(GetPaymentMethodDto)
   getPaymentMethods(@User('id') userId: number) {
     return this.paymentService.getPaymentMethods(userId);
   }
 
   @Get('payment/method/:id')
   @ApiOperation({ summary: 'Get a payment method' })
-  @ApiDataResponse(PaymentMethod)
+  @ApiDataResponse(GetPaymentMethodDto)
   getPaymentMethod(
     @Param('id', ParseIntPipe) id: number,
     @User('id') userId: number,
@@ -146,7 +148,9 @@ export class ProfileController {
 
   @Delete('payment/method/:id')
   @ApiOperation({ summary: 'Remove a payment method' })
-  @ApiDataResponse(PaymentMethod)
+  @NoContent({
+    description: 'Payment method removed successfully',
+  })
   removePaymentMethod(
     @Param('id', ParseIntPipe) id: number,
     @User('id') userId: number,
@@ -245,5 +249,14 @@ export class ProfileController {
     @Body() dto: CreateAddressDto,
   ) {
     return this.profileService.updateBillingAddress(user, dto);
+  }
+
+  @Delete('address/billing')
+  @ApiOperation({ summary: 'Remove the billing address' })
+  @NoContent({
+    description: 'Billing address removed successfully',
+  })
+  removeBillingAddress(@User() user: UserEntity) {
+    return this.profileService.removeBillingAddress(user);
   }
 }

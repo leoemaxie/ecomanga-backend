@@ -102,7 +102,7 @@ export class User {
   @OneToMany(() => UserBadge, (ub) => ub.user)
   badges = new Collection<UserBadge>(this);
 
-  @ManyToMany()
+  @ManyToMany({ lazy: true })
   communities = new Collection<CommunityUser>(this);
 
   @OneToMany(() => Follower, (f) => f.follower, {

@@ -44,12 +44,7 @@ export class PaymentService {
     dto: AddPaymentMethodDto,
     user: User,
   ): Promise<PaymentMethod> {
-    const paymentMethod = new PaymentMethod(
-      user,
-      dto.cardNumber,
-      dto.expirationDate,
-      dto.cvv,
-    );
+    const paymentMethod = new PaymentMethod({ ...dto, user });
     await this.em.persistAndFlush(paymentMethod);
     return paymentMethod;
   }
@@ -67,16 +62,8 @@ export class PaymentService {
     return paymentMethod;
   }
 
-  async removePaymentMethod(
-    id: number,
-    userId: number,
-  ): Promise<PaymentMethod> {
-    const paymentMethod = await this.em.findOneOrFail(PaymentMethod, {
-      id,
-      user: userId,
-    });
-    await this.em.removeAndFlush(paymentMethod);
-    return paymentMethod;
+  async removePaymentMethod(id: number, userId: number): Promise<void> {
+    this.em.nativeDelete(PaymentMethod, { id, user: userId });
   }
 
   async updatePaymentMethod(

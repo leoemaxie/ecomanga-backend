@@ -3,12 +3,9 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { Challenge, User } from 'src/entities';
 import {
   CreateChallengeDto,
-  GetChallengeDto,
-  ListChallengeDto,
   ChallengeQueryDto,
   UpdateChallengeDto,
 } from './dto';
-import { MappedData } from 'src/common/dto';
 import { HelperService } from 'src/common/services';
 
 @Injectable()
@@ -51,7 +48,6 @@ export class ChallengeService {
     query: ChallengeQueryDto,
   ): Promise<Challenge[]> {
     const challenges = await this.em.find(Challenge, {
-      ...query,
       creator: userId,
     });
     return challenges;

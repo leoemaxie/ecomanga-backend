@@ -25,7 +25,6 @@ export class ProductService {
   }
 
   async findAll(
-    req: Request,
     query: ProductQueryDto,
     userId: number,
   ): Promise<Product[]> {

@@ -66,7 +66,8 @@ export class ProfileService {
     if (!follower) {
       throw new BadRequestException('User is not following');
     }
-    this.em.remove(follower);
+    follower[0].follower.followers.remove(follower[0]);
+    user.following.remove(follower[0]);
     await this.em.flush();
   }
 
@@ -92,7 +93,7 @@ export class ProfileService {
   }
 
   async getBillingAddress(user: User) {
-    return user.billingAddress ? user.billingAddress.address : null;
+    return this.em.findOne(BillingAddress, { user: user.id });
   }
   S;
 
@@ -101,15 +102,23 @@ export class ProfileService {
   }
 
   async updateBillingAddress(user: User, dto: CreateAddressDto) {
-    let address = await user.billingAddress;
-    if (!address) {
-      const newAddress = new BillingAddress(dto);
-      user.billingAddress = newAddress;
+    let billingAddress = await this.em.findOne(BillingAddress, {
+      user: user.id,
+    });
+    if (!billingAddress) {
+      billingAddress = new BillingAddress(dto, user);
+      user.billingAddress = billingAddress;
     } else {
-      address.address = dto;
+      this.em.assign(billingAddress.address, dto);
     }
+    user.billingAddress = billingAddress;
     await this.em.flush();
-    return user.billingAddress;
+    return billingAddress;
+  }
+
+  async removeBillingAddress(user: User) {
+    user.billingAddress = null;
+    await this.em.flush();
   }
 
   async addShippingAddress(user: User, dto: CreateAddressDto) {

@@ -18,12 +18,14 @@ export class Challenge extends Base {
   description!: string;
 
   @Property()
-  images?: string;
+  image?: string;
 
   @Property()
   points!: number;
 
-  @ManyToOne()
+  @ManyToOne({
+    serializer: (user) => user.username,
+  })
   creator!: User;
 
   // @OneToMany(Comment, (comment) => comment.targetId)

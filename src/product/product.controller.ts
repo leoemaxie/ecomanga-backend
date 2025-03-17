@@ -7,12 +7,10 @@ import {
   Param,
   Delete,
   ParseIntPipe,
-  Req,
   Query,
   HttpStatus,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
-import { Request } from 'express';
 import {
   ApiException,
   ApiDataResponse,
@@ -58,11 +56,10 @@ export class ProductController {
   @ApiOperation({ summary: 'Get all products' })
   @ApiPaginatedResponse(ListProductDto)
   findAll(
-    @Req() req: Request,
     @User('id') userId: number,
     @Query() query: ProductQueryDto,
   ) {
-    return this.productService.findAll(req, query, userId);
+    return this.productService.findAll(query, userId);
   }
 
   @Get(':id')

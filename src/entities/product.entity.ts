@@ -18,24 +18,24 @@ export class Product extends Base {
   description!: string;
 
   @Property()
-  price!: number;
+  price: number;
 
   @Property()
-  image!: string;
+  image: string;
 
   @Property()
-  category!: string;
+  category: string;
 
   @Property()
-  stock!: number;
+  stock: number;
 
   @Property()
   rating?: number;
 
-  @ManyToOne(() => User)
-  seller!: User;
+  @ManyToOne({ serializer: (value) => value.userId })
+  seller: User;
 
-  @ManyToMany(() => Cart, (cart) => cart.products)
+  @ManyToMany(() => Cart, (cart) => cart.products, { hidden: true})
   carts = new Collection<Cart>(this);
 
   constructor(partial: Partial<Product>) {
