@@ -160,7 +160,7 @@ __decorate([
     __metadata("design:type", Object)
 ], User.prototype, "badges", void 0);
 __decorate([
-    (0, core_1.ManyToMany)(),
+    (0, core_1.ManyToMany)({ lazy: true }),
     __metadata("design:type", Object)
 ], User.prototype, "communities", void 0);
 __decorate([

@@ -31,8 +31,8 @@ let ProductController = class ProductController {
     update(id, userId, updateProductDto) {
         return this.productService.update(id, userId, updateProductDto);
     }
-    findAll(req, userId, query) {
-        return this.productService.findAll(req, query, userId);
+    findAll(userId, query) {
+        return this.productService.findAll(query, userId);
     }
     findOne(id, userId) {
         return this.productService.findOne(id, userId);
@@ -73,11 +73,10 @@ __decorate([
     (0, swagger_1.ApiOperation)({ summary: 'Get all products' }),
     (0, decorators_1.ApiPaginatedResponse)(dto_1.ListProductDto),
     openapi.ApiResponse({ status: 200, type: [require("../entities/product.entity").Product] }),
-    __param(0, (0, common_1.Req)()),
-    __param(1, (0, decorators_1.User)('id')),
-    __param(2, (0, common_1.Query)()),
+    __param(0, (0, decorators_1.User)('id')),
+    __param(1, (0, common_1.Query)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, Number, dto_1.ProductQueryDto]),
+    __metadata("design:paramtypes", [Number, dto_1.ProductQueryDto]),
     __metadata("design:returntype", void 0)
 ], ProductController.prototype, "findAll", null);
 __decorate([

@@ -63,11 +63,11 @@ __decorate([
     __metadata("design:type", Number)
 ], Product.prototype, "rating", void 0);
 __decorate([
-    (0, core_1.ManyToOne)(() => user_entity_1.User),
+    (0, core_1.ManyToOne)({ serializer: (value) => value.userId }),
     __metadata("design:type", user_entity_1.User)
 ], Product.prototype, "seller", void 0);
 __decorate([
-    (0, core_1.ManyToMany)(() => cart_entity_1.Cart, (cart) => cart.products),
+    (0, core_1.ManyToMany)(() => cart_entity_1.Cart, (cart) => cart.products, { hidden: true }),
     __metadata("design:type", Object)
 ], Product.prototype, "carts", void 0);
 exports.Product = Product = __decorate([

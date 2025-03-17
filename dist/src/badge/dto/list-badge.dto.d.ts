@@ -1,3 +1,3 @@
-import { GetBadgeDto } from "./get-badge.dto";
+import { GetBadgeDto } from './get-badge.dto';
 export declare class ListBadgeDto extends GetBadgeDto {
 }

@@ -56,7 +56,8 @@ let ProfileService = class ProfileService {
         if (!follower) {
             throw new common_1.BadRequestException('User is not following');
         }
-        this.em.remove(follower);
+        follower[0].follower.followers.remove(follower[0]);
+        user.following.remove(follower[0]);
         await this.em.flush();
     }
     async getBadges(user) {
@@ -76,23 +77,30 @@ let ProfileService = class ProfileService {
         return user.socialAccounts.load({ populate: false });
     }
     async getBillingAddress(user) {
-        return user.billingAddress ? user.billingAddress.address : null;
+        return this.em.findOne(entities_1.BillingAddress, { user: user.id });
     }
     S;
     async getShippingAddresses(user) {
         return user.shippingAddresses.load();
     }
     async updateBillingAddress(user, dto) {
-        let address = await user.billingAddress;
-        if (!address) {
-            const newAddress = new entities_1.BillingAddress(dto);
-            user.billingAddress = newAddress;
+        let billingAddress = await this.em.findOne(entities_1.BillingAddress, {
+            user: user.id,
+        });
+        if (!billingAddress) {
+            billingAddress = new entities_1.BillingAddress(dto, user);
+            user.billingAddress = billingAddress;
         }
         else {
-            address.address = dto;
+            this.em.assign(billingAddress.address, dto);
         }
+        user.billingAddress = billingAddress;
         await this.em.flush();
-        return user.billingAddress;
+        return billingAddress;
+    }
+    async removeBillingAddress(user) {
+        user.billingAddress = null;
+        await this.em.flush();
     }
     async addShippingAddress(user, dto) {
         const address = new entities_1.ShippingAddress(dto, user);

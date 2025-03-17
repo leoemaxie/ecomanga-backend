@@ -26,7 +26,7 @@ let ProductService = class ProductService {
         await this.em.persistAndFlush(product);
         return product;
     }
-    async findAll(req, query, userId) {
+    async findAll(query, userId) {
         const products = await this.em.find(entities_1.Product, {
             ...query,
             seller: userId,

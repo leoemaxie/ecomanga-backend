@@ -44,7 +44,6 @@ let ChallengeService = class ChallengeService {
     }
     async findAll(userId, query) {
         const challenges = await this.em.find(entities_1.Challenge, {
-            ...query,
             creator: userId,
         });
         return challenges;

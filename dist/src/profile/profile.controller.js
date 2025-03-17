@@ -112,6 +112,9 @@ let ProfileController = class ProfileController {
     updateBillingAddress(user, dto) {
         return this.profileService.updateBillingAddress(user, dto);
     }
+    removeBillingAddress(user) {
+        return this.profileService.removeBillingAddress(user);
+    }
 };
 exports.ProfileController = ProfileController;
 __decorate([
@@ -218,7 +221,7 @@ __decorate([
 __decorate([
     (0, common_1.Post)('payment/method'),
     (0, swagger_1.ApiOperation)({ summary: 'Add a payment method' }),
-    (0, decorators_1.ApiPaginatedResponse)(entities_1.PaymentMethod),
+    (0, decorators_2.ApiDataResponse)(dto_1.GetPaymentMethodDto),
     openapi.ApiResponse({ status: 201, type: require("../entities/payment-method.entity").PaymentMethod }),
     __param(0, (0, decorators_1.User)()),
     __param(1, (0, common_1.Body)()),
@@ -229,7 +232,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)('payment/method'),
     (0, swagger_1.ApiOperation)({ summary: 'Get all payment methods' }),
-    (0, decorators_2.ApiDataResponse)(entities_1.PaymentMethod),
+    (0, decorators_1.ApiPaginatedResponse)(dto_1.GetPaymentMethodDto),
     openapi.ApiResponse({ status: 200, type: [require("../entities/payment-method.entity").PaymentMethod] }),
     __param(0, (0, decorators_1.User)('id')),
     __metadata("design:type", Function),
@@ -239,7 +242,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)('payment/method/:id'),
     (0, swagger_1.ApiOperation)({ summary: 'Get a payment method' }),
-    (0, decorators_2.ApiDataResponse)(entities_1.PaymentMethod),
+    (0, decorators_2.ApiDataResponse)(dto_1.GetPaymentMethodDto),
     openapi.ApiResponse({ status: 200, type: require("../entities/payment-method.entity").PaymentMethod }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, decorators_1.User)('id')),
@@ -250,8 +253,10 @@ __decorate([
 __decorate([
     (0, common_1.Delete)('payment/method/:id'),
     (0, swagger_1.ApiOperation)({ summary: 'Remove a payment method' }),
-    (0, decorators_2.ApiDataResponse)(entities_1.PaymentMethod),
-    openapi.ApiResponse({ status: 200, type: require("../entities/payment-method.entity").PaymentMethod }),
+    (0, decorators_2.NoContent)({
+        description: 'Payment method removed successfully',
+    }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, decorators_1.User)('id')),
     __metadata("design:type", Function),
@@ -360,7 +365,7 @@ __decorate([
     (0, common_1.Get)('address/billing'),
     (0, swagger_1.ApiOperation)({ summary: 'Get the billing address' }),
     (0, decorators_2.ApiDataResponse)(dto_2.GetAddressDto),
-    openapi.ApiResponse({ status: 200, type: require("../entities/address.entity").Address }),
+    openapi.ApiResponse({ status: 200, type: Object }),
     __param(0, (0, decorators_1.User)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [entities_1.User]),
@@ -370,7 +375,7 @@ __decorate([
     (0, common_1.Put)('address/billing'),
     (0, swagger_1.ApiOperation)({ summary: 'Update the billing address' }),
     (0, decorators_2.ApiDataResponse)(dto_2.GetAddressDto),
-    openapi.ApiResponse({ status: 200, type: require("../entities/billing-address.entity").BillingAddress }),
+    openapi.ApiResponse({ status: 200, type: Object }),
     __param(0, (0, decorators_1.User)()),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
@@ -378,6 +383,18 @@ __decorate([
         dto_2.CreateAddressDto]),
     __metadata("design:returntype", void 0)
 ], ProfileController.prototype, "updateBillingAddress", null);
+__decorate([
+    (0, common_1.Delete)('address/billing'),
+    (0, swagger_1.ApiOperation)({ summary: 'Remove the billing address' }),
+    (0, decorators_2.NoContent)({
+        description: 'Billing address removed successfully',
+    }),
+    openapi.ApiResponse({ status: 200 }),
+    __param(0, (0, decorators_1.User)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [entities_1.User]),
+    __metadata("design:returntype", void 0)
+], ProfileController.prototype, "removeBillingAddress", null);
 exports.ProfileController = ProfileController = __decorate([
     (0, common_1.Controller)('profile'),
     __metadata("design:paramtypes", [profile_service_1.ProfileService,

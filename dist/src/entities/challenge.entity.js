@@ -17,7 +17,7 @@ const user_entity_1 = require("./user.entity");
 let Challenge = class Challenge extends base_entity_1.Base {
     name;
     description;
-    images;
+    image;
     points;
     creator;
     constructor(challenge = {}) {
@@ -25,7 +25,7 @@ let Challenge = class Challenge extends base_entity_1.Base {
         Object.assign(this, challenge);
     }
     static _OPENAPI_METADATA_FACTORY() {
-        return { name: { required: true, type: () => String }, description: { required: true, type: () => String }, images: { required: false, type: () => String }, points: { required: true, type: () => Number }, creator: { required: true, type: () => require("./user.entity").User } };
+        return { name: { required: true, type: () => String }, description: { required: true, type: () => String }, image: { required: false, type: () => String }, points: { required: true, type: () => Number }, creator: { required: true, type: () => require("./user.entity").User } };
     }
 };
 exports.Challenge = Challenge;
@@ -40,13 +40,15 @@ __decorate([
 __decorate([
     (0, core_1.Property)(),
     __metadata("design:type", String)
-], Challenge.prototype, "images", void 0);
+], Challenge.prototype, "image", void 0);
 __decorate([
     (0, core_1.Property)(),
     __metadata("design:type", Number)
 ], Challenge.prototype, "points", void 0);
 __decorate([
-    (0, core_1.ManyToOne)(),
+    (0, core_1.ManyToOne)({
+        serializer: (user) => user.username,
+    }),
     __metadata("design:type", user_entity_1.User)
 ], Challenge.prototype, "creator", void 0);
 exports.Challenge = Challenge = __decorate([

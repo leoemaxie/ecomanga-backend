@@ -44,7 +44,7 @@ __decorate([
     (0, core_1.ManyToOne)({
         deleteRule: 'set null',
         check: 'role = ADMIN',
-        serializer: (issuer) => issuer.userId
+        serializer: (issuer) => issuer.userId,
     }),
     __metadata("design:type", user_entity_1.User)
 ], Badge.prototype, "issuer", void 0);

@@ -13,6 +13,6 @@ export declare class PaymentService {
     addPaymentMethod(dto: AddPaymentMethodDto, user: User): Promise<PaymentMethod>;
     getPaymentMethods(userId: number): Promise<PaymentMethod[]>;
     getPaymentMethod(id: number, userId: number): Promise<PaymentMethod>;
-    removePaymentMethod(id: number, userId: number): Promise<PaymentMethod>;
+    removePaymentMethod(id: number, userId: number): Promise<void>;
     updatePaymentMethod(id: number, dto: UpdatePaymentMethodDto, userId: number): Promise<PaymentMethod>;
 }

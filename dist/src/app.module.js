@@ -35,6 +35,7 @@ const badge_module_1 = require("./badge/badge.module");
 const challenge_module_1 = require("./challenge/challenge.module");
 const profile_module_1 = require("./profile/profile.module");
 const helper_module_1 = require("./common/services/helper/helper.module");
+const files_module_1 = require("./common/services/files/files.module");
 const mikro_orm_config_1 = __importDefault(require("../mikro-orm.config"));
 let AppModule = class AppModule {
 };
@@ -58,6 +59,7 @@ exports.AppModule = AppModule = __decorate([
             event_emitter_1.EventEmitterModule.forRoot(),
             nestjs_1.MikroOrmModule.forRoot(mikro_orm_config_1.default),
             helper_module_1.HelperModule.forRoot(),
+            files_module_1.FileModule.forRoot(),
             activity_module_1.ActivityModule,
             auth_module_1.AuthModule,
             user_module_1.UserModule,

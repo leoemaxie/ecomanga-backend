@@ -43,7 +43,7 @@ let PaymentService = class PaymentService {
         await this.em.removeAndFlush(payment);
     }
     async addPaymentMethod(dto, user) {
-        const paymentMethod = new entities_1.PaymentMethod(user, dto.cardNumber, dto.expirationDate, dto.cvv);
+        const paymentMethod = new entities_1.PaymentMethod({ ...dto, user });
         await this.em.persistAndFlush(paymentMethod);
         return paymentMethod;
     }
@@ -59,12 +59,7 @@ let PaymentService = class PaymentService {
         return paymentMethod;
     }
     async removePaymentMethod(id, userId) {
-        const paymentMethod = await this.em.findOneOrFail(entities_1.PaymentMethod, {
-            id,
-            user: userId,
-        });
-        await this.em.removeAndFlush(paymentMethod);
-        return paymentMethod;
+        this.em.nativeDelete(entities_1.PaymentMethod, { id, user: userId });
     }
     async updatePaymentMethod(id, dto, userId) {
         const paymentMethod = await this.em.findOneOrFail(entities_1.PaymentMethod, {

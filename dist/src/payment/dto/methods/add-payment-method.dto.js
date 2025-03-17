@@ -11,7 +11,6 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AddPaymentMethodDto = void 0;
 const openapi = require("@nestjs/swagger");
-const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 class AddPaymentMethodDto {
     cardNumber;
@@ -19,16 +18,20 @@ class AddPaymentMethodDto {
     expirationDate;
     cvv;
     static _OPENAPI_METADATA_FACTORY() {
-        return { cardNumber: { required: true, type: () => String, format: "credit-card" }, cardHolder: { required: true, type: () => String }, expirationDate: { required: true, type: () => String }, cvv: { required: true, type: () => String, minimum: 1, minLength: 3, maxLength: 3 } };
+        return { cardNumber: { required: true, type: () => String, pattern: "/^[0-9]{16}$/" }, cardHolder: { required: true, type: () => String, pattern: "/^[a-zA-Z ]+$/" }, expirationDate: { required: true, type: () => String }, cvv: { required: true, type: () => String, minimum: 100, maximum: 999 } };
     }
 }
 exports.AddPaymentMethodDto = AddPaymentMethodDto;
 __decorate([
-    (0, class_validator_1.IsCreditCard)(),
+    (0, class_validator_1.Matches)(/^[0-9]{16}$/, {
+        message: 'Card number must contain exactly 16 digits',
+    }),
     __metadata("design:type", String)
 ], AddPaymentMethodDto.prototype, "cardNumber", void 0);
 __decorate([
-    (0, class_validator_1.IsAlpha)(),
+    (0, class_validator_1.Matches)(/^[a-zA-Z ]+$/, {
+        message: 'Card holder must contain only letters and spaces',
+    }),
     __metadata("design:type", String)
 ], AddPaymentMethodDto.prototype, "cardHolder", void 0);
 __decorate([
@@ -36,9 +39,8 @@ __decorate([
     __metadata("design:type", String)
 ], AddPaymentMethodDto.prototype, "expirationDate", void 0);
 __decorate([
-    (0, class_validator_1.Length)(3, 3),
-    (0, class_validator_1.IsPositive)(),
-    (0, class_transformer_1.Type)(() => Number),
+    (0, class_validator_1.Min)(100),
+    (0, class_validator_1.Max)(999),
     __metadata("design:type", String)
 ], AddPaymentMethodDto.prototype, "cvv", void 0);
 //# sourceMappingURL=add-payment-method.dto.js.map

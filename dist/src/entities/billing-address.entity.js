@@ -17,17 +17,7 @@ const _1 = require(".");
 let BillingAddress = class BillingAddress extends base_entity_1.Base {
     address;
     user;
-    toPOJO() {
-        {
-            return {
-                ...this.address,
-                id: this.id,
-                createdAt: this.createdAt,
-                updatedAt: this.updatedAt,
-            };
-        }
-    }
-    constructor(address) {
+    constructor(address, user) {
         super();
         this.address = address;
     }
@@ -41,11 +31,11 @@ __decorate([
     __metadata("design:type", _1.Address)
 ], BillingAddress.prototype, "address", void 0);
 __decorate([
-    (0, core_1.OneToOne)({ deleteRule: 'cascade' }),
+    (0, core_1.OneToOne)({ hidden: true }),
     __metadata("design:type", _1.User)
 ], BillingAddress.prototype, "user", void 0);
 exports.BillingAddress = BillingAddress = __decorate([
     (0, core_1.Entity)(),
-    __metadata("design:paramtypes", [_1.Address])
+    __metadata("design:paramtypes", [_1.Address, _1.User])
 ], BillingAddress);
 //# sourceMappingURL=billing-address.entity.js.map

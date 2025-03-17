@@ -16,10 +16,11 @@ export declare class ProfileService {
     addBadge(user: User, badgeId: number): Promise<import("@mikro-orm/postgresql").Loaded<Badge, never, "*", never>>;
     getCommunities(user: User): Promise<import("@mikro-orm/postgresql").LoadedCollection<import("@mikro-orm/postgresql").Loaded<import("src/entities").CommunityUser, never>>>;
     getSocialAccounts(user: User): Promise<import("@mikro-orm/postgresql").LoadedCollection<import("@mikro-orm/postgresql").Loaded<import("src/entities").SocialAccount, never>>>;
-    getBillingAddress(user: User): Promise<import("src/entities").Address>;
+    getBillingAddress(user: User): Promise<import("@mikro-orm/postgresql").Loaded<BillingAddress, never, "*", never>>;
     S: any;
     getShippingAddresses(user: User): Promise<import("@mikro-orm/postgresql").LoadedCollection<import("@mikro-orm/postgresql").Loaded<ShippingAddress, never>>>;
-    updateBillingAddress(user: User, dto: CreateAddressDto): Promise<BillingAddress>;
+    updateBillingAddress(user: User, dto: CreateAddressDto): Promise<import("@mikro-orm/postgresql").Loaded<BillingAddress, never, "*", never>>;
+    removeBillingAddress(user: User): Promise<void>;
     addShippingAddress(user: User, dto: CreateAddressDto): Promise<ShippingAddress>;
     updateShippingAddress(user: User, addressId: number, dto: UpdateAddressDto): Promise<import("@mikro-orm/postgresql").LoadedCollection<import("@mikro-orm/postgresql").Loaded<ShippingAddress, never>>>;
     removeShippingAddress(user: User, addressId: number): Promise<import("@mikro-orm/postgresql").LoadedCollection<import("@mikro-orm/postgresql").Loaded<ShippingAddress, never>>>;

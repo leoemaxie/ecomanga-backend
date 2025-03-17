@@ -16,12 +16,10 @@ class CreateProductDto {
     name;
     description;
     price;
-    image;
     category;
     stock;
-    rating;
     static _OPENAPI_METADATA_FACTORY() {
-        return { name: { required: true, type: () => String }, description: { required: true, type: () => String }, price: { required: true, type: () => Number, minimum: 0 }, image: { required: true, type: () => String }, category: { required: true, type: () => String }, stock: { required: true, type: () => Number, minimum: 0 }, rating: { required: false, type: () => Number, minimum: 0 } };
+        return { name: { required: true, type: () => String }, description: { required: true, type: () => String }, price: { required: true, type: () => Number, minimum: 1 }, category: { required: true, type: () => String }, stock: { required: true, type: () => Number, minimum: 0 } };
     }
 }
 exports.CreateProductDto = CreateProductDto;
@@ -34,27 +32,16 @@ __decorate([
     __metadata("design:type", String)
 ], CreateProductDto.prototype, "description", void 0);
 __decorate([
-    (0, class_validator_1.IsNumber)(),
-    (0, class_validator_1.Min)(0),
+    (0, class_validator_1.IsPositive)(),
     __metadata("design:type", Number)
 ], CreateProductDto.prototype, "price", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
-], CreateProductDto.prototype, "image", void 0);
-__decorate([
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
 ], CreateProductDto.prototype, "category", void 0);
 __decorate([
-    (0, class_validator_1.IsNumber)(),
     (0, class_validator_1.Min)(0),
+    (0, class_validator_1.IsNumber)(),
     __metadata("design:type", Number)
 ], CreateProductDto.prototype, "stock", void 0);
-__decorate([
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsNumber)(),
-    (0, class_validator_1.Min)(0),
-    __metadata("design:type", Number)
-], CreateProductDto.prototype, "rating", void 0);
 //# sourceMappingURL=create-product.dto.js.map
