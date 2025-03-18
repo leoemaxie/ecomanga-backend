@@ -28,41 +28,31 @@ let ProductService = class ProductService {
     }
     async findAll(query, userId) {
         const products = await this.em.find(entities_1.Product, {
-            ...query,
             seller: userId,
         });
         return products;
     }
     async findOne(id, userId) {
-        const product = await this.em.findOne(entities_1.Product, {
+        const product = await this.em.findOneOrFail(entities_1.Product, {
             id,
             seller: userId,
         });
-        if (!product) {
-            throw new common_1.NotFoundException('Product not found');
-        }
         return product;
     }
     async update(id, userId, dto) {
-        const product = await this.em.findOne(entities_1.Product, {
+        const product = await this.em.findOneOrFail(entities_1.Product, {
             id,
             seller: userId,
         });
-        if (!product) {
-            throw new common_1.NotFoundException('Product not found');
-        }
         this.em.assign(product, dto);
         await this.em.persistAndFlush(product);
         return product;
     }
     async delete(id, userId) {
-        const product = await this.em.findOne(entities_1.Product, {
+        const product = await this.em.findOneOrFail(entities_1.Product, {
             id,
             seller: userId,
         });
-        if (!product) {
-            throw new common_1.NotFoundException('Product not found');
-        }
         await this.em.removeAndFlush(product);
         return product;
     }

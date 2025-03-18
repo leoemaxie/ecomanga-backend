@@ -13,7 +13,12 @@ export declare class ProfileController {
     private readonly postService;
     private readonly userService;
     constructor(profileService: ProfileService, paymentService: PaymentService, postService: PostService, userService: UserService);
-    getProfile(user: UserEntity): UserEntity;
+    getProfile(user: UserEntity): Promise<{
+        followerCount: number;
+        followingCount: number;
+        challengeCount: number;
+        badgeCount: number;
+    }>;
     updatePicture(user: UserEntity, file: Express.Multer.File): Promise<FileUploadResponseDto>;
     removePicture(user: UserEntity): Promise<void>;
     getPosts(query: PostQueryDto, userId: number): Promise<ListPostDto[]>;

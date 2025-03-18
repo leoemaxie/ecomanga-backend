@@ -8,6 +8,12 @@ export declare class ProfileService {
     private readonly hs;
     private readonly userService;
     constructor(em: EntityManager, hs: HelperService, userService: UserService);
+    getProfile(user: User): Promise<{
+        followerCount: number;
+        followingCount: number;
+        challengeCount: number;
+        badgeCount: number;
+    }>;
     getFollowers(user: User): Promise<import("@mikro-orm/postgresql").Loaded<Follower, never>[]>;
     getFollowing(user: User): Promise<import("@mikro-orm/postgresql").Loaded<Follower, never>[]>;
     follow(user: User, username: string): Promise<import("@mikro-orm/postgresql").Loaded<User, never, "*", never>>;

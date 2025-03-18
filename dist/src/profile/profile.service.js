@@ -16,6 +16,7 @@ const services_1 = require("../common/services");
 const user_service_1 = require("../user/user.service");
 const entities_1 = require("../entities");
 const dto_1 = require("../user/dto");
+const dto_2 = require("./dto");
 let ProfileService = class ProfileService {
     em;
     hs;
@@ -24,6 +25,20 @@ let ProfileService = class ProfileService {
         this.em = em;
         this.hs = hs;
         this.userService = userService;
+    }
+    async getProfile(user) {
+        const fields = this.hs.getFieldsFromDto(entities_1.User, dto_2.GetProfileDto);
+        const profile = {};
+        for (const field of fields) {
+            profile[field] = user[field];
+        }
+        return {
+            ...profile,
+            followerCount: await user.followers.loadCount(),
+            followingCount: await user.following.loadCount(),
+            challengeCount: await user.challenges.loadCount(),
+            badgeCount: await user.badges.loadCount(),
+        };
     }
     async getFollowers(user) {
         const fields = this.hs.getFieldsFromDto(entities_1.User, dto_1.GetUserDto);

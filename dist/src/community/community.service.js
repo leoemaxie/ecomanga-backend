@@ -36,15 +36,11 @@ let CommunityService = class CommunityService {
         return community;
     }
     async findOne(id) {
-        const community = await this.em.findOne(entities_1.Community, id);
-        if (!community)
-            throw new common_1.NotFoundException('Community not found');
+        const community = await this.em.findOneOrFail(entities_1.Community, id);
         return community;
     }
     async findAll(query) {
-        const communities = await this.em.find(entities_1.Community, {
-            ...query,
-        });
+        const communities = await this.em.find(entities_1.Community, {});
         return communities;
     }
     async remove(id, userId) {
@@ -57,26 +53,19 @@ let CommunityService = class CommunityService {
         await this.em.nativeDelete(entities_1.Community, { creator: userId });
     }
     async join(id, user) {
-        const community = await this.em.findOne(entities_1.Community, { id });
-        if (!community)
-            throw new common_1.NotFoundException('Community not found');
+        const community = await this.em.findOneOrFail(entities_1.Community, { id });
         community.members.add(user);
         await this.em.flush();
         return community;
     }
     async leave(id, user) {
         const community = await this.em.findOne(entities_1.Community, { id });
-        if (!community)
-            throw new common_1.NotFoundException('Community not found');
         community.members.remove(user);
         await this.em.flush();
-        return community;
     }
     async getMembers(id) {
-        const community = await this.em.findOne(entities_1.Community, { id });
-        if (!community)
-            throw new common_1.NotFoundException('Community not found');
-        return community.members.getItems();
+        const community = await this.em.findOneOrFail(entities_1.Community, { id });
+        return community.members.loadItems();
     }
     async getMember(id, userId) {
         const community = await this.em.findOneOrFail(entities_1.Community, { id });

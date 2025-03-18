@@ -28,7 +28,7 @@ let Community = class Community extends base_entity_1.Base {
         Object.assign(this, partial);
     }
     static _OPENAPI_METADATA_FACTORY() {
-        return { name: { required: true, type: () => String }, description: { required: true, type: () => String }, image: { required: true, type: () => String }, type: { required: true, enum: require("../common/constants/index").CommunityType }, rating: { required: false, type: () => Number }, creator: { required: true, type: () => require("./user.entity").User }, members: { required: true, type: () => Object, default: new core_1.Collection(this) } };
+        return { name: { required: true, type: () => String }, description: { required: true, type: () => String }, image: { required: false, type: () => String }, type: { required: true, enum: require("../common/constants/index").CommunityType }, rating: { required: false, type: () => Number }, creator: { required: true, type: () => require("./user.entity").User }, members: { required: true, type: () => Object, default: new core_1.Collection(this) } };
     }
 };
 exports.Community = Community;

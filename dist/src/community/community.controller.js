@@ -20,6 +20,7 @@ const decorators_1 = require("../common/decorators");
 const dto_1 = require("./dto");
 const entities_1 = require("../entities");
 const community_service_1 = require("./community.service");
+const dto_2 = require("../user/dto");
 let CommunityController = class CommunityController {
     communityService;
     constructor(communityService) {
@@ -60,7 +61,7 @@ exports.CommunityController = CommunityController;
 __decorate([
     (0, common_1.Get)(),
     (0, swagger_1.ApiOperation)({ summary: 'Get all communities' }),
-    (0, decorators_1.ApiDataResponse)(entities_1.Community),
+    (0, decorators_1.ApiPaginatedResponse)(dto_1.GetCommunityDto),
     openapi.ApiResponse({ status: 200, type: [require("../entities/community.entity").Community] }),
     __param(0, (0, common_1.Query)()),
     __metadata("design:type", Function),
@@ -70,7 +71,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)(':id'),
     (0, swagger_1.ApiOperation)({ summary: 'Get a community' }),
-    (0, decorators_1.ApiDataResponse)(entities_1.Community),
+    (0, decorators_1.ApiDataResponse)(dto_1.GetCommunityDto),
     openapi.ApiResponse({ status: 200, type: require("../entities/community.entity").Community }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __metadata("design:type", Function),
@@ -80,7 +81,7 @@ __decorate([
 __decorate([
     (0, common_1.Patch)(':id'),
     (0, swagger_1.ApiOperation)({ summary: 'Update a community' }),
-    (0, decorators_1.ApiDataResponse)(entities_1.Community),
+    (0, decorators_1.ApiDataResponse)(dto_1.GetCommunityDto),
     openapi.ApiResponse({ status: 200, type: require("../entities/community.entity").Community }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, decorators_1.User)('id')),
@@ -119,7 +120,7 @@ __decorate([
 __decorate([
     (0, common_1.Post)(),
     (0, swagger_1.ApiOperation)({ summary: 'Create a community' }),
-    (0, decorators_1.ApiDataResponse)(entities_1.Community),
+    (0, decorators_1.ApiDataResponse)(dto_1.GetCommunityDto),
     openapi.ApiResponse({ status: 201, type: require("../entities/community.entity").Community }),
     __param(0, (0, decorators_1.User)()),
     __param(1, (0, common_1.Body)()),
@@ -131,7 +132,7 @@ __decorate([
 __decorate([
     (0, common_1.Post)(':id/join'),
     (0, swagger_1.ApiOperation)({ summary: 'Join a community' }),
-    (0, decorators_1.ApiDataResponse)(entities_1.Community),
+    (0, decorators_1.ApiDataResponse)(dto_1.GetCommunityDto),
     openapi.ApiResponse({ status: 201, type: require("../entities/community.entity").Community }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, decorators_1.User)()),
@@ -140,10 +141,13 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], CommunityController.prototype, "join", null);
 __decorate([
-    (0, common_1.Post)(':id/leave'),
+    (0, common_1.Delete)(':id/leave'),
     (0, swagger_1.ApiOperation)({ summary: 'Leave a community' }),
-    (0, decorators_1.ApiDataResponse)(entities_1.Community),
-    openapi.ApiResponse({ status: 201, type: require("../entities/community.entity").Community }),
+    (0, decorators_1.NoContent)({
+        summary: 'Leave a community',
+        description: 'Left community successfully',
+    }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, decorators_1.User)()),
     __metadata("design:type", Function),
@@ -163,7 +167,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)(':id/members/:userId'),
     (0, swagger_1.ApiOperation)({ summary: 'Get a member of a community' }),
-    (0, decorators_1.ApiDataResponse)(entities_1.User),
+    (0, decorators_1.ApiDataResponse)(dto_2.GetUserDto),
     openapi.ApiResponse({ status: 200, type: require("../entities/user.entity").User }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, common_1.Param)('userId', common_1.ParseIntPipe)),

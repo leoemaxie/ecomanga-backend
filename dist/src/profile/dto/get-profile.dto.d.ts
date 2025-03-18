@@ -1,17 +1,16 @@
-import { BillingAddress } from 'src/entities';
 import { GetUserDto } from 'src/user/dto';
 export declare class GetProfileDto extends GetUserDto {
-    userId: number;
+    userId: string;
     email: string;
     phoneNo: string;
     balance: number;
     isVerified: boolean;
-    billingAddress: BillingAddress;
-    badgeCount: number;
     emailVerifiedAt: Date;
     phoneNoVerifiedAt: Date;
     challengeCount: number;
     followingCount: number;
     followerCount: number;
+    badgeCount: number;
+    createdAt: Date;
     updatedAt: Date;
 }

@@ -13,7 +13,7 @@ export declare class CommunityService {
     remove(id: number, userId: number): Promise<void>;
     removeAll(userId: number): Promise<void>;
     join(id: number, user: User): Promise<Community>;
-    leave(id: number, user: User): Promise<Community>;
+    leave(id: number, user: User): Promise<void>;
     getMembers(id: number): Promise<User[]>;
     getMember(id: number, userId: number): Promise<User>;
     getCommunities(userId: number): Promise<Community[]>;

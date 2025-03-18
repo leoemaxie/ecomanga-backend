@@ -37,11 +37,11 @@ __decorate([
     __metadata("design:type", String)
 ], Payment.prototype, "currency", void 0);
 __decorate([
-    (0, core_1.ManyToOne)(),
+    (0, core_1.ManyToOne)({ hidden: true }),
     __metadata("design:type", _1.User)
 ], Payment.prototype, "user", void 0);
 __decorate([
-    (0, core_1.ManyToOne)(),
+    (0, core_1.ManyToOne)({ serializer: (e) => e.serializedCardNumber }),
     __metadata("design:type", _1.PaymentMethod)
 ], Payment.prototype, "paymentMethod", void 0);
 exports.Payment = Payment = __decorate([

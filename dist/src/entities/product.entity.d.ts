@@ -6,7 +6,7 @@ export declare class Product extends Base {
     name: string;
     description: string;
     price: number;
-    image: string;
+    image?: string;
     category: string;
     stock: number;
     rating?: number;

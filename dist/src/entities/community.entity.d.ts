@@ -5,7 +5,7 @@ import { CommunityType } from '../common/constants';
 export declare class Community extends Base {
     name: string;
     description: string;
-    image: string;
+    image?: string;
     type: CommunityType;
     rating?: number;
     creator: User;

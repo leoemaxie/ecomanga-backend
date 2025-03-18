@@ -32,7 +32,7 @@ let Order = class Order extends base_entity_1.Base {
 };
 exports.Order = Order;
 __decorate([
-    (0, core_1.ManyToOne)(),
+    (0, core_1.ManyToOne)({ serializer: (e) => e.userId }),
     __metadata("design:type", _1.User)
 ], Order.prototype, "user", void 0);
 __decorate([
@@ -44,7 +44,7 @@ __decorate([
     __metadata("design:type", String)
 ], Order.prototype, "status", void 0);
 __decorate([
-    (0, core_1.ManyToOne)(),
+    (0, core_1.ManyToOne)({ serializer: (e) => e.serializedCardNumber }),
     __metadata("design:type", _1.PaymentMethod)
 ], Order.prototype, "paymentMethod", void 0);
 __decorate([
@@ -52,7 +52,7 @@ __decorate([
     __metadata("design:type", Object)
 ], Order.prototype, "items", void 0);
 __decorate([
-    (0, core_1.ManyToOne)(() => _1.ShippingAddress),
+    (0, core_1.ManyToOne)({ serializer: (e) => e.address }),
     __metadata("design:type", _1.ShippingAddress)
 ], Order.prototype, "shippingAddress", void 0);
 exports.Order = Order = __decorate([

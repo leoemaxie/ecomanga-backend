@@ -30,7 +30,7 @@ let Product = class Product extends base_entity_1.Base {
         Object.assign(this, partial);
     }
     static _OPENAPI_METADATA_FACTORY() {
-        return { name: { required: true, type: () => String }, description: { required: true, type: () => String }, price: { required: true, type: () => Number }, image: { required: true, type: () => String }, category: { required: true, type: () => String }, stock: { required: true, type: () => Number }, rating: { required: false, type: () => Number }, seller: { required: true, type: () => require("./user.entity").User }, carts: { required: true, type: () => Object, default: new core_1.Collection(this) } };
+        return { name: { required: true, type: () => String }, description: { required: true, type: () => String }, price: { required: true, type: () => Number }, image: { required: false, type: () => String }, category: { required: true, type: () => String }, stock: { required: true, type: () => Number }, rating: { required: false, type: () => Number }, seller: { required: true, type: () => require("./user.entity").User }, carts: { required: true, type: () => Object, default: new core_1.Collection(this) } };
     }
 };
 exports.Product = Product;

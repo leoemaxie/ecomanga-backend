@@ -32,6 +32,7 @@ const app_controller_1 = require("./app.controller");
 const cart_module_1 = require("./cart/cart.module");
 const leaderboard_module_1 = require("./leaderboard/leaderboard.module");
 const badge_module_1 = require("./badge/badge.module");
+const community_module_1 = require("./community/community.module");
 const challenge_module_1 = require("./challenge/challenge.module");
 const profile_module_1 = require("./profile/profile.module");
 const helper_module_1 = require("./common/services/helper/helper.module");
@@ -71,6 +72,7 @@ exports.AppModule = AppModule = __decorate([
             cart_module_1.CartModule,
             leaderboard_module_1.LeaderboardModule,
             badge_module_1.BadgeModule,
+            community_module_1.CommunityModule,
             challenge_module_1.ChallengeModule,
             product_module_1.ProductModule,
             profile_module_1.ProfileModule,
