@@ -12,16 +12,16 @@ import { User } from './user.entity';
 @Entity()
 export class Product extends Base {
   @Property()
-  name!: string;
+  name: string;
 
   @Property()
-  description!: string;
+  description: string;
 
   @Property()
   price: number;
 
   @Property()
-  image: string;
+  image?: string;
 
   @Property()
   category: string;
@@ -35,7 +35,7 @@ export class Product extends Base {
   @ManyToOne({ serializer: (value) => value.userId })
   seller: User;
 
-  @ManyToMany(() => Cart, (cart) => cart.products, { hidden: true})
+  @ManyToMany(() => Cart, (cart) => cart.products, { hidden: true })
   carts = new Collection<Cart>(this);
 
   constructor(partial: Partial<Product>) {

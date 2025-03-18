@@ -20,6 +20,7 @@ import { AppController } from './app.controller';
 import { CartModule } from './cart/cart.module';
 import { LeaderboardModule } from './leaderboard/leaderboard.module';
 import { BadgeModule } from './badge/badge.module';
+import { CommunityModule } from './community/community.module';
 import { ChallengeModule } from './challenge/challenge.module';
 import { ProfileModule } from './profile/profile.module';
 import { HelperModule } from './common/services/helper/helper.module';
@@ -56,6 +57,7 @@ import dbConfig from '../mikro-orm.config';
     CartModule,
     LeaderboardModule,
     BadgeModule,
+    CommunityModule,
     ChallengeModule,
     ProductModule,
     ProfileModule,

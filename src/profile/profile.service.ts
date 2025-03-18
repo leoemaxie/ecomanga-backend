@@ -3,7 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { EntityDTO, EntityManager, Transactional } from '@mikro-orm/postgresql';
+import { EntityManager, Transactional } from '@mikro-orm/postgresql';
 import { HelperService } from 'src/common/services';
 import { UserService } from 'src/user/user.service';
 import {
@@ -15,7 +15,7 @@ import {
   UserBadge,
 } from 'src/entities';
 import { GetUserDto } from 'src/user/dto';
-import { CreateAddressDto, GetAddressDto, UpdateAddressDto } from './dto';
+import { CreateAddressDto, GetProfileDto, UpdateAddressDto } from './dto';
 
 @Injectable()
 export class ProfileService {
@@ -24,6 +24,23 @@ export class ProfileService {
     private readonly hs: HelperService,
     private readonly userService: UserService,
   ) {}
+
+  async getProfile(user: User) {
+    const fields = this.hs.getFieldsFromDto(User, GetProfileDto);
+    const profile = {};
+
+    for (const field of fields) {
+      profile[field] = user[field];
+    }
+
+    return {
+      ...profile,
+      followerCount: await user.followers.loadCount(),
+      followingCount: await user.following.loadCount(),
+      challengeCount: await user.challenges.loadCount(),
+      badgeCount: await user.badges.loadCount(),
+    };
+  }
 
   async getFollowers(user: User) {
     const fields = this.hs.getFieldsFromDto(User, GetUserDto);

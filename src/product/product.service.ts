@@ -24,26 +24,18 @@ export class ProductService {
     return product;
   }
 
-  async findAll(
-    query: ProductQueryDto,
-    userId: number,
-  ): Promise<Product[]> {
+  async findAll(query: ProductQueryDto, userId: number): Promise<Product[]> {
     const products = await this.em.find(Product, {
-      ...query,
       seller: userId,
     });
     return products;
   }
 
   async findOne(id: number, userId: number): Promise<Product> {
-    const product = await this.em.findOne(Product, {
+    const product = await this.em.findOneOrFail(Product, {
       id,
       seller: userId,
     });
-
-    if (!product) {
-      throw new NotFoundException('Product not found');
-    }
     return product;
   }
 
@@ -52,29 +44,20 @@ export class ProductService {
     userId: number,
     dto: UpdateProductDto,
   ): Promise<Product> {
-    const product = await this.em.findOne(Product, {
+    const product = await this.em.findOneOrFail(Product, {
       id,
       seller: userId,
     });
-
-    if (!product) {
-      throw new NotFoundException('Product not found');
-    }
-
     this.em.assign(product, dto);
     await this.em.persistAndFlush(product);
     return product;
   }
 
   async delete(id: number, userId: number): Promise<Product> {
-    const product = await this.em.findOne(Product, {
+    const product = await this.em.findOneOrFail(Product, {
       id,
       seller: userId,
     });
-
-    if (!product) {
-      throw new NotFoundException('Product not found');
-    }
     await this.em.removeAndFlush(product);
     return product;
   }

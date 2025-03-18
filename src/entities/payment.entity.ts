@@ -5,16 +5,16 @@ import { PaymentMethod, User } from '.';
 @Entity()
 export class Payment extends Base {
   @Property()
-  amount!: number;
+  amount: number;
 
   @Property()
-  currency!: string;
+  currency: string;
 
-  @ManyToOne()
-  user!: User;
+  @ManyToOne({ hidden: true })
+  user: User;
 
-  @ManyToOne()
-  paymentMethod!: PaymentMethod;
+  @ManyToOne({ serializer: (e: PaymentMethod) => e.serializedCardNumber })
+  paymentMethod: PaymentMethod;
 
   constructor(partial: Partial<Payment>) {
     super();

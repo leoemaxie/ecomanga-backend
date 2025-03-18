@@ -13,6 +13,7 @@ import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import {
   ApiDataResponse,
   ApiException,
+  ApiPaginatedResponse,
   NoContent,
   User,
 } from 'src/common/decorators';
@@ -20,9 +21,11 @@ import {
   CreateCommunityDto,
   CommunityQueryDto,
   UpdateCommunityDto,
+  GetCommunityDto,
 } from './dto';
-import { Community, User as UserEntity } from 'src/entities';
+import { User as UserEntity } from 'src/entities';
 import { CommunityService } from './community.service';
+import { GetUserDto } from 'src/user/dto';
 
 @Controller('community')
 @ApiBearerAuth()
@@ -32,21 +35,21 @@ export class CommunityController {
 
   @Get()
   @ApiOperation({ summary: 'Get all communities' })
-  @ApiDataResponse(Community)
+  @ApiPaginatedResponse(GetCommunityDto)
   findAll(@Query() query: CommunityQueryDto) {
     return this.communityService.findAll(query);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a community' })
-  @ApiDataResponse(Community)
+  @ApiDataResponse(GetCommunityDto)
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.communityService.findOne(id);
   }
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update a community' })
-  @ApiDataResponse(Community)
+  @ApiDataResponse(GetCommunityDto)
   update(
     @Param('id', ParseIntPipe) id: number,
     @User('id') userId: number,
@@ -77,7 +80,7 @@ export class CommunityController {
 
   @Post()
   @ApiOperation({ summary: 'Create a community' })
-  @ApiDataResponse(Community)
+  @ApiDataResponse(GetCommunityDto)
   create(
     @User() user: UserEntity,
     @Body() createCommunityDto: CreateCommunityDto,
@@ -87,14 +90,17 @@ export class CommunityController {
 
   @Post(':id/join')
   @ApiOperation({ summary: 'Join a community' })
-  @ApiDataResponse(Community)
+  @ApiDataResponse(GetCommunityDto)
   join(@Param('id', ParseIntPipe) id: number, @User() user: UserEntity) {
     return this.communityService.join(id, user);
   }
 
-  @Post(':id/leave')
+  @Delete(':id/leave')
   @ApiOperation({ summary: 'Leave a community' })
-  @ApiDataResponse(Community)
+  @NoContent({
+    summary: 'Leave a community',
+    description: 'Left community successfully',
+  })
   leave(@Param('id', ParseIntPipe) id: number, @User() user: UserEntity) {
     return this.communityService.leave(id, user);
   }
@@ -108,7 +114,7 @@ export class CommunityController {
 
   @Get(':id/members/:userId')
   @ApiOperation({ summary: 'Get a member of a community' })
-  @ApiDataResponse(UserEntity)
+  @ApiDataResponse(GetUserDto)
   getMember(
     @Param('id', ParseIntPipe) id: number,
     @Param('userId', ParseIntPipe) userId: number,

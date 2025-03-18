@@ -52,7 +52,7 @@ export class ProfileController {
   @ApiOperation({ summary: 'Get the user profile' })
   @ApiDataResponse(GetProfileDto)
   getProfile(@User() user: UserEntity) {
-    return user;
+    return this.profileService.getProfile(user);
   }
 
   @Patch('picture')

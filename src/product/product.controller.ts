@@ -55,10 +55,7 @@ export class ProductController {
   @Get()
   @ApiOperation({ summary: 'Get all products' })
   @ApiPaginatedResponse(ListProductDto)
-  findAll(
-    @User('id') userId: number,
-    @Query() query: ProductQueryDto,
-  ) {
+  findAll(@User('id') userId: number, @Query() query: ProductQueryDto) {
     return this.productService.findAll(query, userId);
   }
 

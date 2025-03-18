@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Community, User } from 'src/entities';
 import {
@@ -38,15 +38,12 @@ export class CommunityService {
   }
 
   async findOne(id: number): Promise<Community> {
-    const community = await this.em.findOne(Community, id);
-    if (!community) throw new NotFoundException('Community not found');
+    const community = await this.em.findOneOrFail(Community, id);
     return community;
   }
 
   async findAll(query: CommunityQueryDto): Promise<Community[]> {
-    const communities = await this.em.find(Community, {
-      ...query,
-    });
+    const communities = await this.em.find(Community, {});
     return communities;
   }
 
@@ -62,25 +59,21 @@ export class CommunityService {
   }
 
   async join(id: number, user: User): Promise<Community> {
-    const community = await this.em.findOne(Community, { id });
-    if (!community) throw new NotFoundException('Community not found');
+    const community = await this.em.findOneOrFail(Community, { id });
     community.members.add(user);
     await this.em.flush();
     return community;
   }
 
-  async leave(id: number, user: User): Promise<Community> {
+  async leave(id: number, user: User): Promise<void> {
     const community = await this.em.findOne(Community, { id });
-    if (!community) throw new NotFoundException('Community not found');
     community.members.remove(user);
     await this.em.flush();
-    return community;
   }
 
   async getMembers(id: number): Promise<User[]> {
-    const community = await this.em.findOne(Community, { id });
-    if (!community) throw new NotFoundException('Community not found');
-    return community.members.getItems();
+    const community = await this.em.findOneOrFail(Community, { id });
+    return community.members.loadItems();
   }
 
   async getMember(id: number, userId: number): Promise<User> {

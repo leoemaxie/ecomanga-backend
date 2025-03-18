@@ -12,7 +12,7 @@ import { OrderStatus } from '../common/constants';
 
 @Entity()
 export class Order extends Base {
-  @ManyToOne()
+  @ManyToOne({ serializer: (e: User) => e.userId })
   user!: User;
 
   @Property()
@@ -21,13 +21,13 @@ export class Order extends Base {
   @Enum(() => OrderStatus)
   status?: OrderStatus = OrderStatus.PENDING;
 
-  @ManyToOne()
+  @ManyToOne({ serializer: (e: PaymentMethod) => e.serializedCardNumber })
   paymentMethod!: PaymentMethod;
 
   @OneToMany(() => OrderItem, (orderItem) => orderItem.order)
   items = new Collection<OrderItem>(this);
 
-  @ManyToOne(() => ShippingAddress)
+  @ManyToOne({ serializer: (e: ShippingAddress) => e.address })
   shippingAddress!: ShippingAddress;
 
   constructor(partial: Partial<Order>) {

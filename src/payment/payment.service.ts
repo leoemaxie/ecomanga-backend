@@ -5,7 +5,6 @@ import { Payment, PaymentMethod, User } from 'src/entities';
 import {
   AddPaymentMethodDto,
   CreatePaymentDto,
-  GetPaymentMethodDto,
   UpdatePaymentMethodDto,
 } from './dto';
 

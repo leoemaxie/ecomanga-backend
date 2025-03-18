@@ -13,16 +13,16 @@ import { CommunityType } from '../common/constants';
 @Entity()
 export class Community extends Base {
   @Property()
-  name!: string;
+  name: string; // name of the community
 
   @Property()
-  description!: string;
+  description: string;
 
   @Property()
-  image!: string;
+  image?: string;
 
   @Enum()
-  type!: CommunityType;
+  type: CommunityType;
 
   @Property()
   rating?: number;
