@@ -8,12 +8,15 @@ import {
   Param,
   Query,
   Delete,
+  Put,
+  UploadedFile,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import {
   ApiDataResponse,
   ApiException,
   ApiPaginatedResponse,
+  FileUpload,
   NoContent,
   User,
 } from 'src/common/decorators';
@@ -26,6 +29,8 @@ import {
 import { User as UserEntity } from 'src/entities';
 import { CommunityService } from './community.service';
 import { GetUserDto } from 'src/user/dto';
+import { FileUploadResponseDto } from 'src/common/dto';
+import { FileValidator } from 'src/common/utils';
 
 @Controller('community')
 @ApiBearerAuth()
@@ -86,6 +91,32 @@ export class CommunityController {
     @Body() createCommunityDto: CreateCommunityDto,
   ) {
     return this.communityService.create(createCommunityDto, user);
+  }
+
+  @Put(':id/image')
+  @FileUpload({
+    summary: 'Update a community image',
+    description: 'Image (JPEG or PNG, max size: 2MB)',
+  })
+  @ApiDataResponse(FileUploadResponseDto)
+  updatePicture(
+    @Param('id', ParseIntPipe) id: number,
+    @User('id') userId: number,
+    @UploadedFile(FileValidator(/jpe?g|png/)) file: Express.Multer.File,
+  ) {
+    return this.communityService.updateImage(id, userId, file);
+  }
+
+  @Delete(':id/image')
+  @NoContent({
+    summary: 'Delete the community image',
+    description: 'Image deleted successfully',
+  })
+  removePostImage(
+    @Param('id', ParseIntPipe) id: number,
+    @User('id') userId: number,
+  ) {
+    return this.communityService.removeImage(id, userId);
   }
 
   @Post(':id/join')

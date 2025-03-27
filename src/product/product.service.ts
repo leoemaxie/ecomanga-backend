@@ -1,21 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
-import { Request } from 'express';
 import { Product, User } from 'src/entities';
-import { HelperService } from 'src/common/services';
-import {
-  CreateProductDto,
-  GetProductDto,
-  ListProductDto,
-  ProductQueryDto,
-  UpdateProductDto,
-} from './dto';
+import { FileService } from 'src/common/services';
+import { CreateProductDto, ProductQueryDto, UpdateProductDto } from './dto';
 
 @Injectable()
 export class ProductService {
   constructor(
     private readonly em: EntityManager,
-    private readonly hs: HelperService,
+    private readonly fs: FileService,
   ) {}
 
   async create(dto: CreateProductDto, user: User): Promise<Product> {
@@ -51,6 +44,26 @@ export class ProductService {
     this.em.assign(product, dto);
     await this.em.persistAndFlush(product);
     return product;
+  }
+
+  async updateProductImage(
+    id: number,
+    userId: number,
+    image: Express.Multer.File,
+  ) {
+    const product = await this.em.findOneOrFail(Product, {
+      id,
+      seller: userId,
+    });
+    return this.fs.upload(product, id, 'image', image);
+  }
+
+  async removeProductImage(id: number, userId: number) {
+    const product = await this.em.findOneOrFail(Product, {
+      id,
+      seller: userId,
+    });
+    return this.fs.remove(product, product.image, 'image');
   }
 
   async delete(id: number, userId: number): Promise<Product> {

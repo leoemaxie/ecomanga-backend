@@ -8,7 +8,8 @@ import {
   Delete,
   ParseIntPipe,
   Query,
-  Req,
+  UploadedFile,
+  Put,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import {
@@ -32,9 +33,10 @@ import {
   PostQueryDto,
   UpdatePostDto,
 } from './dto';
-import { Request } from 'express';
 import { User as UserEntity } from 'src/entities';
 import { PostService } from './post.service';
+import { FileUploadResponseDto } from 'src/common/dto';
+import { FileValidator } from 'src/common/utils';
 
 @Controller('post')
 @ApiBearerAuth()
@@ -88,6 +90,32 @@ export class PostController {
   @ApiDataResponse(GetPostDto)
   findBySlug(@Param('slug') slug: string) {
     return this.postService.findBySlug(slug);
+  }
+
+  @Put(':id/image')
+  @FileUpload({
+    summary: 'Update a post image',
+    description: 'Image (JPEG or PNG, max size: 2MB)',
+  })
+  @ApiDataResponse(FileUploadResponseDto)
+  updatePicture(
+    @Param('id', ParseIntPipe) id: number,
+    @User('id') userId: number,
+    @UploadedFile(FileValidator(/jpe?g|png/)) file: Express.Multer.File,
+  ) {
+    return this.postService.updatePostImage(id, userId, file);
+  }
+
+  @Delete(':id/image')
+  @NoContent({
+    summary: 'Delete a post image',
+    description: 'Image deleted successfully',
+  })
+  removePostImage(
+    @Param('id', ParseIntPipe) id: number,
+    @User('id') userId: number,
+  ) {
+    return this.postService.removePostImage(id, userId);
   }
 
   @Post(':id/comments')

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
-import { HelperService } from 'src/common/services';
+import { FileService, HelperService } from 'src/common/services';
 import { Comment, Post, Reaction, User } from 'src/entities';
 import {
   CreateCommentDto,
@@ -21,6 +21,7 @@ export class PostService {
   constructor(
     private readonly em: EntityManager,
     private readonly hs: HelperService,
+    private readonly fs: FileService,
   ) {}
   async create(user: User, dto: CreatePostDto) {
     const post = new Post(dto.title, dto.content, user);
@@ -78,6 +79,26 @@ export class PostService {
       (entity, userId) => entity.author.id === userId,
     );
     await this.em.removeAndFlush(post);
+  }
+
+  async updatePostImage(id: number, userId: number, file: Express.Multer.File) {
+    const post = await this.em.findOneOrFail(Post, id);
+    this.hs.verifyOwnership(
+      post,
+      userId,
+      (entity, userId) => entity.author.id === userId,
+    );
+    return this.fs.upload(post, id, 'image', file);
+  }
+
+  async removePostImage(id: number, userId: number): Promise<void> {
+    const post = await this.em.findOneOrFail(Post, id);
+    this.hs.verifyOwnership(
+      post,
+      userId,
+      (entity, userId) => entity.author.id === userId,
+    );
+    await this.fs.remove(post, post.image, 'image');
   }
 
   async findBySlug(slug: string): Promise<GetPostDto> {

@@ -55,7 +55,7 @@ export class ProfileController {
     return this.profileService.getProfile(user);
   }
 
-  @Patch('picture')
+  @Put('picture')
   @FileUpload({
     summary: 'Update a user profile picture',
     description: 'Image (JPEG or PNG, max size: 2MB)',

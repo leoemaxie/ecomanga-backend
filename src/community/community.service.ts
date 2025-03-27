@@ -3,18 +3,16 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { Community, User } from 'src/entities';
 import {
   CreateCommunityDto,
-  GetCommunityDto,
-  ListCommunityDto,
   CommunityQueryDto,
   UpdateCommunityDto,
 } from './dto';
-import { HelperService } from 'src/common/services';
+import { FileService } from 'src/common/services';
 
 @Injectable()
 export class CommunityService {
   constructor(
     private readonly em: EntityManager,
-    private readonly hs: HelperService,
+    private readonly fs: FileService,
   ) {}
 
   async create(dto: CreateCommunityDto, user: User): Promise<Community> {
@@ -45,6 +43,22 @@ export class CommunityService {
   async findAll(query: CommunityQueryDto): Promise<Community[]> {
     const communities = await this.em.find(Community, {});
     return communities;
+  }
+
+  async updateImage(id: number, userId: number, image: Express.Multer.File) {
+    const community = await this.em.findOneOrFail(Community, {
+      id,
+      creator: userId,
+    });
+    return this.fs.upload(community, id, 'image', image);
+  }
+
+  async removeImage(id: number, userId: number) {
+    const community = await this.em.findOneOrFail(Community, {
+      id,
+      creator: userId,
+    });
+    return this.fs.remove(community, community.image, 'image');
   }
 
   async remove(id: number, userId: number): Promise<void> {

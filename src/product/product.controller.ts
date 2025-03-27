@@ -9,6 +9,8 @@ import {
   ParseIntPipe,
   Query,
   HttpStatus,
+  Put,
+  UploadedFile,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import {
@@ -17,6 +19,7 @@ import {
   User,
   NoContent,
   ApiPaginatedResponse,
+  FileUpload,
 } from 'src/common/decorators';
 import {
   CreateProductDto,
@@ -27,6 +30,8 @@ import {
 } from './dto';
 import { ProductService } from './product.service';
 import { User as UserEntity } from 'src/entities';
+import { FileUploadResponseDto } from 'src/common/dto';
+import { FileValidator } from 'src/common/utils';
 
 @Controller('product')
 @ApiBearerAuth()
@@ -50,6 +55,32 @@ export class ProductController {
     @Body() updateProductDto: UpdateProductDto,
   ) {
     return this.productService.update(id, userId, updateProductDto);
+  }
+
+  @Put(':id/image')
+  @FileUpload({
+    summary: 'Update a product image',
+    description: 'Image (JPEG or PNG, max size: 2MB)',
+  })
+  @ApiDataResponse(FileUploadResponseDto)
+  updatePicture(
+    @Param('id', ParseIntPipe) id: number,
+    @User('id') userId: number,
+    @UploadedFile(FileValidator(/jpe?g|png/)) file: Express.Multer.File,
+  ) {
+    return this.productService.updateProductImage(id, userId, file);
+  }
+
+  @Delete(':id/image')
+  @NoContent({
+    summary: 'Delete a product image',
+    description: 'Image deleted successfully',
+  })
+  removePostImage(
+    @Param('id', ParseIntPipe) id: number,
+    @User('id') userId: number,
+  ) {
+    return this.productService.removeProductImage(id, userId);
   }
 
   @Get()
