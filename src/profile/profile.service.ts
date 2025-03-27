@@ -5,7 +5,6 @@ import {
 } from '@nestjs/common';
 import { EntityManager, Transactional } from '@mikro-orm/postgresql';
 import { HelperService } from 'src/common/services';
-import { UserService } from 'src/user/user.service';
 import {
   Badge,
   BillingAddress,
@@ -22,7 +21,6 @@ export class ProfileService {
   constructor(
     private readonly em: EntityManager,
     private readonly hs: HelperService,
-    private readonly userService: UserService,
   ) {}
 
   async getProfile(user: User) {
@@ -112,7 +110,6 @@ export class ProfileService {
   async getBillingAddress(user: User) {
     return this.em.findOne(BillingAddress, { user: user.id });
   }
-  S;
 
   async getShippingAddresses(user: User) {
     return user.shippingAddresses.load();

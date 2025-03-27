@@ -7,7 +7,7 @@ import {
   PasswordResetEvent,
   PaymentCompletedEvent,
 } from 'src/common/events';
-import { Account, OrderStatus, PaymentStatus } from 'src/common/constants';
+import { Account } from 'src/common/constants';
 
 @Injectable()
 export class MailService {

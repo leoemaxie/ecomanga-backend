@@ -5,7 +5,7 @@ import { User } from 'src/entities';
 
 @Injectable()
 export class HelperService {
-  buildSearchQuery<T>(query: SearchQueryDto, fields: (keyof T)[]): any {
+  buildSearchQuery<T>(query: SearchQueryDto, fields: (keyof T)[]) {
     const search = query.search?.trim();
     if (!search) return {};
 
@@ -16,22 +16,24 @@ export class HelperService {
     };
   }
 
-  buildSortQuery<T>(query: BaseQueryDto, fields: (keyof T)[]): any {
+  buildSortQuery<T>(query: BaseQueryDto, fields: (keyof T)[]) {
     const sort = query.sort?.trim();
     if (!sort) return {};
 
-    const [field, order] = sort.split(':');
-    if (!fields.includes(field as keyof T)) return {};
+    const sortGroup = sort.split(',').reduce((acc, sortField) => {
+      const direction = sortField.startsWith('-') ? 'DESC' : 'ASC';
+      const field = sortField.replace(/^-/, '');
+      if (!fields.includes(field as keyof T)) return acc;
+      acc[field] = direction;
+      return acc;
+    }, {});
 
-    console.log({
-      orderBy: { [field]: order.toUpperCase() },
-    });
     return {
-      orderBy: { [field]: order.toUpperCase() },
+      orderBy: sortGroup,
     };
   }
 
-  buildFilterQuery<T>(query: any, fields: (keyof T)[]): any {
+  buildFilterQuery<T>(query: any, fields: (keyof T)[]) {
     return fields.reduce((acc, field) => {
       if (query[field]) {
         return {

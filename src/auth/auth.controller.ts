@@ -27,7 +27,6 @@ import {
 import { CreateUserDto } from 'src/user/dto/create-user.dto';
 import { UserService } from 'src/user/user.service';
 import { Conflict } from 'src/common/dto';
-import { User } from 'src/entities/user.entity';
 import {
   ForgotPasswordDto,
   LoginDto,

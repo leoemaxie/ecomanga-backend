@@ -5,13 +5,13 @@ import { PaginationQueryDto } from './pagination.dto';
 export class BaseQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({
     description:
-      'Sort by field in format: field:asc|desc where field is a column name and must be alphanumeric and start with a letter',
-    example: 'createdAt:asc',
+      'Sort by field in format: -field1,field2 where field is a column name and must be alphanumeric and start with a letter',
+    example: '-createdAt,name',
   })
   @IsOptional()
   @IsString()
-  @Matches(/^[a-zA-Z]+[a-zA-Z0-9_]*:(asc|desc)$/, {
-    message: 'Sort must be in format: field:asc|desc',
+  @Matches(/^(-?[a-zA-Z][a-zA-Z0-9_]*)(,(-?[a-zA-Z][a-zA-Z0-9_]*))*$/, {
+    message: 'Sort must be in format: -field,field2,-field3',
   })
   sort?: string;
 

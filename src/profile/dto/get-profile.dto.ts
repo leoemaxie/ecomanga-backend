@@ -12,6 +12,5 @@ export class GetProfileDto extends GetUserDto {
   followingCount: number;
   followerCount: number;
   badgeCount: number;
-  createdAt: Date;
   updatedAt: Date;
 }

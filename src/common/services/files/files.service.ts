@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { FileUploadResponseDto } from 'src/common/dto';
-import { EntityClass } from '@mikro-orm/core';
+import { EntityData } from '@mikro-orm/core';
 import { v2 as cloudinary, TransformationOptions } from 'cloudinary';
 import { ConfigService } from '@nestjs/config';
 import { EntityManager } from '@mikro-orm/postgresql';
@@ -19,7 +19,7 @@ export class FileService {
   }
 
   async upload<T>(
-    entity: EntityClass<T>,
+    entity: EntityData<T>,
     id: string | number,
     field: keyof T,
     file: Express.Multer.File,
@@ -30,7 +30,7 @@ export class FileService {
         cloudinary.uploader
           .upload_stream(
             {
-              folder: entity.name.toLowerCase(),
+              folder: entity.constructor.name.toLowerCase(),
               public_id: `${id}-${String(field)}`,
               resource_type: 'auto',
               overwrite: true,
@@ -54,18 +54,15 @@ export class FileService {
   }
 
   async remove<T>(
-    entity: EntityClass<T>,
-    id: string | number,
+    entity: EntityData<T>,
+    url: string,
     field: keyof T,
   ): Promise<void> {
     await new Promise<{ secure_url: string }>((resolve, reject) => {
-      cloudinary.uploader.destroy(
-        `${entity.name.toLowerCase()}/${id}-${String(field)}`,
-        (error, result) => {
-          if (error) return reject(error);
-          resolve(result);
-        },
-      );
+      cloudinary.uploader.destroy(url, (error, result) => {
+        if (error) return reject(error);
+        resolve(result);
+      });
     });
     this.em.assign(entity, { [field]: null });
     await this.em.flush();

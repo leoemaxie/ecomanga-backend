@@ -25,7 +25,6 @@ import {
 } from 'src/entities';
 import { ProfileService } from './profile.service';
 import { PostService } from 'src/post/post.service';
-import { UserService } from 'src/user/user.service';
 import { PaymentService } from 'src/payment/payment.service';
 import { FileValidator } from 'src/common/utils';
 import { FileUpload, NoContent, ApiDataResponse } from 'src/common/decorators';
@@ -38,6 +37,7 @@ import { CreateAddressDto, GetAddressDto, GetProfileDto } from './dto';
 import { FileUploadResponseDto } from 'src/common/dto';
 import { ListPostDto, PostQueryDto } from 'src/post/dto';
 import { GetUserDto } from 'src/user/dto';
+import { FileService } from 'src/common/services';
 
 @Controller('profile')
 export class ProfileController {
@@ -45,7 +45,7 @@ export class ProfileController {
     private readonly profileService: ProfileService,
     private readonly paymentService: PaymentService,
     private readonly postService: PostService,
-    private readonly userService: UserService,
+    private readonly fs: FileService,
   ) {}
 
   @Get()
@@ -63,10 +63,9 @@ export class ProfileController {
   @ApiDataResponse(FileUploadResponseDto)
   updatePicture(
     @User() user: UserEntity,
-    @UploadedFile(FileValidator(/jpe?g|png/))
-    file: Express.Multer.File,
+    @UploadedFile(FileValidator(/jpe?g|png/)) file: Express.Multer.File,
   ) {
-    return this.userService.uploadPicture(user, file);
+    return this.fs.upload(user, user.id, 'picture', file);
   }
 
   @Delete('picture')
@@ -75,7 +74,7 @@ export class ProfileController {
     description: 'Picture deleted successfully',
   })
   removePicture(@User() user: UserEntity) {
-    return this.userService.removePicture(user);
+    return this.fs.remove(user, user.picture, 'picture');
   }
 
   @Get('posts')

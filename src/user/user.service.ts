@@ -3,12 +3,10 @@ import {
   ForbiddenException,
   Injectable,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { EntityManager, Transactional } from '@mikro-orm/postgresql';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { v2 as cloudinary } from 'cloudinary';
 import { LoginDevice, Token, User, UserLogin } from '../entities';
-import { HelperService } from 'src/common/services';
+import { HelperService, FileService } from 'src/common/services';
 import {
   CreateUserDto,
   GetUserDto,
@@ -18,7 +16,7 @@ import {
 } from './dto';
 import { Account, DeviceType, Role, TokenType } from 'src/common/constants';
 import { AccountCreatedEvent } from 'src/common/events';
-import { FileUploadResponseDto } from 'src/common/dto';
+import { GetProfileDto } from 'src/profile/dto';
 
 @Injectable()
 export class UserService {
@@ -26,14 +24,8 @@ export class UserService {
     private readonly eventEmitter: EventEmitter2,
     private readonly em: EntityManager,
     private readonly hs: HelperService,
-    private readonly configService: ConfigService,
-  ) {
-    cloudinary.config({
-      cloud_name: this.configService.get('CLOUDINARY_CLOUD_NAME'),
-      api_key: this.configService.get('CLOUDINARY_API_KEY'),
-      api_secret: this.configService.get('CLOUDINARY_API_SECRET'),
-    });
-  }
+    private readonly fs: FileService,
+  ) {}
 
   async create(dto: CreateUserDto) {
     const duplicateFields = await this.findDuplicateFields({
@@ -65,7 +57,7 @@ export class UserService {
       Account.CREATED,
       new AccountCreatedEvent(user, token),
     );
-    return this.hs.mapEntityToDto(user, GetUserDto);
+    return this.hs.mapEntityToDto(user, GetProfileDto);
   }
 
   async findOne(userId: string) {
@@ -97,7 +89,7 @@ export class UserService {
       throw new ForbiddenException('You are not allowed to delete this user');
     }
     //TODO: Anonymise user posts, comments, reactions
-    await this.removePicture(user);
+    await this.fs.remove(user, user.picture, 'picture');
     await this.em.removeAndFlush(user);
   }
 
@@ -157,46 +149,6 @@ export class UserService {
     );
 
     return users;
-  }
-
-  async uploadPicture(
-    user: User,
-    file: Express.Multer.File,
-  ): Promise<FileUploadResponseDto> {
-    const result = await new Promise<{ secure_url: string }>(
-      (resolve, reject) => {
-        cloudinary.uploader
-          .upload_stream(
-            {
-              folder: 'users',
-              public_id: user.userId,
-              resource_type: 'image',
-              overwrite: true,
-              transformation: {
-                width: 400,
-                height: 400,
-                crop: 'fill',
-              },
-            },
-            (error, result) => {
-              if (error) return reject(error);
-              resolve(result);
-            },
-          )
-          .end(file.buffer);
-      },
-    );
-    user.picture = result.secure_url;
-    await this.em.persistAndFlush(user);
-    return { url: result.secure_url };
-  }
-
-  async removePicture(user: User): Promise<void> {
-    if (user.picture) {
-      await cloudinary.uploader.destroy(user.picture);
-      user.picture = null;
-      await this.em.persistAndFlush(user);
-    }
   }
 
   @Transactional()
