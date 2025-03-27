@@ -3,16 +3,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { EntityManager, Transactional } from '@mikro-orm/postgresql';
+import { EntityManager } from '@mikro-orm/postgresql';
 import { HelperService } from 'src/common/services';
-import {
-  Badge,
-  BillingAddress,
-  Follower,
-  ShippingAddress,
-  User,
-  UserBadge,
-} from 'src/entities';
+import { BillingAddress, Follower, ShippingAddress, User } from 'src/entities';
 import { GetUserDto } from 'src/user/dto';
 import { CreateAddressDto, GetProfileDto, UpdateAddressDto } from './dto';
 
@@ -88,15 +81,6 @@ export class ProfileService {
 
   async getBadges(user: User) {
     return user.badges.loadItems({ populate: false });
-  }
-
-  @Transactional()
-  async addBadge(user: User, badgeId: number) {
-    const badge = await this.em.findOneOrFail(Badge, badgeId);
-    const userBadge = new UserBadge(user, badge);
-    user.badges.add(userBadge);
-    await this.em.flush();
-    return badge;
   }
 
   async getCommunities(user: User) {

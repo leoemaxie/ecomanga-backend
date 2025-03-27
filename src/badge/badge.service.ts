@@ -1,14 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { EntityManager } from '@mikro-orm/postgresql';
-import { Badge, User } from 'src/entities';
+import { assign, EntityManager } from '@mikro-orm/postgresql';
+import { Badge, User, UserBadge } from 'src/entities';
 import { BadgeQueryDto, CreateBadgeDto, UpdateBadgeDto } from './dto';
-import { HelperService } from 'src/common/services';
+import { FileService, HelperService } from 'src/common/services';
 
 @Injectable()
 export class BadgeService {
   constructor(
     private readonly em: EntityManager,
-    private readonly hs: HelperService,
+    private readonly fs: FileService,
   ) {}
 
   async create(dto: CreateBadgeDto, user: User): Promise<Badge> {
@@ -23,10 +23,6 @@ export class BadgeService {
     dto: UpdateBadgeDto,
   ): Promise<Badge> {
     const badge = await this.em.findOneOrFail(Badge, { id, issuer: userId });
-
-    if (!badge) {
-      throw new NotFoundException('Badge not found');
-    }
     badge.assign(dto);
     await this.em.flush();
     return badge;
@@ -35,6 +31,16 @@ export class BadgeService {
   async findOne(id: number, userId: number): Promise<Badge> {
     const badge = await this.em.findOneOrFail(Badge, { id, issuer: userId });
     return badge;
+  }
+
+  async updateIcon(id: number, userId: number, file: Express.Multer.File) {
+    const badge = await this.em.findOneOrFail(Badge, { id, issuer: userId });
+    return this.fs.upload(badge, id, 'icon', file);
+  }
+
+  async removeIcon(id: number, userId: number) {
+    const badge = await this.em.findOneOrFail(Badge, { id, issuer: userId });
+    return this.fs.remove(badge, badge.icon, 'icon');
   }
 
   async findAll(userId: number, query: BadgeQueryDto): Promise<Badge[]> {
@@ -47,6 +53,27 @@ export class BadgeService {
 
   async findAssignable(query: BadgeQueryDto): Promise<Badge[]> {
     return this.em.find(Badge, {});
+  }
+
+  async assign(id: number, userId: number, assigneeId: number): Promise<void> {
+    const badge = await this.em.findOneOrFail(Badge, { id, issuer: userId });
+    const assignee = await this.em.findOneOrFail(User, assigneeId);
+    const newUserBadge = new UserBadge(assignee, badge);
+    await this.em.persistAndFlush(newUserBadge);
+  }
+
+  async unassign(
+    id: number,
+    userId: number,
+    assigneeId: number,
+  ): Promise<void> {
+    const badge = await this.em.findOneOrFail(Badge, { id, issuer: userId });
+    const assignee = await this.em.findOneOrFail(User, assigneeId);
+    const userBadge = await this.em.findOneOrFail(UserBadge, {
+      badge,
+      user: assignee,
+    });
+    await this.em.removeAndFlush(userBadge);
   }
 
   async remove(id: number, userId: number): Promise<void> {

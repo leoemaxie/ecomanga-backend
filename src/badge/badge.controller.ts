@@ -9,6 +9,8 @@ import {
   Query,
   Delete,
   HttpStatus,
+  Put,
+  UploadedFile,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import {
@@ -18,6 +20,7 @@ import {
   User,
   NoContent,
   ApiPaginatedResponse,
+  FileUpload,
 } from 'src/common/decorators';
 import {
   BadgeQueryDto,
@@ -29,6 +32,8 @@ import {
 import { BadgeService } from './badge.service';
 import { Role } from 'src/common/constants';
 import { User as UserEntity } from 'src/entities';
+import { FileUploadResponseDto } from 'src/common/dto';
+import { FileValidator } from 'src/common/utils';
 
 @Controller('badge')
 @ApiBearerAuth()
@@ -79,12 +84,68 @@ export class BadgeController {
     return this.badgeService.findAll(userId, query);
   }
 
+  @Put(':id/icon')
+  @Roles([Role.ADMIN])
+  @FileUpload({
+    summary: 'Update badge icon. Requires Admin Priviledge',
+    description: 'Image (JPEG or PNG, max size: 2MB)',
+  })
+  @ApiDataResponse(FileUploadResponseDto)
+  updatePicture(
+    @Param('id', ParseIntPipe) id: number,
+    @User('id') userId: number,
+    @UploadedFile(FileValidator(/jpe?g|png/)) file: Express.Multer.File,
+  ) {
+    return this.badgeService.updateIcon(id, userId, file);
+  }
+
+  @Delete(':id/icon')
+  @Roles([Role.ADMIN])
+  @NoContent({
+    summary: 'Delete a post image',
+    description: 'Image deleted successfully',
+  })
+  removePostImage(
+    @Param('id', ParseIntPipe) id: number,
+    @User('id') userId: number,
+  ) {
+    return this.badgeService.removeIcon(id, userId);
+  }
+
   @Delete(':id')
   @Roles([Role.ADMIN])
   @ApiOperation({ summary: 'Delete a badge. Requires Admin Priviledge' })
   @NoContent()
   remove(@Param('id', ParseIntPipe) id: number, @User('id') userId: number) {
     return this.badgeService.remove(id, userId);
+  }
+
+  @Post(':id/assign/:assigneeId')
+  @Roles([Role.ADMIN])
+  @ApiOperation({
+    summary: 'Assign a badge to a user. Requires Admin Priviledge',
+  })
+  @NoContent()
+  assign(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('assigneeId', ParseIntPipe) assigneeId: number,
+    @User('id') userId: number,
+  ) {
+    return this.badgeService.assign(id, userId, assigneeId);
+  }
+
+  @Delete(':id/unassign/:assigneeId')
+  @Roles([Role.ADMIN])
+  @ApiOperation({
+    summary: 'Unassign a badge from a user. Requires Admin Priviledge',
+  })
+  @NoContent()
+  unassign(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('assigneeId', ParseIntPipe) assigneeId: number,
+    @User('id') userId: number,
+  ) {
+    return this.badgeService.unassign(id, userId, assigneeId);
   }
 
   @Delete()

@@ -58,6 +58,7 @@ export class FileService {
     url: string,
     field: keyof T,
   ): Promise<void> {
+    // TODO: Remove redundant url parameter and use entity[field] instead
     await new Promise<{ secure_url: string }>((resolve, reject) => {
       cloudinary.uploader.destroy(url, (error, result) => {
         if (error) return reject(error);
