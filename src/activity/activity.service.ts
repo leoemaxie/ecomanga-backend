@@ -60,11 +60,7 @@ export class ActivityService {
     userId: number,
     query: DeleteActivityQueryDto,
   ): Promise<void> {
-    const { period, ...rest } = query;
-    await this.em.nativeDelete(
-      Activity,
-      { user: userId, ...rest },
-      { filters: [period] },
-    );
+    const { ...rest } = query;
+    await this.em.nativeDelete(Activity, { user: userId, ...rest });
   }
 }

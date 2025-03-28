@@ -96,5 +96,3 @@ export enum TokenType {
   PASSWORD_RESET = 0,
   PHONE_VERIFICATION = 2,
 }
-
-export { TimePeriod } from './filter';
