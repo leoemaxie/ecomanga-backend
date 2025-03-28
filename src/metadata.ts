@@ -25,12 +25,17 @@ export default async () => {
     ['./entities/login-device.entity']: await import(
       './entities/login-device.entity'
     ),
-    ['./common/constants/filter']: await import('./common/constants/filter'),
     ['./entities/activity.entity']: await import('./entities/activity.entity'),
+    ['./common/dto/file-upload.dto']: await import(
+      './common/dto/file-upload.dto'
+    ),
     ['./auth/dto/login.dto']: await import('./auth/dto/login.dto'),
-    ['./user/dto/get-user.dto']: await import('./user/dto/get-user.dto'),
+    ['./profile/dto/get-profile.dto']: await import(
+      './profile/dto/get-profile.dto'
+    ),
     ['./auth/dto/refresh.dto']: await import('./auth/dto/refresh.dto'),
     ['./auth/dto/password.dto']: await import('./auth/dto/password.dto'),
+    ['./user/dto/get-user.dto']: await import('./user/dto/get-user.dto'),
     ['./entities/payment.entity']: await import('./entities/payment.entity'),
     ['./post/dto/post/get-post.dto']: await import(
       './post/dto/post/get-post.dto'
@@ -51,22 +56,6 @@ export default async () => {
     ['./entities/cart.entity']: await import('./entities/cart.entity'),
     ['./entities/challenge.entity']: await import(
       './entities/challenge.entity'
-    ),
-    ['./common/dto/file-upload.dto']: await import(
-      './common/dto/file-upload.dto'
-    ),
-    ['./entities/follower.entity']: await import('./entities/follower.entity'),
-    ['./entities/user-badge.entity']: await import(
-      './entities/user-badge.entity'
-    ),
-    ['./entities/community-user.entity']: await import(
-      './entities/community-user.entity'
-    ),
-    ['./entities/user-challenge.entity']: await import(
-      './entities/user-challenge.entity'
-    ),
-    ['./entities/social-account.entity']: await import(
-      './entities/social-account.entity'
     ),
   };
   return {
@@ -232,8 +221,23 @@ export default async () => {
               sort: {
                 required: false,
                 type: () => String,
-                pattern: '/^[a-zA-Z]+[a-zA-Z0-9_]*:(asc|desc)$/',
+                pattern:
+                  '/^(-?[a-zA-Z][a-zA-Z0-9_]*)(,(-?[a-zA-Z][a-zA-Z0-9_]*))*$/',
               },
+              from: { required: false, type: () => String },
+              to: { required: false, type: () => String },
+              lastDays: { required: false, type: () => Number, minimum: 1 },
+              fromTime: {
+                required: false,
+                type: () => String,
+                pattern: '/^([0-1][1-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])$/',
+              },
+              toTime: {
+                required: false,
+                type: () => String,
+                pattern: '/^([0-1][1-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])$/',
+              },
+              dateField: { required: false, type: () => String },
               group: { required: false, type: () => String },
             },
           },
@@ -241,7 +245,7 @@ export default async () => {
         [
           import('./common/dto/search-query.dto'),
           {
-            SearchQueryDto: { search: { required: true, type: () => String } },
+            SearchQueryDto: { search: { required: false, type: () => String } },
           },
         ],
         [
@@ -266,9 +270,11 @@ export default async () => {
           import('./entities/user.entity'),
           {
             User: {
+              id: { required: false, type: () => Number },
               userId: { required: false, type: () => String },
               email: { required: true, type: () => String },
               username: { required: true, type: () => String },
+              password: { required: false, type: () => String },
               firstName: { required: false, type: () => String },
               lastName: { required: false, type: () => String },
               phoneNo: { required: false, type: () => String },
@@ -350,7 +356,7 @@ export default async () => {
           {
             Badge: {
               name: { required: true, type: () => String },
-              icon: { required: true, type: () => String },
+              icon: { required: false, type: () => String },
               description: { required: true, type: () => String },
               issuer: {
                 required: true,
@@ -381,7 +387,7 @@ export default async () => {
               name: { required: true, type: () => String },
               description: { required: true, type: () => String },
               price: { required: true, type: () => Number },
-              image: { required: true, type: () => String },
+              image: { required: false, type: () => String },
               category: { required: true, type: () => String },
               stock: { required: true, type: () => Number },
               rating: { required: false, type: () => Number },
@@ -445,7 +451,7 @@ export default async () => {
             Challenge: {
               name: { required: true, type: () => String },
               description: { required: true, type: () => String },
-              images: { required: false, type: () => String },
+              image: { required: false, type: () => String },
               points: { required: true, type: () => Number },
               creator: {
                 required: true,
@@ -460,7 +466,7 @@ export default async () => {
             Community: {
               name: { required: true, type: () => String },
               description: { required: true, type: () => String },
-              image: { required: true, type: () => String },
+              image: { required: false, type: () => String },
               type: {
                 required: true,
                 enum: t['./common/constants/index'].CommunityType,
@@ -518,10 +524,6 @@ export default async () => {
           {
             Follower: {
               follower: {
-                required: true,
-                type: () => t['./entities/user.entity'].User,
-              },
-              following: {
                 required: true,
                 type: () => t['./entities/user.entity'].User,
               },
@@ -617,9 +619,11 @@ export default async () => {
           import('./entities/payment-method.entity'),
           {
             PaymentMethod: {
+              cardHolder: { required: true, type: () => String },
               cardNumber: { required: true, type: () => String },
-              expirationDate: { required: true, type: () => String },
               cvv: { required: true, type: () => String },
+              serializedCardNumber: { required: true, type: () => String },
+              expirationDate: { required: true, type: () => String },
               user: {
                 required: true,
                 type: () => t['./entities/user.entity'].User,
@@ -759,11 +763,6 @@ export default async () => {
                 required: false,
                 enum: t['./common/constants/index'].Priority,
               },
-              createdAt: { required: false, type: () => Date },
-              period: {
-                required: false,
-                enum: t['./common/constants/filter'].TimePeriod,
-              },
             },
             DeleteActivityQueryDto: {},
           },
@@ -791,11 +790,9 @@ export default async () => {
             CreateProductDto: {
               name: { required: true, type: () => String },
               description: { required: true, type: () => String },
-              price: { required: true, type: () => Number, minimum: 0 },
-              image: { required: true, type: () => String },
+              price: { required: true, type: () => Number, minimum: 1 },
               category: { required: true, type: () => String },
               stock: { required: true, type: () => Number, minimum: 0 },
-              rating: { required: false, type: () => Number, minimum: 0 },
             },
           },
         ],
@@ -811,8 +808,18 @@ export default async () => {
             },
           },
         ],
+        [
+          import('./product/dto/get-product.dto'),
+          {
+            GetProductDto: {
+              id: { required: true, type: () => Number },
+              rating: { required: true, type: () => Number },
+              seller: { required: true, type: () => String },
+              carts: { required: true, type: () => Number },
+            },
+          },
+        ],
         [import('./product/dto/list-product.dto'), { ListProductDto: {} }],
-        [import('./product/dto/get-product.dto'), { GetProductDto: {} }],
         [
           import('./user/dto/create-user.dto'),
           {
@@ -893,6 +900,65 @@ export default async () => {
                 required: false,
                 enum: t['./common/constants/index'].Gender,
               },
+              dateField: { required: false, type: () => String },
+            },
+          },
+        ],
+        [
+          import('./profile/dto/get-profile.dto'),
+          {
+            GetProfileDto: {
+              userId: { required: true, type: () => String },
+              email: { required: true, type: () => String },
+              phoneNo: { required: true, type: () => String },
+              balance: { required: true, type: () => Number },
+              isVerified: { required: true, type: () => Boolean },
+              emailVerifiedAt: { required: true, type: () => Date },
+              phoneNoVerifiedAt: { required: true, type: () => Date },
+              challengeCount: { required: true, type: () => Number },
+              followingCount: { required: true, type: () => Number },
+              followerCount: { required: true, type: () => Number },
+              badgeCount: { required: true, type: () => Number },
+              updatedAt: { required: true, type: () => Date },
+            },
+          },
+        ],
+        [
+          import('./profile/dto/address/create-address.dto'),
+          {
+            CreateAddressDto: {
+              street: { required: true, type: () => String },
+              city: { required: true, type: () => String },
+              state: { required: true, type: () => String },
+              zip: { required: true, type: () => String },
+              country: { required: true, type: () => String },
+            },
+          },
+        ],
+        [
+          import('./profile/dto/address/update-address.dto'),
+          { UpdateAddressDto: {} },
+        ],
+        [
+          import('./profile/dto/address/get-address.dto'),
+          {
+            GetAddressDto: {
+              id: { required: true, type: () => Number },
+              createdAt: { required: true, type: () => Date },
+              updatedAt: { required: true, type: () => Date },
+              address: {
+                required: true,
+                type: () => t['./entities/address.entity'].Address,
+              },
+            },
+          },
+        ],
+        [
+          import('./profile/dto/get-social-account.dto'),
+          {
+            GetSocialAccountDto: {
+              providerId: { required: true, type: () => String },
+              provider: { required: true, type: () => String },
             },
           },
         ],
@@ -988,53 +1054,41 @@ export default async () => {
           { VerifyEmailDto: {}, ResendEmailDto: {} },
         ],
         [
-          import('./profile/dto/get-profile.dto'),
-          {
-            GetProfileDto: {
-              userId: { required: true, type: () => Number },
-              email: { required: true, type: () => String },
-              phoneNo: { required: true, type: () => String },
-              balance: { required: true, type: () => Number },
-              isVerified: { required: true, type: () => Boolean },
-              billingAddress: {
-                required: true,
-                type: () =>
-                  t['./entities/billing-address.entity'].BillingAddress,
-              },
-              badgeCount: { required: true, type: () => Number },
-              emailVerifiedAt: { required: true, type: () => Date },
-              phoneNoVerifiedAt: { required: true, type: () => Date },
-              challengeCount: { required: true, type: () => Number },
-              followingCount: { required: true, type: () => Number },
-              followerCount: { required: true, type: () => Number },
-              updatedAt: { required: true, type: () => Date },
-            },
-          },
-        ],
-        [
           import('./payment/dto/methods/add-payment-method.dto'),
           {
             AddPaymentMethodDto: {
               cardNumber: {
                 required: true,
                 type: () => String,
-                format: 'credit-card',
+                pattern: '/^[0-9]{16}$/',
               },
-              cardHolder: { required: true, type: () => String },
+              cardHolder: {
+                required: true,
+                type: () => String,
+                pattern: '/^[a-zA-Z ]+$/',
+              },
               expirationDate: { required: true, type: () => String },
               cvv: {
                 required: true,
                 type: () => String,
-                minimum: 1,
-                minLength: 3,
-                maxLength: 3,
+                minimum: 100,
+                maximum: 999,
               },
             },
           },
         ],
         [
           import('./payment/dto/methods/get-payment-method.dto'),
-          { GetPaymentMethodDto: {} },
+          {
+            GetPaymentMethodDto: {
+              id: { required: true, type: () => Number },
+              cardName: { required: true, type: () => String },
+              cardNumber: { required: true, type: () => String },
+              expirationDate: { required: true, type: () => String },
+              createdAt: { required: true, type: () => Date },
+              updatedAt: { required: true, type: () => Date },
+            },
+          },
         ],
         [
           import('./payment/dto/methods/update-payment-method.dto'),
@@ -1054,6 +1108,10 @@ export default async () => {
               description: { required: true, type: () => String },
             },
           },
+        ],
+        [
+          import('./payment/dto/payments/get-payment.dto'),
+          { GetPaymentDto: {} },
         ],
         [
           import('./order/dto/create-order.dto'),
@@ -1212,10 +1270,7 @@ export default async () => {
             },
           },
         ],
-        [
-          import('./cart/dto/get-cart.dto'),
-          { GetCartDto: { id: { required: true, type: () => String } } },
-        ],
+        [import('./cart/dto/get-cart.dto'), { GetCartDto: {} }],
         [
           import('./leaderboard/dto/create-leaderboard.dto'),
           { CreateLeaderboardDto: {} },
@@ -1229,38 +1284,35 @@ export default async () => {
           {
             CreateBadgeDto: {
               name: { required: true, type: () => String },
-              icon: { required: true, type: () => String },
               description: { required: true, type: () => String },
             },
           },
         ],
         [import('./badge/dto/update-badge.dto'), { UpdateBadgeDto: {} }],
         [import('./badge/dto/badge-query.dto'), { BadgeQueryDto: {} }],
-        [import('./badge/dto/list-badge.dto'), { ListBadgeDto: {} }],
         [
           import('./badge/dto/get-badge.dto'),
-          { GetBadgeDto: { id: { required: true, type: () => Number } } },
+          {
+            GetBadgeDto: {
+              id: { required: true, type: () => Number },
+              icon: { required: true, type: () => String },
+              issuerId: { required: true, type: () => Number },
+            },
+          },
         ],
-        [
-          import('./challenge/dto/create-challenge.dto'),
-          { CreateChallengeDto: {} },
-        ],
-        [
-          import('./challenge/dto/update-challenge.dto'),
-          { UpdateChallengeDto: {} },
-        ],
-        [
-          import('./challenge/dto/challenge-query.dto'),
-          { ChallengeQueryDto: {} },
-        ],
-        [import('./challenge/dto/get-challenge.dto'), { GetChallengeDto: {} }],
-        [
-          import('./challenge/dto/list-challenge.dto'),
-          { ListChallengeDto: {} },
-        ],
+        [import('./badge/dto/list-badge.dto'), { ListBadgeDto: {} }],
         [
           import('./community/dto/create-community.dto'),
-          { CreateCommunityDto: {} },
+          {
+            CreateCommunityDto: {
+              name: { required: true, type: () => String },
+              description: { required: true, type: () => String },
+              type: {
+                required: true,
+                enum: t['./common/constants/index'].CommunityType,
+              },
+            },
+          },
         ],
         [
           import('./community/dto/update-community.dto'),
@@ -1281,7 +1333,52 @@ export default async () => {
         ],
         [
           import('./community/dto/get-community.dto'),
-          { GetCommunityDto: { id: { required: true, type: () => String } } },
+          {
+            GetCommunityDto: {
+              id: { required: true, type: () => String },
+              name: { required: true, type: () => String },
+              description: { required: true, type: () => String },
+              image: { required: true, type: () => String },
+              createdAt: { required: true, type: () => Date },
+              updatedAt: { required: true, type: () => Date },
+            },
+          },
+        ],
+        [
+          import('./challenge/dto/create-challenge.dto'),
+          {
+            CreateChallengeDto: {
+              name: { required: true, type: () => String },
+              description: { required: true, type: () => String },
+              points: { required: true, type: () => Number, minimum: 1 },
+            },
+          },
+        ],
+        [
+          import('./challenge/dto/update-challenge.dto'),
+          { UpdateChallengeDto: {} },
+        ],
+        [
+          import('./challenge/dto/challenge-query.dto'),
+          { ChallengeQueryDto: {} },
+        ],
+        [
+          import('./challenge/dto/get-challenge.dto'),
+          {
+            GetChallengeDto: {
+              name: { required: true, type: () => String },
+              description: { required: true, type: () => String },
+              image: { required: true, type: () => String },
+              points: { required: true, type: () => Number },
+              creator: { required: true, type: () => String },
+              createdAt: { required: true, type: () => Date },
+              updatedAt: { required: true, type: () => Date },
+            },
+          },
+        ],
+        [
+          import('./challenge/dto/list-challenge.dto'),
+          { ListChallengeDto: {} },
         ],
         [
           import('./notification/dto/get-notification.dto'),
@@ -1335,9 +1432,13 @@ export default async () => {
             ProductController: {
               create: { type: t['./entities/product.entity'].Product },
               update: { type: t['./entities/product.entity'].Product },
+              updatePicture: {
+                type: t['./common/dto/file-upload.dto'].FileUploadResponseDto,
+              },
+              removePostImage: {},
               findAll: { type: [t['./entities/product.entity'].Product] },
               findOne: { type: t['./entities/product.entity'].Product },
-              remove: { type: t['./entities/product.entity'].Product },
+              remove: {},
               removeAll: {},
             },
           },
@@ -1351,7 +1452,9 @@ export default async () => {
               facebookAuth: {},
               login: { type: t['./auth/dto/login.dto'].LoginResponseDto },
               logout: {},
-              register: { type: t['./user/dto/get-user.dto'].GetUserDto },
+              register: {
+                type: t['./profile/dto/get-profile.dto'].GetProfileDto,
+              },
               refresh: { type: t['./auth/dto/refresh.dto'].RefreshResponseDto },
               verifyEmail: {},
               resendEmail: {},
@@ -1368,7 +1471,7 @@ export default async () => {
           import('./user/user.controller'),
           {
             UserController: {
-              updateProfile: { type: t['./entities/user.entity'].User },
+              updateProfile: { type: t['./user/dto/get-user.dto'].GetUserDto },
               remove: {},
               findAll: { type: [Object] },
               findOne: { type: t['./user/dto/get-user.dto'].GetUserDto },
@@ -1408,6 +1511,10 @@ export default async () => {
               findBySlug: {
                 type: t['./post/dto/post/get-post.dto'].GetPostDto,
               },
+              updatePicture: {
+                type: t['./common/dto/file-upload.dto'].FileUploadResponseDto,
+              },
+              removePostImage: {},
               comment: {
                 type: t['./post/dto/comment/get-comment.dto'].GetCommentDto,
               },
@@ -1454,12 +1561,40 @@ export default async () => {
           import('./badge/badge.controller'),
           {
             BadgeController: {
+              findAssignable: { type: [t['./entities/badge.entity'].Badge] },
               create: { type: t['./entities/badge.entity'].Badge },
               update: { type: t['./entities/badge.entity'].Badge },
               findOne: { type: t['./entities/badge.entity'].Badge },
               findAll: { type: [t['./entities/badge.entity'].Badge] },
+              updatePicture: {
+                type: t['./common/dto/file-upload.dto'].FileUploadResponseDto,
+              },
+              removePostImage: {},
+              remove: {},
+              assign: {},
+              unassign: {},
+              removeAll: {},
+            },
+          },
+        ],
+        [
+          import('./community/community.controller'),
+          {
+            CommunityController: {
+              create: { type: t['./entities/community.entity'].Community },
+              findAll: { type: [t['./entities/community.entity'].Community] },
+              findOne: { type: t['./entities/community.entity'].Community },
+              update: { type: t['./entities/community.entity'].Community },
               remove: {},
               removeAll: {},
+              updatePicture: {
+                type: t['./common/dto/file-upload.dto'].FileUploadResponseDto,
+              },
+              removePostImage: {},
+              join: { type: t['./entities/community.entity'].Community },
+              leave: {},
+              getMembers: { type: [t['./entities/user.entity'].User] },
+              getMember: { type: t['./entities/user.entity'].User },
             },
           },
         ],
@@ -1480,22 +1615,19 @@ export default async () => {
           import('./profile/profile.controller'),
           {
             ProfileController: {
-              getProfile: { type: t['./entities/user.entity'].User },
+              getProfile: {},
               updatePicture: {
                 type: t['./common/dto/file-upload.dto'].FileUploadResponseDto,
               },
               removePicture: {},
-              getFollowing: {
-                type: [t['./entities/follower.entity'].Follower],
+              getPosts: {
+                type: [t['./post/dto/post/list-post.dto'].ListPostDto],
               },
-              getFollowers: {
-                type: [t['./entities/follower.entity'].Follower],
-              },
-              followUser: { type: t['./entities/follower.entity'].Follower },
-              unfollowUser: { type: t['./entities/follower.entity'].Follower },
-              getBadges: {
-                type: [t['./entities/user-badge.entity'].UserBadge],
-              },
+              getFollowing: { type: [Object] },
+              getFollowers: { type: [Object] },
+              followUser: { type: Object },
+              unfollowUser: {},
+              getBadges: { type: [Object] },
               addPaymentMethod: {
                 type: t['./entities/payment-method.entity'].PaymentMethod,
               },
@@ -1505,42 +1637,23 @@ export default async () => {
               getPaymentMethod: {
                 type: t['./entities/payment-method.entity'].PaymentMethod,
               },
-              removePaymentMethod: {
-                type: t['./entities/payment-method.entity'].PaymentMethod,
-              },
-              getCommunities: {
-                type: [t['./entities/community-user.entity'].CommunityUser],
-              },
-              getChallenges: {
-                type: [t['./entities/user-challenge.entity'].UserChallenge],
-              },
-              getSocialAccounts: {
-                type: [t['./entities/social-account.entity'].SocialAccount],
-              },
+              removePaymentMethod: {},
+              getCommunities: {},
+              getChallenges: {},
+              getSocialAccounts: {},
               updatePaymentMethod: {
                 type: t['./entities/payment-method.entity'].PaymentMethod,
               },
               getInvoices: { type: [t['./entities/payment.entity'].Payment] },
-              getShippingAddress: {
-                type: [t['./entities/shipping-address.entity'].ShippingAddress],
+              getShippingAddress: {},
+              addShippingAddress: {
+                type: t['./entities/shipping-address.entity'].ShippingAddress,
               },
-            },
-          },
-        ],
-        [
-          import('./community/community.controller'),
-          {
-            CommunityController: {
-              findAll: { type: [t['./entities/community.entity'].Community] },
-              findOne: { type: t['./entities/community.entity'].Community },
-              update: { type: t['./entities/community.entity'].Community },
-              remove: {},
-              removeAll: {},
-              create: { type: t['./entities/community.entity'].Community },
-              join: { type: t['./entities/community.entity'].Community },
-              leave: { type: t['./entities/community.entity'].Community },
-              getMembers: { type: [t['./entities/user.entity'].User] },
-              getMember: { type: t['./entities/user.entity'].User },
+              updateShippingAddress: {},
+              removeShippingAddress: {},
+              getBillingAddress: { type: Object },
+              updateBillingAddress: { type: Object },
+              removeBillingAddress: {},
             },
           },
         ],

@@ -67,6 +67,7 @@ export class CartController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a cart' })
+  @ApiDataResponse(GetCartDto)
   findOne(@Param('id', ParseIntPipe) id: number, @User('id') userId: number) {
     return this.cartService.getOne(id, userId);
   }

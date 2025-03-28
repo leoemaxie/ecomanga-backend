@@ -93,6 +93,7 @@ export class HelperService {
       offset: query.offset,
       ...this.buildSortQuery(query, fields),
       ...this.buildGroupQuery(query, fields),
+      ...this.buildRangeQuery(query),
     };
   }
 
@@ -106,7 +107,7 @@ export class HelperService {
     return dto;
   }
 
-  stripEmptyFields<T>(query: T): any {
+  sanitizeQuery<T>(query: T): any {
     const filteredQuery = this.stripBaseQueryFields(query);
     for (const key in filteredQuery) {
       if (!filteredQuery[key]) {

@@ -152,7 +152,6 @@ export class ProfileService {
 
     user.shippingAddresses.remove(address);
     await this.em.flush();
-    return address;
   }
 
   async getChallenges(user: User) {

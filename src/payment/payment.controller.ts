@@ -2,13 +2,11 @@ import {
   Controller,
   Get,
   Body,
-  Patch,
   Param,
   Delete,
-  Req,
-  Query,
   Post,
   ParseIntPipe,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import {
@@ -17,9 +15,9 @@ import {
   NoContent,
   User,
 } from 'src/common/decorators';
-import { Payment, User as UserEntity } from 'src/entities';
+import { User as UserEntity } from 'src/entities';
 import { PaymentService } from './payment.service';
-import { CreatePaymentDto } from './dto';
+import { CreatePaymentDto, GetPaymentDto } from './dto';
 
 @Controller('payment')
 @ApiBearerAuth()
@@ -29,21 +27,21 @@ export class PaymentController {
 
   @Post()
   @ApiOperation({ summary: 'Create a payment' })
-  @ApiDataResponse(Payment)
+  @ApiDataResponse(GetPaymentDto, { status: HttpStatus.CREATED })
   async create(@User() user: UserEntity, @Body() dto: CreatePaymentDto) {
     return this.paymentService.create(dto, user);
   }
 
   @Get()
   @ApiOperation({ summary: 'Get all payments' })
-  @ApiDataResponse(Payment)
+  @ApiDataResponse(GetPaymentDto)
   async findAll(@User('id') userId: number) {
     return this.paymentService.findAll(userId);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a payment' })
-  @ApiDataResponse(Payment)
+  @ApiDataResponse(GetPaymentDto)
   async findOne(
     @User('id') userId: number,
     @Param('id', ParseIntPipe) id: number,

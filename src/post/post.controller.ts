@@ -10,6 +10,7 @@ import {
   Query,
   UploadedFile,
   Put,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import {
@@ -46,7 +47,7 @@ export class PostController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new post' })
-  @ApiDataResponse(GetPostDto)
+  @ApiDataResponse(GetPostDto, { status: HttpStatus.CREATED })
   create(@User() user: UserEntity, @Body() createPostDto: CreatePostDto) {
     return this.postService.create(user, createPostDto);
   }

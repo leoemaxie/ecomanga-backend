@@ -66,13 +66,12 @@ export class ProductService {
     return this.fs.remove(product, product.image, 'image');
   }
 
-  async delete(id: number, userId: number): Promise<Product> {
+  async delete(id: number, userId: number): Promise<void> {
     const product = await this.em.findOneOrFail(Product, {
       id,
       seller: userId,
     });
     await this.em.removeAndFlush(product);
-    return product;
   }
 
   async deleteAll(userId: number): Promise<void> {

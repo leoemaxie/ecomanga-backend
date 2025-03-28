@@ -14,15 +14,7 @@ import {
 import { ApiOperation } from '@nestjs/swagger';
 import { Multer } from 'multer';
 import { ApiPaginatedResponse, User } from 'src/common/decorators';
-import {
-  Community,
-  Follower,
-  Payment,
-  PaymentMethod,
-  SocialAccount,
-  UserBadge,
-  User as UserEntity,
-} from 'src/entities';
+import { User as UserEntity } from 'src/entities';
 import { ProfileService } from './profile.service';
 import { PostService } from 'src/post/post.service';
 import { PaymentService } from 'src/payment/payment.service';
@@ -30,14 +22,22 @@ import { FileValidator } from 'src/common/utils';
 import { FileUpload, NoContent, ApiDataResponse } from 'src/common/decorators';
 import {
   AddPaymentMethodDto,
+  GetPaymentDto,
   GetPaymentMethodDto,
   UpdatePaymentMethodDto,
 } from 'src/payment/dto';
-import { CreateAddressDto, GetAddressDto, GetProfileDto } from './dto';
+import {
+  CreateAddressDto,
+  GetAddressDto,
+  GetProfileDto,
+  GetSocialAccountDto,
+} from './dto';
 import { FileUploadResponseDto } from 'src/common/dto';
 import { ListPostDto, PostQueryDto } from 'src/post/dto';
 import { GetUserDto } from 'src/user/dto';
 import { FileService } from 'src/common/services';
+import { GetCommunityDto } from 'src/community/dto';
+import { GetBadgeDto } from 'src/badge/dto';
 
 @Controller('profile')
 export class ProfileController {
@@ -93,14 +93,14 @@ export class ProfileController {
 
   @Get('followers')
   @ApiOperation({ summary: 'Get all followers of the user' })
-  @ApiPaginatedResponse(UserEntity)
+  @ApiPaginatedResponse(GetUserDto)
   getFollowers(@User() user: UserEntity) {
     return this.profileService.getFollowers(user);
   }
 
   @Post('follow/:username')
   @ApiOperation({ summary: 'Follow a user' })
-  @ApiDataResponse(Follower)
+  @ApiDataResponse(GetUserDto)
   followUser(@User() user: UserEntity, @Param('username') username: string) {
     return this.profileService.follow(user, username);
   }
@@ -116,7 +116,7 @@ export class ProfileController {
 
   @Get('badges')
   @ApiOperation({ summary: 'Get all badges of the user' })
-  @ApiPaginatedResponse(UserBadge)
+  @ApiPaginatedResponse(GetBadgeDto)
   getBadges(@User() user: UserEntity) {
     return this.profileService.getBadges(user);
   }
@@ -159,28 +159,28 @@ export class ProfileController {
 
   @Get('communities')
   @ApiOperation({ summary: 'Get all communities joined by the user' })
-  @ApiPaginatedResponse(Community)
+  @ApiPaginatedResponse(GetCommunityDto)
   getCommunities(@User() user: UserEntity) {
     return this.profileService.getCommunities(user);
   }
 
   @Get('challenges')
   @ApiOperation({ summary: 'Get all challenges created by the user' })
-  @ApiPaginatedResponse(Community)
+  @ApiPaginatedResponse(GetCommunityDto)
   getChallenges(@User() user: UserEntity) {
     return this.profileService.getChallenges(user);
   }
 
   @Get('social-accounts')
   @ApiOperation({ summary: 'Get all social accounts of the user' })
-  @ApiPaginatedResponse(SocialAccount)
+  @ApiPaginatedResponse(GetSocialAccountDto)
   getSocialAccounts(@User() user: UserEntity) {
     return this.profileService.getSocialAccounts(user);
   }
 
   @Patch('payment/method/:id')
   @ApiOperation({ summary: 'Update a payment method' })
-  @ApiDataResponse(PaymentMethod)
+  @ApiDataResponse(GetPaymentMethodDto)
   updatePaymentMethod(
     @Param('id', ParseIntPipe) id: number,
     @User('id') userId: number,
@@ -191,7 +191,7 @@ export class ProfileController {
 
   @Get('payment/invoices')
   @ApiOperation({ summary: 'Get all invoices' })
-  @ApiPaginatedResponse(Payment)
+  @ApiPaginatedResponse(GetPaymentDto)
   getInvoices(@User('id') userId: number) {
     return this.paymentService.findAll(userId);
   }

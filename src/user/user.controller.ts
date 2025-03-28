@@ -7,7 +7,7 @@ import {
   Delete,
   Query,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import { ApiOperation } from '@nestjs/swagger';
 import {
   ApiDataResponse,
   ApiException,
@@ -20,7 +20,6 @@ import { UserService } from './user.service';
 import { GetUserDto, ListUserDto, UpdateUserDto, UserQueryDto } from './dto';
 
 @Controller('users')
-@ApiBearerAuth()
 @ApiException()
 export class UserController {
   constructor(private readonly userService: UserService) {}

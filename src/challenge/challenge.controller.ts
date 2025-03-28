@@ -75,14 +75,14 @@ export class ChallengeController {
 
   @Delete(':id')
   @ApiOperation({ summary: 'Delete Challenge. Requires Admin Priviledge' })
-  @NoContent()
+  @NoContent({ summary: 'Challenge Deleted' })
   @Roles([Role.ADMIN])
   remove(@Param('id', ParseIntPipe) id: number, @User('id') userId: number) {
     return this.challengeService.remove(id, userId);
   }
 
   @Delete()
-  @NoContent()
+  @NoContent({ summary: 'Challenges Deleted' })
   @ApiOperation({ summary: 'Delete All Challenges. Requires Admin Priviledge' })
   @Roles([Role.ADMIN])
   removeAll(@User('id', ParseIntPipe) userId: number) {

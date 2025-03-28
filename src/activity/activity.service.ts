@@ -35,14 +35,12 @@ export class ActivityService {
   }
 
   async getActivities(userId: number, query: GetActivityQueryDto) {
-    const { period, ...rest } = this.hs.stripEmptyFields(query);
     const fields = this.hs.getFieldsFromDto(Activity, ListActivityDto);
     const baseQuery = this.hs.buildQuery(query, fields);
-    const options = { fields, ...(period && { filters: [period] }) };
     return this.em.find(
       Activity,
-      { user: userId, ...rest },
-      { ...options, ...baseQuery },
+      { user: userId, ...this.hs.sanitizeQuery(query) },
+      { ...baseQuery },
     );
   }
 

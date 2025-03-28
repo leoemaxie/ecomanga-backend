@@ -11,6 +11,7 @@ import {
   HttpStatus,
   Put,
   UploadedFile,
+  HttpCode,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import {
@@ -121,11 +122,11 @@ export class BadgeController {
   }
 
   @Post(':id/assign/:assigneeId')
+  @HttpCode(HttpStatus.OK)
   @Roles([Role.ADMIN])
   @ApiOperation({
     summary: 'Assign a badge to a user. Requires Admin Priviledge',
   })
-  @NoContent()
   assign(
     @Param('id', ParseIntPipe) id: number,
     @Param('assigneeId', ParseIntPipe) assigneeId: number,

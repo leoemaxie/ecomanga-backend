@@ -70,18 +70,14 @@ export class UserService {
     return this.findByEmail(user.email);
   }
 
-  async update(
-    userId: string,
-    user: User,
-    updateUserDto: UpdateUserDto,
-  ): Promise<User> {
+  async update(userId: string, user: User, updateUserDto: UpdateUserDto) {
     if (user.userId !== userId) {
       throw new ForbiddenException('You are not allowed to delete this user');
     }
 
     this.em.assign(user, updateUserDto);
     await this.em.persistAndFlush(user);
-    return user;
+    return this.hs.mapEntityToDto(user, GetUserDto);
   }
 
   async remove(userId: string, user: User): Promise<void> {

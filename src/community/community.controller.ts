@@ -10,6 +10,7 @@ import {
   Delete,
   Put,
   UploadedFile,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import {
@@ -37,6 +38,16 @@ import { FileValidator } from 'src/common/utils';
 @ApiException()
 export class CommunityController {
   constructor(private readonly communityService: CommunityService) {}
+
+  @Post()
+  @ApiOperation({ summary: 'Create a community' })
+  @ApiDataResponse(GetCommunityDto, { status: HttpStatus.CREATED })
+  create(
+    @User() user: UserEntity,
+    @Body() createCommunityDto: CreateCommunityDto,
+  ) {
+    return this.communityService.create(createCommunityDto, user);
+  }
 
   @Get()
   @ApiOperation({ summary: 'Get all communities' })
@@ -81,16 +92,6 @@ export class CommunityController {
   })
   removeAll(@User('id') userId: number) {
     return this.communityService.removeAll(userId);
-  }
-
-  @Post()
-  @ApiOperation({ summary: 'Create a community' })
-  @ApiDataResponse(GetCommunityDto)
-  create(
-    @User() user: UserEntity,
-    @Body() createCommunityDto: CreateCommunityDto,
-  ) {
-    return this.communityService.create(createCommunityDto, user);
   }
 
   @Put(':id/image')
@@ -138,7 +139,7 @@ export class CommunityController {
 
   @Get(':id/members')
   @ApiOperation({ summary: 'Get all members of a community' })
-  @ApiDataResponse(UserEntity)
+  @ApiDataResponse(GetUserDto)
   getMembers(@Param('id', ParseIntPipe) id: number) {
     return this.communityService.getMembers(id);
   }

@@ -11,8 +11,6 @@ import {
   PrimaryKey,
   Property,
 } from '@mikro-orm/core';
-import { ApiHideProperty } from '@nestjs/swagger';
-import { Exclude } from 'class-transformer';
 import { hash, verify } from 'argon2';
 import { Gender, Role } from '../common/constants';
 import {
@@ -27,7 +25,6 @@ import {
 
 @Entity()
 export class User {
-  @ApiHideProperty()
   @PrimaryKey({ autoincrement: true, hidden: true })
   id?: number;
 
@@ -40,8 +37,6 @@ export class User {
   @Property({ unique: true, length: 30, groups: ['public'] })
   username!: string;
 
-  @Exclude()
-  @ApiHideProperty()
   @Property({ hidden: true })
   password?: string;
 

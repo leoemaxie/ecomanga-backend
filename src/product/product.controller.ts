@@ -99,14 +99,20 @@ export class ProductController {
 
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a product' })
-  @NoContent()
+  @NoContent({
+    summary: 'Delete a product',
+    description: 'Product deleted successfully',
+  })
   remove(@Param('id', ParseIntPipe) id: number, @User('id') userId: number) {
     return this.productService.delete(id, userId);
   }
 
   @Delete()
   @ApiOperation({ summary: 'Delete all products' })
-  @NoContent()
+  @NoContent({
+    summary: 'Delete all products',
+    description: 'Products deleted successfully',
+  })
   removeAll(@User('id') userId: number) {
     return this.productService.deleteAll(userId);
   }
