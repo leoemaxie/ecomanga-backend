@@ -20,4 +20,5 @@ export class DeleteActivityQueryDto extends PickType(GetActivityQueryDto, [
   'fromTime',
   'toTime',
   'priority',
+  'dateField',
 ]) {}

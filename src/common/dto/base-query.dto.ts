@@ -9,7 +9,7 @@ import {
 } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PaginationQueryDto } from './pagination.dto';
-import { throwIfEmpty } from 'rxjs';
+import { Type } from 'class-transformer';
 
 export class BaseQueryDto extends PaginationQueryDto {
   @IsOptional()
@@ -42,6 +42,7 @@ export class BaseQueryDto extends PaginationQueryDto {
 
   @IsOptional()
   @IsPositive()
+  @Type(() => Number)
   @ApiPropertyOptional({
     description:
       'Filter by relative date range. That is number of days from today. Overrides from and to.',
@@ -51,7 +52,7 @@ export class BaseQueryDto extends PaginationQueryDto {
 
   @IsOptional()
   @Matches(/^([0-1][1-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])$/, {
-    message: '(fromTime): Time must be in format: HH:mm:ss',
+    message: 'fromTime must be in format: HH:mm:ss',
   })
   @ApiPropertyOptional({
     description:
@@ -62,7 +63,7 @@ export class BaseQueryDto extends PaginationQueryDto {
 
   @IsOptional()
   @Matches(/^([0-1][1-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])$/, {
-    message: '(toTime): Time must be in format: HH:mm:ss',
+    message: 'toTime must be in the format: HH:mm:ss',
   })
   @ApiPropertyOptional({
     description:
@@ -77,8 +78,9 @@ export class BaseQueryDto extends PaginationQueryDto {
     description:
       'Date field to filter by. Must be one of: createdAt, updatedAt',
     example: 'createdAt',
+    default: 'createdAt',
   })
-  dateField?: string;
+  dateField?: string = 'createdAt';
 
   @IsOptional()
   @IsAlpha()

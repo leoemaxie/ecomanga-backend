@@ -93,18 +93,24 @@ export class HelperService {
       offset: query.offset,
       ...this.buildSortQuery(query, fields),
       ...this.buildGroupQuery(query, fields),
-      ...this.buildRangeQuery(query),
     };
   }
 
-  stripBaseQueryFields<T extends BaseQueryDto>(dto: T): T {
-    for (const key in dto) {
-      if (key in BaseQueryDto.prototype) {
-        delete dto[key];
-      }
-    }
-
-    return dto;
+  stripBaseQueryFields<T extends BaseQueryDto>(dto: T): any {
+    const {
+      limit,
+      offset,
+      sort,
+      group,
+      from,
+      fromTime,
+      toTime,
+      to,
+      lastDays,
+      dateField,
+      ...rest
+    } = dto;
+    return rest;
   }
 
   sanitizeQuery<T>(query: T): any {

@@ -37,15 +37,16 @@ export class ActivityService {
   async getActivities(userId: number, query: GetActivityQueryDto) {
     const fields = this.hs.getFieldsFromDto(Activity, ListActivityDto);
     const baseQuery = this.hs.buildQuery(query, fields);
+    const range = this.hs.buildRangeQuery(query);
     return this.em.find(
       Activity,
-      { user: userId, ...this.hs.sanitizeQuery(query) },
+      { user: userId, ...this.hs.sanitizeQuery(query), ...range },
       { ...baseQuery },
     );
   }
 
   async deleteActivity(id: number, userId: number): Promise<void> {
-    const activity = await this.em.findOne(Activity, id);
+    const activity = await this.em.findOneOrFail(Activity, id);
     this.hs.verifyOwnership(
       Activity,
       userId,
@@ -58,7 +59,13 @@ export class ActivityService {
     userId: number,
     query: DeleteActivityQueryDto,
   ): Promise<void> {
-    const { ...rest } = query;
-    await this.em.nativeDelete(Activity, { user: userId, ...rest });
+    const { priority } = query;
+    const filter = priority ? { priority } : {};
+    const range = this.hs.buildRangeQuery(query);
+    await this.em.nativeDelete(Activity, {
+      user: userId,
+      ...filter,
+      ...range,
+    });
   }
 }
