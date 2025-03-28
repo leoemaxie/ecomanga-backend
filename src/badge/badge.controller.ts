@@ -102,7 +102,7 @@ export class BadgeController {
   @Delete(':id/icon')
   @Roles([Role.ADMIN])
   @NoContent({
-    summary: 'Delete a post image',
+    summary: 'Delete badge icon. Requires Admin Priviledge',
     description: 'Image deleted successfully',
   })
   removePostImage(

@@ -1,4 +1,8 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
 import { BaseQueryDto, SearchQueryDto } from 'src/common/dto';
 import { EntityClass, Loaded } from '@mikro-orm/core';
 import { User } from 'src/entities';
@@ -7,6 +11,7 @@ import { User } from 'src/entities';
 export class HelperService {
   buildSearchQuery<T>(query: SearchQueryDto, fields: (keyof T)[]) {
     const search = query.search?.trim();
+
     if (!search) return {};
 
     return {
@@ -18,6 +23,7 @@ export class HelperService {
 
   buildSortQuery<T>(query: BaseQueryDto, fields: (keyof T)[]) {
     const sort = query.sort?.trim();
+
     if (!sort) return {};
 
     const sortGroup = sort.split(',').reduce((acc, sortField) => {
@@ -33,21 +39,9 @@ export class HelperService {
     };
   }
 
-  buildFilterQuery<T>(query: any, fields: (keyof T)[]) {
-    return fields.reduce((acc, field) => {
-      if (query[field]) {
-        return {
-          ...acc,
-          [field]: query[field],
-        };
-      }
-
-      return acc;
-    }, {});
-  }
-
-  buildGroupQuery<T>(query: BaseQueryDto, fields: (keyof T)[]): any {
+  buildGroupQuery<T>(query: BaseQueryDto, fields: (keyof T)[]) {
     const group = query.group?.trim();
+
     if (!group) return {};
     if (!fields.includes(group as keyof T)) return {};
 
@@ -56,7 +50,44 @@ export class HelperService {
     };
   }
 
-  buildQuery<T>(query: BaseQueryDto, fields: (keyof T)[]): any {
+  buildRangeQuery<T>(query: BaseQueryDto) {
+    const { from, fromTime, to, toTime, dateField, lastDays } = query;
+    const filters: Record<string, any> = {};
+
+    if (lastDays) {
+      const date = new Date();
+      date.setDate(date.getDate() - lastDays);
+      filters[dateField] = { $gte: date };
+      return filters;
+    }
+
+    const parseDateTime = (date: string, time?: string): Date => {
+      const parsedDate = new Date(date);
+      if (time) {
+        const [hours, minutes, seconds = 0] = time.split(':').map(Number);
+        parsedDate.setUTCHours(hours, minutes, seconds);
+      }
+      return parsedDate;
+    };
+
+    if (from) {
+      filters[dateField] = { $gte: parseDateTime(from, fromTime) };
+    }
+
+    if (to) {
+      const toDate = parseDateTime(to, toTime);
+      if (from && toDate < parseDateTime(from)) {
+        throw new BadRequestException(
+          `End date (${to}) must be greater than or equal to start date (${from})`,
+        );
+      }
+      filters[dateField] = { ...filters[dateField], $lte: toDate };
+    }
+
+    return filters;
+  }
+
+  buildQuery<T>(query: BaseQueryDto, fields: (keyof T)[]) {
     return {
       limit: query.limit,
       offset: query.offset,
@@ -65,13 +96,18 @@ export class HelperService {
     };
   }
 
-  removeBaseQuery<T extends BaseQueryDto>(dto: T): any {
-    const { limit, offset, sort, group, page, ...rest } = dto;
-    return rest;
+  stripBaseQueryFields<T extends BaseQueryDto>(dto: T): T {
+    for (const key in dto) {
+      if (key in BaseQueryDto.prototype) {
+        delete dto[key];
+      }
+    }
+
+    return dto;
   }
 
-  removeEmptyQuery<T>(query: T): any {
-    const filteredQuery = this.removeBaseQuery(query);
+  stripEmptyFields<T>(query: T): any {
+    const filteredQuery = this.stripBaseQueryFields(query);
     for (const key in filteredQuery) {
       if (!filteredQuery[key]) {
         delete filteredQuery[key];

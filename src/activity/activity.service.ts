@@ -35,7 +35,7 @@ export class ActivityService {
   }
 
   async getActivities(userId: number, query: GetActivityQueryDto) {
-    const { period, ...rest } = this.hs.removeEmptyQuery(query);
+    const { period, ...rest } = this.hs.stripEmptyFields(query);
     const fields = this.hs.getFieldsFromDto(Activity, ListActivityDto);
     const baseQuery = this.hs.buildQuery(query, fields);
     const options = { fields, ...(period && { filters: [period] }) };

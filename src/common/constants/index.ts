@@ -97,5 +97,4 @@ export enum TokenType {
   PHONE_VERIFICATION = 2,
 }
 
-export { timePeriodFilters } from './filter';
 export { TimePeriod } from './filter';
