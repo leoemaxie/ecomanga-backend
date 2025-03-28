@@ -1,4 +1,6 @@
 import {
+  AfterCreate,
+  AfterUpdate,
   Collection,
   Entity,
   ManyToOne,
@@ -9,6 +11,7 @@ import { Base } from './base.entity';
 import { User } from './user.entity';
 import { Comment } from './comment.entity';
 import { Reaction } from './reaction.entity';
+import e from 'express';
 
 @Entity()
 export class Post extends Base {
@@ -27,8 +30,14 @@ export class Post extends Base {
   @Property()
   image?: string;
 
-  @ManyToOne({ deleteRule: 'cascade' })
+  @ManyToOne({ deleteRule: 'cascade', serializer: (e: User) => e.username })
   author!: User;
+
+  @AfterCreate()
+  @AfterUpdate()
+  async persistSlug() {
+    this.slug = convertToSlug(this.title) + '-' + this.id;
+  }
 
   // @OneToMany(() => Reaction, (reaction) => reaction.targetId)
   // reactions = new Collection<Reaction>(this);
@@ -42,7 +51,6 @@ export class Post extends Base {
     this.content = content;
     this.author = user;
     this.description = this.content.slice(0, 995) + '...';
-    this.slug = convertToSlug(title);
   }
 }
 
@@ -50,5 +58,5 @@ function convertToSlug(text: string) {
   return text
     .toLowerCase()
     .replace(/ /g, '-')
-    .replace(/[^\w-]+/g, '');
+    .replace(/[^\w-]+/g, '')
 }
