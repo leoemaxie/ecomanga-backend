@@ -1,12 +1,10 @@
-import { IsDate, IsOptional, MinDate } from 'class-validator';
-import { BaseQueryDto } from 'src/common/dto';
+import { Expose } from 'class-transformer';
+import { IsAlphanumeric, IsOptional } from 'class-validator';
+import { SearchQueryDto } from 'src/common/dto';
 
-export class PostQueryDto extends BaseQueryDto {
+export class PostQueryDto extends SearchQueryDto {
   @IsOptional()
+  @IsAlphanumeric()
+  @Expose({ name: 'author.username' })
   author: string;
-
-  @IsOptional()
-  @IsDate()
-  @MinDate(new Date('2025-01-01'))
-  date: Date;
 }
