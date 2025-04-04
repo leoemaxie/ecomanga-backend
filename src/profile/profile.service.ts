@@ -35,11 +35,11 @@ export class ProfileService {
 
   async getFollowers(user: User) {
     const fields = this.hs.getFieldsFromDto(User, GetUserDto);
-    return user.followers.loadItems({ fields });
+    return user.followers.loadItems({ populate: ['follower'], fields: ['createdAt'] });
   }
 
   async getFollowing(user: User) {
-    return user.following.loadItems();
+    return user.following.loadItems({ populate: ['follower'] });
   }
 
   async follow(user: User, username: string) {

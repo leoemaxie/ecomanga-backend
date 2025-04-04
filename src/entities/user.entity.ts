@@ -101,7 +101,7 @@ export class User {
   communities = new Collection<CommunityUser>(this);
 
   @OneToMany(() => Follower, (f) => f.follower, {
-    lazy: true,
+    lazy: true, 
     orphanRemoval: true,
   })
   followers = new Collection<Follower>(this);
