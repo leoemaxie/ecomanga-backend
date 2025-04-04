@@ -50,6 +50,13 @@ export default defineConfig({
     process.env.NODE_ENV === 'production'
       ? process.env.DB_URL
       : process.env.DB_URL_DEV,
+  migrations: {
+    path: 'dist/db/migrations',
+    pathTs: 'src/db/migrations',
+  },
+  seeder: {
+    path: 'dist/db/seeders',
+  },
   debug: true,
   extensions: [Migrator, EntityGenerator, SeedManager],
   metadataProvider: TsMorphMetadataProvider,
