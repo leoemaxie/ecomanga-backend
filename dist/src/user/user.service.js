@@ -11,30 +11,24 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UserService = void 0;
 const common_1 = require("@nestjs/common");
-const config_1 = require("@nestjs/config");
 const postgresql_1 = require("@mikro-orm/postgresql");
 const event_emitter_1 = require("@nestjs/event-emitter");
-const cloudinary_1 = require("cloudinary");
 const entities_1 = require("../entities");
 const services_1 = require("../common/services");
 const dto_1 = require("./dto");
 const constants_1 = require("../common/constants");
 const events_1 = require("../common/events");
+const dto_2 = require("../profile/dto");
 let UserService = class UserService {
     eventEmitter;
     em;
     hs;
-    configService;
-    constructor(eventEmitter, em, hs, configService) {
+    fs;
+    constructor(eventEmitter, em, hs, fs) {
         this.eventEmitter = eventEmitter;
         this.em = em;
         this.hs = hs;
-        this.configService = configService;
-        cloudinary_1.v2.config({
-            cloud_name: this.configService.get('CLOUDINARY_CLOUD_NAME'),
-            api_key: this.configService.get('CLOUDINARY_API_KEY'),
-            api_secret: this.configService.get('CLOUDINARY_API_SECRET'),
-        });
+        this.fs = fs;
     }
     async create(dto) {
         const duplicateFields = await this.findDuplicateFields({
@@ -52,7 +46,7 @@ let UserService = class UserService {
         });
         await this.em.persistAndFlush([user, token]);
         this.eventEmitter.emitAsync(constants_1.Account.CREATED, new events_1.AccountCreatedEvent(user, token));
-        return this.hs.mapEntityToDto(user, dto_1.GetUserDto);
+        return this.hs.mapEntityToDto(user, dto_2.GetProfileDto);
     }
     async findOne(userId) {
         const user = await this.findById(userId);
@@ -68,13 +62,13 @@ let UserService = class UserService {
         }
         this.em.assign(user, updateUserDto);
         await this.em.persistAndFlush(user);
-        return user;
+        return this.hs.mapEntityToDto(user, dto_1.GetUserDto);
     }
     async remove(userId, user) {
         if (user.userId !== userId) {
             throw new common_1.ForbiddenException('You are not allowed to delete this user');
         }
-        await this.removePicture(user);
+        await this.fs.remove(user, user.picture, 'picture');
         await this.em.removeAndFlush(user);
     }
     async findDuplicateFields(fields) {
@@ -113,37 +107,6 @@ let UserService = class UserService {
             fields,
         });
         return users;
-    }
-    async uploadPicture(user, file) {
-        const result = await new Promise((resolve, reject) => {
-            cloudinary_1.v2.uploader
-                .upload_stream({
-                folder: 'users',
-                public_id: user.userId,
-                resource_type: 'image',
-                overwrite: true,
-                transformation: {
-                    width: 400,
-                    height: 400,
-                    crop: 'fill',
-                },
-            }, (error, result) => {
-                if (error)
-                    return reject(error);
-                resolve(result);
-            })
-                .end(file.buffer);
-        });
-        user.picture = result.secure_url;
-        await this.em.persistAndFlush(user);
-        return { url: result.secure_url };
-    }
-    async removePicture(user) {
-        if (user.picture) {
-            await cloudinary_1.v2.uploader.destroy(user.picture);
-            user.picture = null;
-            await this.em.persistAndFlush(user);
-        }
     }
     async login(user, deviceId) {
         if (!deviceId)
@@ -185,6 +148,6 @@ exports.UserService = UserService = __decorate([
     __metadata("design:paramtypes", [event_emitter_1.EventEmitter2,
         postgresql_1.EntityManager,
         services_1.HelperService,
-        config_1.ConfigService])
+        services_1.FileService])
 ], UserService);
 //# sourceMappingURL=user.service.js.map

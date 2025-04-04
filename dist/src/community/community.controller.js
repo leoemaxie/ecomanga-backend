@@ -21,10 +21,15 @@ const dto_1 = require("./dto");
 const entities_1 = require("../entities");
 const community_service_1 = require("./community.service");
 const dto_2 = require("../user/dto");
+const dto_3 = require("../common/dto");
+const utils_1 = require("../common/utils");
 let CommunityController = class CommunityController {
     communityService;
     constructor(communityService) {
         this.communityService = communityService;
+    }
+    create(user, createCommunityDto) {
+        return this.communityService.create(createCommunityDto, user);
     }
     findAll(query) {
         return this.communityService.findAll(query);
@@ -41,8 +46,11 @@ let CommunityController = class CommunityController {
     removeAll(userId) {
         return this.communityService.removeAll(userId);
     }
-    create(user, createCommunityDto) {
-        return this.communityService.create(createCommunityDto, user);
+    updatePicture(id, userId, file) {
+        return this.communityService.updateImage(id, userId, file);
+    }
+    removePostImage(id, userId) {
+        return this.communityService.removeImage(id, userId);
     }
     join(id, user) {
         return this.communityService.join(id, user);
@@ -58,6 +66,18 @@ let CommunityController = class CommunityController {
     }
 };
 exports.CommunityController = CommunityController;
+__decorate([
+    (0, common_1.Post)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Create a community' }),
+    (0, decorators_1.ApiDataResponse)(dto_1.GetCommunityDto, { status: common_1.HttpStatus.CREATED }),
+    openapi.ApiResponse({ status: 201, type: require("../entities/community.entity").Community }),
+    __param(0, (0, decorators_1.User)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [entities_1.User,
+        dto_1.CreateCommunityDto]),
+    __metadata("design:returntype", void 0)
+], CommunityController.prototype, "create", null);
 __decorate([
     (0, common_1.Get)(),
     (0, swagger_1.ApiOperation)({ summary: 'Get all communities' }),
@@ -118,17 +138,33 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], CommunityController.prototype, "removeAll", null);
 __decorate([
-    (0, common_1.Post)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Create a community' }),
-    (0, decorators_1.ApiDataResponse)(dto_1.GetCommunityDto),
-    openapi.ApiResponse({ status: 201, type: require("../entities/community.entity").Community }),
-    __param(0, (0, decorators_1.User)()),
-    __param(1, (0, common_1.Body)()),
+    (0, common_1.Put)(':id/image'),
+    (0, decorators_1.FileUpload)({
+        summary: 'Update a community image',
+        description: 'Image (JPEG or PNG, max size: 2MB)',
+    }),
+    (0, decorators_1.ApiDataResponse)(dto_3.FileUploadResponseDto),
+    openapi.ApiResponse({ status: 200, type: require("../common/dto/file-upload.dto").FileUploadResponseDto }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, decorators_1.User)('id')),
+    __param(2, (0, common_1.UploadedFile)((0, utils_1.FileValidator)(/jpe?g|png/))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [entities_1.User,
-        dto_1.CreateCommunityDto]),
+    __metadata("design:paramtypes", [Number, Number, Object]),
     __metadata("design:returntype", void 0)
-], CommunityController.prototype, "create", null);
+], CommunityController.prototype, "updatePicture", null);
+__decorate([
+    (0, common_1.Delete)(':id/image'),
+    (0, decorators_1.NoContent)({
+        summary: 'Delete the community image',
+        description: 'Image deleted successfully',
+    }),
+    openapi.ApiResponse({ status: 200 }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, decorators_1.User)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, Number]),
+    __metadata("design:returntype", void 0)
+], CommunityController.prototype, "removePostImage", null);
 __decorate([
     (0, common_1.Post)(':id/join'),
     (0, swagger_1.ApiOperation)({ summary: 'Join a community' }),
@@ -157,7 +193,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)(':id/members'),
     (0, swagger_1.ApiOperation)({ summary: 'Get all members of a community' }),
-    (0, decorators_1.ApiDataResponse)(entities_1.User),
+    (0, decorators_1.ApiDataResponse)(dto_2.GetUserDto),
     openapi.ApiResponse({ status: 200, type: [require("../entities/user.entity").User] }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __metadata("design:type", Function),

@@ -22,6 +22,7 @@ class SearchQueryDto extends base_query_dto_1.BaseQueryDto {
 exports.SearchQueryDto = SearchQueryDto;
 __decorate([
     (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsAlphanumeric)(),
     __metadata("design:type", String)
 ], SearchQueryDto.prototype, "search", void 0);
 //# sourceMappingURL=search-query.dto.js.map

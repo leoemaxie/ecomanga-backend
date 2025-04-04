@@ -16,10 +16,10 @@ const entities_1 = require("../entities");
 const services_1 = require("../common/services");
 let ProductService = class ProductService {
     em;
-    hs;
-    constructor(em, hs) {
+    fs;
+    constructor(em, fs) {
         this.em = em;
-        this.hs = hs;
+        this.fs = fs;
     }
     async create(dto, user) {
         const product = new entities_1.Product({ ...dto, seller: user });
@@ -48,13 +48,26 @@ let ProductService = class ProductService {
         await this.em.persistAndFlush(product);
         return product;
     }
+    async updateProductImage(id, userId, image) {
+        const product = await this.em.findOneOrFail(entities_1.Product, {
+            id,
+            seller: userId,
+        });
+        return this.fs.upload(product, id, 'image', image);
+    }
+    async removeProductImage(id, userId) {
+        const product = await this.em.findOneOrFail(entities_1.Product, {
+            id,
+            seller: userId,
+        });
+        return this.fs.remove(product, product.image, 'image');
+    }
     async delete(id, userId) {
         const product = await this.em.findOneOrFail(entities_1.Product, {
             id,
             seller: userId,
         });
         await this.em.removeAndFlush(product);
-        return product;
     }
     async deleteAll(userId) {
         await this.em.nativeDelete(entities_1.Product, { seller: userId });
@@ -64,6 +77,6 @@ exports.ProductService = ProductService;
 exports.ProductService = ProductService = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [postgresql_1.EntityManager,
-        services_1.HelperService])
+        services_1.FileService])
 ], ProductService);
 //# sourceMappingURL=product.service.js.map

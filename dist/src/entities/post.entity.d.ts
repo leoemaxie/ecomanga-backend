@@ -7,5 +7,6 @@ export declare class Post extends Base {
     content: string;
     image?: string;
     author: User;
+    persistSlug(): Promise<void>;
     constructor(title: string, content: string, user: User);
 }

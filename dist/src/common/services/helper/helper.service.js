@@ -23,26 +23,17 @@ let HelperService = class HelperService {
         const sort = query.sort?.trim();
         if (!sort)
             return {};
-        const [field, order] = sort.split(':');
-        if (!fields.includes(field))
-            return {};
-        console.log({
-            orderBy: { [field]: order.toUpperCase() },
-        });
-        return {
-            orderBy: { [field]: order.toUpperCase() },
-        };
-    }
-    buildFilterQuery(query, fields) {
-        return fields.reduce((acc, field) => {
-            if (query[field]) {
-                return {
-                    ...acc,
-                    [field]: query[field],
-                };
-            }
+        const sortGroup = sort.split(',').reduce((acc, sortField) => {
+            const direction = sortField.startsWith('-') ? 'DESC' : 'ASC';
+            const field = sortField.replace(/^-/, '');
+            if (!fields.includes(field))
+                return acc;
+            acc[field] = direction;
             return acc;
         }, {});
+        return {
+            orderBy: sortGroup,
+        };
     }
     buildGroupQuery(query, fields) {
         const group = query.group?.trim();
@@ -54,6 +45,35 @@ let HelperService = class HelperService {
             [group]: { $group: group },
         };
     }
+    buildRangeQuery(query) {
+        const { from, fromTime, to, toTime, dateField, lastDays } = query;
+        const filters = {};
+        if (lastDays) {
+            const date = new Date();
+            date.setDate(date.getDate() - lastDays);
+            filters[dateField] = { $gte: date };
+            return filters;
+        }
+        const parseDateTime = (date, time) => {
+            const parsedDate = new Date(date);
+            if (time) {
+                const [hours, minutes, seconds = 0] = time.split(':').map(Number);
+                parsedDate.setUTCHours(hours, minutes, seconds);
+            }
+            return parsedDate;
+        };
+        if (from) {
+            filters[dateField] = { $gte: parseDateTime(from, fromTime) };
+        }
+        if (to) {
+            const toDate = parseDateTime(to, toTime);
+            if (from && toDate < parseDateTime(from)) {
+                throw new common_1.BadRequestException(`End date (${to}) must be greater than or equal to start date (${from})`);
+            }
+            filters[dateField] = { ...filters[dateField], $lte: toDate };
+        }
+        return filters;
+    }
     buildQuery(query, fields) {
         return {
             limit: query.limit,
@@ -62,12 +82,12 @@ let HelperService = class HelperService {
             ...this.buildGroupQuery(query, fields),
         };
     }
-    removeBaseQuery(dto) {
-        const { limit, offset, sort, group, page, ...rest } = dto;
+    stripBaseQueryFields(dto) {
+        const { limit, offset, sort, group, from, fromTime, toTime, to, lastDays, dateField, ...rest } = dto;
         return rest;
     }
-    removeEmptyQuery(query) {
-        const filteredQuery = this.removeBaseQuery(query);
+    sanitizeQuery(query) {
+        const filteredQuery = this.stripBaseQueryFields(query);
         for (const key in filteredQuery) {
             if (!filteredQuery[key]) {
                 delete filteredQuery[key];

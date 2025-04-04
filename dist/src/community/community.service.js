@@ -16,10 +16,10 @@ const entities_1 = require("../entities");
 const services_1 = require("../common/services");
 let CommunityService = class CommunityService {
     em;
-    hs;
-    constructor(em, hs) {
+    fs;
+    constructor(em, fs) {
         this.em = em;
-        this.hs = hs;
+        this.fs = fs;
     }
     async create(dto, user) {
         const community = new entities_1.Community({ ...dto, creator: user });
@@ -42,6 +42,20 @@ let CommunityService = class CommunityService {
     async findAll(query) {
         const communities = await this.em.find(entities_1.Community, {});
         return communities;
+    }
+    async updateImage(id, userId, image) {
+        const community = await this.em.findOneOrFail(entities_1.Community, {
+            id,
+            creator: userId,
+        });
+        return this.fs.upload(community, id, 'image', image);
+    }
+    async removeImage(id, userId) {
+        const community = await this.em.findOneOrFail(entities_1.Community, {
+            id,
+            creator: userId,
+        });
+        return this.fs.remove(community, community.image, 'image');
     }
     async remove(id, userId) {
         await this.em.nativeDelete(entities_1.Community, {
@@ -81,6 +95,6 @@ exports.CommunityService = CommunityService;
 exports.CommunityService = CommunityService = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [postgresql_1.EntityManager,
-        services_1.HelperService])
+        services_1.FileService])
 ], CommunityService);
 //# sourceMappingURL=community.service.js.map

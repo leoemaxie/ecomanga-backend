@@ -18,10 +18,8 @@ const dto_1 = require("../../common/dto");
 class GetActivityQueryDto extends dto_1.BaseQueryDto {
     name;
     priority;
-    createdAt;
-    period;
     static _OPENAPI_METADATA_FACTORY() {
-        return { name: { required: false, type: () => String }, priority: { required: false, enum: require("../../common/constants/index").Priority }, createdAt: { required: false, type: () => Date }, period: { required: false, enum: require("../../common/constants/filter").TimePeriod } };
+        return { name: { required: false, type: () => String }, priority: { required: false, enum: require("../../common/constants/index").Priority } };
     }
 }
 exports.GetActivityQueryDto = GetActivityQueryDto;
@@ -35,19 +33,14 @@ __decorate([
     (0, class_validator_1.IsEnum)(constants_1.Priority),
     __metadata("design:type", String)
 ], GetActivityQueryDto.prototype, "priority", void 0);
-__decorate([
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsDate)(),
-    __metadata("design:type", Date)
-], GetActivityQueryDto.prototype, "createdAt", void 0);
-__decorate([
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsEnum)(constants_1.TimePeriod),
-    __metadata("design:type", String)
-], GetActivityQueryDto.prototype, "period", void 0);
 class DeleteActivityQueryDto extends (0, swagger_1.PickType)(GetActivityQueryDto, [
-    'period',
+    'from',
+    'to',
+    'lastDays',
+    'fromTime',
+    'toTime',
     'priority',
+    'dateField',
 ]) {
     static _OPENAPI_METADATA_FACTORY() {
         return {};

@@ -11,24 +11,20 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PostQueryDto = void 0;
 const openapi = require("@nestjs/swagger");
+const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 const dto_1 = require("../../../common/dto");
-class PostQueryDto extends dto_1.BaseQueryDto {
+class PostQueryDto extends dto_1.SearchQueryDto {
     author;
-    date;
     static _OPENAPI_METADATA_FACTORY() {
-        return { author: { required: true, type: () => String }, date: { required: true, type: () => Date } };
+        return { author: { required: true, type: () => String } };
     }
 }
 exports.PostQueryDto = PostQueryDto;
 __decorate([
     (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsAlphanumeric)(),
+    (0, class_transformer_1.Expose)({ name: 'author.username' }),
     __metadata("design:type", String)
 ], PostQueryDto.prototype, "author", void 0);
-__decorate([
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsDate)(),
-    (0, class_validator_1.MinDate)(new Date('2025-01-01')),
-    __metadata("design:type", Date)
-], PostQueryDto.prototype, "date", void 0);
 //# sourceMappingURL=post-query.dto.js.map

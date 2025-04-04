@@ -18,9 +18,11 @@ const dto_1 = require("./dto");
 let PostService = class PostService {
     em;
     hs;
-    constructor(em, hs) {
+    fs;
+    constructor(em, hs, fs) {
         this.em = em;
         this.hs = hs;
+        this.fs = fs;
     }
     async create(user, dto) {
         const post = new entities_1.Post(dto.title, dto.content, user);
@@ -30,11 +32,12 @@ let PostService = class PostService {
     }
     async findAll(query, userId) {
         const fields = this.hs.getFieldsFromDto(entities_1.Post, dto_1.ListPostDto);
-        const posts = await this.em.find(entities_1.Post, {}, {
-            fields,
-            populate: ['author'],
-        });
-        return posts.map((post) => this.hs.mapEntityToDto(post, dto_1.ListPostDto, { author: 'username' }));
+        console.log(fields);
+        const baseQuery = this.hs.buildQuery(query, fields);
+        const range = this.hs.buildRangeQuery(query);
+        const user = userId ? { author: userId } : {};
+        const posts = await this.em.find(entities_1.Post, { ...this.hs.sanitizeQuery(query), ...range, ...user }, { ...baseQuery, populate: ['author'] });
+        return posts;
     }
     async findOne(id) {
         const fields = this.hs.getFieldsFromDto(entities_1.Post, dto_1.GetPostDto);
@@ -55,6 +58,16 @@ let PostService = class PostService {
         const post = await this.em.findOneOrFail(entities_1.Post, id);
         this.hs.verifyOwnership(post, userId, (entity, userId) => entity.author.id === userId);
         await this.em.removeAndFlush(post);
+    }
+    async updatePostImage(id, userId, file) {
+        const post = await this.em.findOneOrFail(entities_1.Post, id);
+        this.hs.verifyOwnership(post, userId, (entity, userId) => entity.author.id === userId);
+        return this.fs.upload(post, id, 'image', file);
+    }
+    async removePostImage(id, userId) {
+        const post = await this.em.findOneOrFail(entities_1.Post, id);
+        this.hs.verifyOwnership(post, userId, (entity, userId) => entity.author.id === userId);
+        await this.fs.remove(post, post.image, 'image');
     }
     async findBySlug(slug) {
         const post = this.em.findOneOrFail(entities_1.Post, { slug });
@@ -154,6 +167,7 @@ exports.PostService = PostService;
 exports.PostService = PostService = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [postgresql_1.EntityManager,
-        services_1.HelperService])
+        services_1.HelperService,
+        services_1.FileService])
 ], PostService);
 //# sourceMappingURL=post.service.js.map

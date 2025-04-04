@@ -84,6 +84,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)(':id'),
     (0, swagger_1.ApiOperation)({ summary: 'Get a cart' }),
+    (0, decorators_1.ApiDataResponse)(dto_1.GetCartDto),
     openapi.ApiResponse({ status: 200, type: require("../entities/cart.entity").Cart }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, decorators_1.User)('id')),

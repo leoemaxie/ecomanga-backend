@@ -198,6 +198,33 @@ declare const _default: () => Promise<{
                     type: () => StringConstructor;
                     pattern: string;
                 };
+                from: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                to: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                lastDays: {
+                    required: boolean;
+                    type: () => NumberConstructor;
+                    minimum: number;
+                };
+                fromTime: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                    pattern: string;
+                };
+                toTime: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                    pattern: string;
+                };
+                dateField: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
                 group: {
                     required: boolean;
                     type: () => StringConstructor;
@@ -229,6 +256,10 @@ declare const _default: () => Promise<{
             };
         })[] | (Promise<typeof import("./entities/user.entity")> | {
             User: {
+                id: {
+                    required: boolean;
+                    type: () => NumberConstructor;
+                };
                 userId: {
                     required: boolean;
                     type: () => StringConstructor;
@@ -238,6 +269,10 @@ declare const _default: () => Promise<{
                     type: () => StringConstructor;
                 };
                 username: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                password: {
                     required: boolean;
                     type: () => StringConstructor;
                 };
@@ -516,7 +551,7 @@ declare const _default: () => Promise<{
                     required: boolean;
                     type: () => StringConstructor;
                 };
-                images: {
+                image: {
                     required: boolean;
                     type: () => StringConstructor;
                 };
@@ -609,10 +644,6 @@ declare const _default: () => Promise<{
         })[] | (Promise<typeof import("./entities/follower.entity")> | {
             Follower: {
                 follower: {
-                    required: boolean;
-                    type: () => typeof import("./entities/user.entity").User;
-                };
-                following: {
                     required: boolean;
                     type: () => typeof import("./entities/user.entity").User;
                 };
@@ -711,15 +742,23 @@ declare const _default: () => Promise<{
             };
         })[] | (Promise<typeof import("./entities/payment-method.entity")> | {
             PaymentMethod: {
+                cardHolder: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
                 cardNumber: {
                     required: boolean;
                     type: () => StringConstructor;
                 };
-                expirationDate: {
+                cvv: {
                     required: boolean;
                     type: () => StringConstructor;
                 };
-                cvv: {
+                serializedCardNumber: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                expirationDate: {
                     required: boolean;
                     type: () => StringConstructor;
                 };
@@ -888,14 +927,6 @@ declare const _default: () => Promise<{
                     required: boolean;
                     enum: typeof import("./common/constants/index").Priority;
                 };
-                createdAt: {
-                    required: boolean;
-                    type: () => DateConstructor;
-                };
-                period: {
-                    required: boolean;
-                    enum: typeof import("./common/constants/filter").TimePeriod;
-                };
             };
             DeleteActivityQueryDto: {};
         })[] | (Promise<typeof import("./activity/dto/list-activity.dto")> | {
@@ -942,20 +973,11 @@ declare const _default: () => Promise<{
                     type: () => NumberConstructor;
                     minimum: number;
                 };
-                image: {
-                    required: boolean;
-                    type: () => StringConstructor;
-                };
                 category: {
                     required: boolean;
                     type: () => StringConstructor;
                 };
                 stock: {
-                    required: boolean;
-                    type: () => NumberConstructor;
-                    minimum: number;
-                };
-                rating: {
                     required: boolean;
                     type: () => NumberConstructor;
                     minimum: number;
@@ -984,10 +1006,27 @@ declare const _default: () => Promise<{
                     minimum: number;
                 };
             };
+        })[] | (Promise<typeof import("./product/dto/get-product.dto")> | {
+            GetProductDto: {
+                id: {
+                    required: boolean;
+                    type: () => NumberConstructor;
+                };
+                rating: {
+                    required: boolean;
+                    type: () => NumberConstructor;
+                };
+                seller: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                carts: {
+                    required: boolean;
+                    type: () => NumberConstructor;
+                };
+            };
         })[] | (Promise<typeof import("./product/dto/list-product.dto")> | {
             ListProductDto: {};
-        })[] | (Promise<typeof import("./product/dto/get-product.dto")> | {
-            GetProductDto: {};
         })[] | (Promise<typeof import("./user/dto/create-user.dto")> | {
             CreateUserDto: {
                 firstName: {
@@ -1096,6 +1135,116 @@ declare const _default: () => Promise<{
                     required: boolean;
                     enum: typeof import("./common/constants/index").Gender;
                 };
+                dateField: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+            };
+        })[] | (Promise<typeof import("./profile/dto/get-profile.dto")> | {
+            GetProfileDto: {
+                userId: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                email: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                phoneNo: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                balance: {
+                    required: boolean;
+                    type: () => NumberConstructor;
+                };
+                isVerified: {
+                    required: boolean;
+                    type: () => BooleanConstructor;
+                };
+                emailVerifiedAt: {
+                    required: boolean;
+                    type: () => DateConstructor;
+                };
+                phoneNoVerifiedAt: {
+                    required: boolean;
+                    type: () => DateConstructor;
+                };
+                challengeCount: {
+                    required: boolean;
+                    type: () => NumberConstructor;
+                };
+                followingCount: {
+                    required: boolean;
+                    type: () => NumberConstructor;
+                };
+                followerCount: {
+                    required: boolean;
+                    type: () => NumberConstructor;
+                };
+                badgeCount: {
+                    required: boolean;
+                    type: () => NumberConstructor;
+                };
+                updatedAt: {
+                    required: boolean;
+                    type: () => DateConstructor;
+                };
+            };
+        })[] | (Promise<typeof import("./profile/dto/address/create-address.dto")> | {
+            CreateAddressDto: {
+                street: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                city: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                state: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                zip: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                country: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+            };
+        })[] | (Promise<typeof import("./profile/dto/address/update-address.dto")> | {
+            UpdateAddressDto: {};
+        })[] | (Promise<typeof import("./profile/dto/address/get-address.dto")> | {
+            GetAddressDto: {
+                id: {
+                    required: boolean;
+                    type: () => NumberConstructor;
+                };
+                createdAt: {
+                    required: boolean;
+                    type: () => DateConstructor;
+                };
+                updatedAt: {
+                    required: boolean;
+                    type: () => DateConstructor;
+                };
+                address: {
+                    required: boolean;
+                    type: () => typeof import("./entities/address.entity").Address;
+                };
+            };
+        })[] | (Promise<typeof import("./profile/dto/get-social-account.dto")> | {
+            GetSocialAccountDto: {
+                providerId: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                provider: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
             };
         })[] | (Promise<typeof import("./auth/dto/login.dto")> | {
             LoginDto: {
@@ -1184,71 +1333,17 @@ declare const _default: () => Promise<{
         })[] | (Promise<typeof import("./auth/dto/verify-email.dto")> | {
             VerifyEmailDto: {};
             ResendEmailDto: {};
-        })[] | (Promise<typeof import("./profile/dto/get-profile.dto")> | {
-            GetProfileDto: {
-                userId: {
-                    required: boolean;
-                    type: () => NumberConstructor;
-                };
-                email: {
-                    required: boolean;
-                    type: () => StringConstructor;
-                };
-                phoneNo: {
-                    required: boolean;
-                    type: () => StringConstructor;
-                };
-                balance: {
-                    required: boolean;
-                    type: () => NumberConstructor;
-                };
-                isVerified: {
-                    required: boolean;
-                    type: () => BooleanConstructor;
-                };
-                billingAddress: {
-                    required: boolean;
-                    type: () => typeof import("./entities/billing-address.entity").BillingAddress;
-                };
-                badgeCount: {
-                    required: boolean;
-                    type: () => NumberConstructor;
-                };
-                emailVerifiedAt: {
-                    required: boolean;
-                    type: () => DateConstructor;
-                };
-                phoneNoVerifiedAt: {
-                    required: boolean;
-                    type: () => DateConstructor;
-                };
-                challengeCount: {
-                    required: boolean;
-                    type: () => NumberConstructor;
-                };
-                followingCount: {
-                    required: boolean;
-                    type: () => NumberConstructor;
-                };
-                followerCount: {
-                    required: boolean;
-                    type: () => NumberConstructor;
-                };
-                updatedAt: {
-                    required: boolean;
-                    type: () => DateConstructor;
-                };
-            };
         })[] | (Promise<typeof import("./payment/dto/methods/add-payment-method.dto")> | {
             AddPaymentMethodDto: {
                 cardNumber: {
                     required: boolean;
                     type: () => StringConstructor;
-                    format: string;
+                    pattern: string;
                 };
                 cardHolder: {
                     required: boolean;
                     type: () => StringConstructor;
+                    pattern: string;
                 };
                 expirationDate: {
                     required: boolean;
@@ -1258,12 +1353,36 @@ declare const _default: () => Promise<{
                     required: boolean;
                     type: () => StringConstructor;
                     minimum: number;
-                    minLength: number;
-                    maxLength: number;
+                    maximum: number;
                 };
             };
         })[] | (Promise<typeof import("./payment/dto/methods/get-payment-method.dto")> | {
-            GetPaymentMethodDto: {};
+            GetPaymentMethodDto: {
+                id: {
+                    required: boolean;
+                    type: () => NumberConstructor;
+                };
+                cardName: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                cardNumber: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                expirationDate: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                createdAt: {
+                    required: boolean;
+                    type: () => DateConstructor;
+                };
+                updatedAt: {
+                    required: boolean;
+                    type: () => DateConstructor;
+                };
+            };
         })[] | (Promise<typeof import("./payment/dto/methods/update-payment-method.dto")> | {
             UpdatePaymentMethodDto: {};
         })[] | (Promise<typeof import("./payment/dto/payments/create-payment.dto")> | {
@@ -1287,6 +1406,8 @@ declare const _default: () => Promise<{
                     type: () => StringConstructor;
                 };
             };
+        })[] | (Promise<typeof import("./payment/dto/payments/get-payment.dto")> | {
+            GetPaymentDto: {};
         })[] | (Promise<typeof import("./order/dto/create-order.dto")> | {
             CreateOrderDto: {
                 cartId: {
@@ -1514,12 +1635,7 @@ declare const _default: () => Promise<{
                 };
             };
         })[] | (Promise<typeof import("./cart/dto/get-cart.dto")> | {
-            GetCartDto: {
-                id: {
-                    required: boolean;
-                    type: () => StringConstructor;
-                };
-            };
+            GetCartDto: {};
         })[] | (Promise<typeof import("./leaderboard/dto/create-leaderboard.dto")> | {
             CreateLeaderboardDto: {};
         })[] | (Promise<typeof import("./leaderboard/dto/update-leaderboard.dto")> | {
@@ -1527,10 +1643,6 @@ declare const _default: () => Promise<{
         })[] | (Promise<typeof import("./badge/dto/create-badge.dto")> | {
             CreateBadgeDto: {
                 name: {
-                    required: boolean;
-                    type: () => StringConstructor;
-                };
-                icon: {
                     required: boolean;
                     type: () => StringConstructor;
                 };
@@ -1543,27 +1655,38 @@ declare const _default: () => Promise<{
             UpdateBadgeDto: {};
         })[] | (Promise<typeof import("./badge/dto/badge-query.dto")> | {
             BadgeQueryDto: {};
-        })[] | (Promise<typeof import("./badge/dto/list-badge.dto")> | {
-            ListBadgeDto: {};
         })[] | (Promise<typeof import("./badge/dto/get-badge.dto")> | {
             GetBadgeDto: {
                 id: {
                     required: boolean;
                     type: () => NumberConstructor;
                 };
+                icon: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                issuerId: {
+                    required: boolean;
+                    type: () => NumberConstructor;
+                };
             };
-        })[] | (Promise<typeof import("./challenge/dto/create-challenge.dto")> | {
-            CreateChallengeDto: {};
-        })[] | (Promise<typeof import("./challenge/dto/update-challenge.dto")> | {
-            UpdateChallengeDto: {};
-        })[] | (Promise<typeof import("./challenge/dto/challenge-query.dto")> | {
-            ChallengeQueryDto: {};
-        })[] | (Promise<typeof import("./challenge/dto/get-challenge.dto")> | {
-            GetChallengeDto: {};
-        })[] | (Promise<typeof import("./challenge/dto/list-challenge.dto")> | {
-            ListChallengeDto: {};
+        })[] | (Promise<typeof import("./badge/dto/list-badge.dto")> | {
+            ListBadgeDto: {};
         })[] | (Promise<typeof import("./community/dto/create-community.dto")> | {
-            CreateCommunityDto: {};
+            CreateCommunityDto: {
+                name: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                description: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                type: {
+                    required: boolean;
+                    enum: typeof import("./common/constants/index").CommunityType;
+                };
+            };
         })[] | (Promise<typeof import("./community/dto/update-community.dto")> | {
             UpdateCommunityDto: {};
         })[] | (Promise<typeof import("./community/dto/community-query.dto")> | {
@@ -1587,7 +1710,80 @@ declare const _default: () => Promise<{
                     required: boolean;
                     type: () => StringConstructor;
                 };
+                name: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                description: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                image: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                createdAt: {
+                    required: boolean;
+                    type: () => DateConstructor;
+                };
+                updatedAt: {
+                    required: boolean;
+                    type: () => DateConstructor;
+                };
             };
+        })[] | (Promise<typeof import("./challenge/dto/create-challenge.dto")> | {
+            CreateChallengeDto: {
+                name: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                description: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                points: {
+                    required: boolean;
+                    type: () => NumberConstructor;
+                    minimum: number;
+                };
+            };
+        })[] | (Promise<typeof import("./challenge/dto/update-challenge.dto")> | {
+            UpdateChallengeDto: {};
+        })[] | (Promise<typeof import("./challenge/dto/challenge-query.dto")> | {
+            ChallengeQueryDto: {};
+        })[] | (Promise<typeof import("./challenge/dto/get-challenge.dto")> | {
+            GetChallengeDto: {
+                name: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                description: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                image: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                points: {
+                    required: boolean;
+                    type: () => NumberConstructor;
+                };
+                creator: {
+                    required: boolean;
+                    type: () => StringConstructor;
+                };
+                createdAt: {
+                    required: boolean;
+                    type: () => DateConstructor;
+                };
+                updatedAt: {
+                    required: boolean;
+                    type: () => DateConstructor;
+                };
+            };
+        })[] | (Promise<typeof import("./challenge/dto/list-challenge.dto")> | {
+            ListChallengeDto: {};
         })[] | (Promise<typeof import("./notification/dto/get-notification.dto")> | {
             GetNotificationDto: {};
         })[] | (Promise<typeof import("./notification/dto/notification-query.dto")> | {
@@ -1642,15 +1838,17 @@ declare const _default: () => Promise<{
                 update: {
                     type: typeof import("./entities/product.entity").Product;
                 };
+                updatePicture: {
+                    type: typeof import("./common/dto/file-upload.dto").FileUploadResponseDto;
+                };
+                removePostImage: {};
                 findAll: {
                     type: typeof import("./entities/product.entity").Product[];
                 };
                 findOne: {
                     type: typeof import("./entities/product.entity").Product;
                 };
-                remove: {
-                    type: typeof import("./entities/product.entity").Product;
-                };
+                remove: {};
                 removeAll: {};
             };
         })[] | (Promise<typeof import("./auth/auth.controller")> | {
@@ -1665,7 +1863,7 @@ declare const _default: () => Promise<{
                 };
                 logout: {};
                 register: {
-                    type: typeof import("./user/dto/get-user.dto").GetUserDto;
+                    type: typeof import("./profile/dto/get-profile.dto").GetProfileDto;
                 };
                 refresh: {
                     type: typeof import("./auth/dto/refresh.dto").RefreshResponseDto;
@@ -1682,7 +1880,7 @@ declare const _default: () => Promise<{
         })[] | (Promise<typeof import("./user/user.controller")> | {
             UserController: {
                 updateProfile: {
-                    type: typeof import("./entities/user.entity").User;
+                    type: typeof import("./user/dto/get-user.dto").GetUserDto;
                 };
                 remove: {};
                 findAll: {
@@ -1729,6 +1927,10 @@ declare const _default: () => Promise<{
                 findBySlug: {
                     type: typeof import("./post/dto/post/get-post.dto").GetPostDto;
                 };
+                updatePicture: {
+                    type: typeof import("./common/dto/file-upload.dto").FileUploadResponseDto;
+                };
+                removePostImage: {};
                 comment: {
                     type: typeof import("./post/dto/comment/get-comment.dto").GetCommentDto;
                 };
@@ -1781,6 +1983,9 @@ declare const _default: () => Promise<{
             };
         })[] | (Promise<typeof import("./badge/badge.controller")> | {
             BadgeController: {
+                findAssignable: {
+                    type: typeof import("./entities/badge.entity").Badge[];
+                };
                 create: {
                     type: typeof import("./entities/badge.entity").Badge;
                 };
@@ -1793,8 +1998,45 @@ declare const _default: () => Promise<{
                 findAll: {
                     type: typeof import("./entities/badge.entity").Badge[];
                 };
+                updatePicture: {
+                    type: typeof import("./common/dto/file-upload.dto").FileUploadResponseDto;
+                };
+                removePostImage: {};
+                remove: {};
+                assign: {};
+                unassign: {};
+                removeAll: {};
+            };
+        })[] | (Promise<typeof import("./community/community.controller")> | {
+            CommunityController: {
+                create: {
+                    type: typeof import("./entities/community.entity").Community;
+                };
+                findAll: {
+                    type: typeof import("./entities/community.entity").Community[];
+                };
+                findOne: {
+                    type: typeof import("./entities/community.entity").Community;
+                };
+                update: {
+                    type: typeof import("./entities/community.entity").Community;
+                };
                 remove: {};
                 removeAll: {};
+                updatePicture: {
+                    type: typeof import("./common/dto/file-upload.dto").FileUploadResponseDto;
+                };
+                removePostImage: {};
+                join: {
+                    type: typeof import("./entities/community.entity").Community;
+                };
+                leave: {};
+                getMembers: {
+                    type: typeof import("./entities/user.entity").User[];
+                };
+                getMember: {
+                    type: typeof import("./entities/user.entity").User;
+                };
             };
         })[] | (Promise<typeof import("./challenge/challenge.controller")> | {
             ChallengeController: {
@@ -1815,27 +2057,26 @@ declare const _default: () => Promise<{
             };
         })[] | (Promise<typeof import("./profile/profile.controller")> | {
             ProfileController: {
-                getProfile: {
-                    type: typeof import("./entities/user.entity").User;
-                };
+                getProfile: {};
                 updatePicture: {
                     type: typeof import("./common/dto/file-upload.dto").FileUploadResponseDto;
                 };
                 removePicture: {};
+                getPosts: {
+                    type: typeof import("./post/dto/post/list-post.dto").ListPostDto[];
+                };
                 getFollowing: {
-                    type: typeof import("./entities/follower.entity").Follower[];
+                    type: ObjectConstructor[];
                 };
                 getFollowers: {
-                    type: typeof import("./entities/follower.entity").Follower[];
+                    type: ObjectConstructor[];
                 };
                 followUser: {
-                    type: typeof import("./entities/follower.entity").Follower;
+                    type: ObjectConstructor;
                 };
-                unfollowUser: {
-                    type: typeof import("./entities/follower.entity").Follower;
-                };
+                unfollowUser: {};
                 getBadges: {
-                    type: typeof import("./entities/user-badge.entity").UserBadge[];
+                    type: ObjectConstructor[];
                 };
                 addPaymentMethod: {
                     type: typeof import("./entities/payment-method.entity").PaymentMethod;
@@ -1846,56 +2087,29 @@ declare const _default: () => Promise<{
                 getPaymentMethod: {
                     type: typeof import("./entities/payment-method.entity").PaymentMethod;
                 };
-                removePaymentMethod: {
-                    type: typeof import("./entities/payment-method.entity").PaymentMethod;
-                };
-                getCommunities: {
-                    type: typeof import("./entities/community-user.entity").CommunityUser[];
-                };
-                getChallenges: {
-                    type: typeof import("./entities/user-challenge.entity").UserChallenge[];
-                };
-                getSocialAccounts: {
-                    type: typeof import("./entities/social-account.entity").SocialAccount[];
-                };
+                removePaymentMethod: {};
+                getCommunities: {};
+                getChallenges: {};
+                getSocialAccounts: {};
                 updatePaymentMethod: {
                     type: typeof import("./entities/payment-method.entity").PaymentMethod;
                 };
                 getInvoices: {
                     type: typeof import("./entities/payment.entity").Payment[];
                 };
-                getShippingAddress: {
-                    type: typeof import("./entities/shipping-address.entity").ShippingAddress[];
+                getShippingAddress: {};
+                addShippingAddress: {
+                    type: typeof import("./entities/shipping-address.entity").ShippingAddress;
                 };
-            };
-        })[] | (Promise<typeof import("./community/community.controller")> | {
-            CommunityController: {
-                findAll: {
-                    type: typeof import("./entities/community.entity").Community[];
+                updateShippingAddress: {};
+                removeShippingAddress: {};
+                getBillingAddress: {
+                    type: ObjectConstructor;
                 };
-                findOne: {
-                    type: typeof import("./entities/community.entity").Community;
+                updateBillingAddress: {
+                    type: ObjectConstructor;
                 };
-                update: {
-                    type: typeof import("./entities/community.entity").Community;
-                };
-                remove: {};
-                removeAll: {};
-                create: {
-                    type: typeof import("./entities/community.entity").Community;
-                };
-                join: {
-                    type: typeof import("./entities/community.entity").Community;
-                };
-                leave: {
-                    type: typeof import("./entities/community.entity").Community;
-                };
-                getMembers: {
-                    type: typeof import("./entities/user.entity").User[];
-                };
-                getMember: {
-                    type: typeof import("./entities/user.entity").User;
-                };
+                removeBillingAddress: {};
             };
         })[])[];
     };

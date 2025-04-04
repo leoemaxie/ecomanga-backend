@@ -20,7 +20,6 @@ const decorators_1 = require("../common/decorators");
 const entities_1 = require("../entities");
 const profile_service_1 = require("./profile.service");
 const post_service_1 = require("../post/post.service");
-const user_service_1 = require("../user/user.service");
 const payment_service_1 = require("../payment/payment.service");
 const utils_1 = require("../common/utils");
 const decorators_2 = require("../common/decorators");
@@ -29,25 +28,28 @@ const dto_2 = require("./dto");
 const dto_3 = require("../common/dto");
 const dto_4 = require("../post/dto");
 const dto_5 = require("../user/dto");
+const services_1 = require("../common/services");
+const dto_6 = require("../community/dto");
+const dto_7 = require("../badge/dto");
 let ProfileController = class ProfileController {
     profileService;
     paymentService;
     postService;
-    userService;
-    constructor(profileService, paymentService, postService, userService) {
+    fs;
+    constructor(profileService, paymentService, postService, fs) {
         this.profileService = profileService;
         this.paymentService = paymentService;
         this.postService = postService;
-        this.userService = userService;
+        this.fs = fs;
     }
     getProfile(user) {
         return this.profileService.getProfile(user);
     }
     updatePicture(user, file) {
-        return this.userService.uploadPicture(user, file);
+        return this.fs.upload(user, user.id, 'picture', file);
     }
     removePicture(user) {
-        return this.userService.removePicture(user);
+        return this.fs.remove(user, user.picture, 'picture');
     }
     getPosts(query, userId) {
         return this.postService.findAll(query, userId);
@@ -128,7 +130,7 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], ProfileController.prototype, "getProfile", null);
 __decorate([
-    (0, common_1.Patch)('picture'),
+    (0, common_1.Put)('picture'),
     (0, decorators_2.FileUpload)({
         summary: 'Update a user profile picture',
         description: 'Image (JPEG or PNG, max size: 2MB)',
@@ -157,7 +159,7 @@ __decorate([
     (0, common_1.Get)('posts'),
     (0, swagger_1.ApiOperation)({ summary: 'Get all posts by the user' }),
     (0, decorators_1.ApiPaginatedResponse)(dto_4.ListPostDto),
-    openapi.ApiResponse({ status: 200, type: [require("../post/dto/post/list-post.dto").ListPostDto] }),
+    openapi.ApiResponse({ status: 200, type: [Object] }),
     __param(0, (0, common_1.Query)()),
     __param(1, (0, decorators_1.User)('id')),
     __metadata("design:type", Function),
@@ -177,7 +179,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)('followers'),
     (0, swagger_1.ApiOperation)({ summary: 'Get all followers of the user' }),
-    (0, decorators_1.ApiPaginatedResponse)(entities_1.User),
+    (0, decorators_1.ApiPaginatedResponse)(dto_5.GetUserDto),
     openapi.ApiResponse({ status: 200, type: [Object] }),
     __param(0, (0, decorators_1.User)()),
     __metadata("design:type", Function),
@@ -187,7 +189,7 @@ __decorate([
 __decorate([
     (0, common_1.Post)('follow/:username'),
     (0, swagger_1.ApiOperation)({ summary: 'Follow a user' }),
-    (0, decorators_2.ApiDataResponse)(entities_1.Follower),
+    (0, decorators_2.ApiDataResponse)(dto_5.GetUserDto),
     openapi.ApiResponse({ status: 201, type: Object }),
     __param(0, (0, decorators_1.User)()),
     __param(1, (0, common_1.Param)('username')),
@@ -211,7 +213,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)('badges'),
     (0, swagger_1.ApiOperation)({ summary: 'Get all badges of the user' }),
-    (0, decorators_1.ApiPaginatedResponse)(entities_1.UserBadge),
+    (0, decorators_1.ApiPaginatedResponse)(dto_7.GetBadgeDto),
     openapi.ApiResponse({ status: 200, type: [Object] }),
     __param(0, (0, decorators_1.User)()),
     __metadata("design:type", Function),
@@ -266,7 +268,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)('communities'),
     (0, swagger_1.ApiOperation)({ summary: 'Get all communities joined by the user' }),
-    (0, decorators_1.ApiPaginatedResponse)(entities_1.Community),
+    (0, decorators_1.ApiPaginatedResponse)(dto_6.GetCommunityDto),
     openapi.ApiResponse({ status: 200 }),
     __param(0, (0, decorators_1.User)()),
     __metadata("design:type", Function),
@@ -276,7 +278,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)('challenges'),
     (0, swagger_1.ApiOperation)({ summary: 'Get all challenges created by the user' }),
-    (0, decorators_1.ApiPaginatedResponse)(entities_1.Community),
+    (0, decorators_1.ApiPaginatedResponse)(dto_6.GetCommunityDto),
     openapi.ApiResponse({ status: 200 }),
     __param(0, (0, decorators_1.User)()),
     __metadata("design:type", Function),
@@ -286,7 +288,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)('social-accounts'),
     (0, swagger_1.ApiOperation)({ summary: 'Get all social accounts of the user' }),
-    (0, decorators_1.ApiPaginatedResponse)(entities_1.SocialAccount),
+    (0, decorators_1.ApiPaginatedResponse)(dto_2.GetSocialAccountDto),
     openapi.ApiResponse({ status: 200 }),
     __param(0, (0, decorators_1.User)()),
     __metadata("design:type", Function),
@@ -296,7 +298,7 @@ __decorate([
 __decorate([
     (0, common_1.Patch)('payment/method/:id'),
     (0, swagger_1.ApiOperation)({ summary: 'Update a payment method' }),
-    (0, decorators_2.ApiDataResponse)(entities_1.PaymentMethod),
+    (0, decorators_2.ApiDataResponse)(dto_1.GetPaymentMethodDto),
     openapi.ApiResponse({ status: 200, type: require("../entities/payment-method.entity").PaymentMethod }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, decorators_1.User)('id')),
@@ -308,7 +310,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)('payment/invoices'),
     (0, swagger_1.ApiOperation)({ summary: 'Get all invoices' }),
-    (0, decorators_1.ApiPaginatedResponse)(entities_1.Payment),
+    (0, decorators_1.ApiPaginatedResponse)(dto_1.GetPaymentDto),
     openapi.ApiResponse({ status: 200, type: [require("../entities/payment.entity").Payment] }),
     __param(0, (0, decorators_1.User)('id')),
     __metadata("design:type", Function),
@@ -400,6 +402,6 @@ exports.ProfileController = ProfileController = __decorate([
     __metadata("design:paramtypes", [profile_service_1.ProfileService,
         payment_service_1.PaymentService,
         post_service_1.PostService,
-        user_service_1.UserService])
+        services_1.FileService])
 ], ProfileController);
 //# sourceMappingURL=profile.controller.js.map

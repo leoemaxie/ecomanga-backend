@@ -43,7 +43,7 @@ __decorate([
     (0, common_1.Patch)(':id'),
     (0, swagger_1.ApiOperation)({ summary: 'Update a user' }),
     (0, decorators_1.ApiDataResponse)(dto_1.GetUserDto),
-    openapi.ApiResponse({ status: 200, type: require("../entities/user.entity").User }),
+    openapi.ApiResponse({ status: 200, type: require("./dto/get-user.dto").GetUserDto }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, decorators_1.User)()),
     __param(2, (0, common_1.Body)()),
@@ -87,7 +87,6 @@ __decorate([
 ], UserController.prototype, "findOne", null);
 exports.UserController = UserController = __decorate([
     (0, common_1.Controller)('users'),
-    (0, swagger_1.ApiBearerAuth)(),
     (0, decorators_1.ApiException)(),
     __metadata("design:paramtypes", [user_service_1.UserService])
 ], UserController);

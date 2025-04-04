@@ -21,13 +21,15 @@ let Post = class Post extends base_entity_1.Base {
     content;
     image;
     author;
+    async persistSlug() {
+        this.slug = convertToSlug(this.title) + '-' + this.id;
+    }
     constructor(title, content, user) {
         super();
         this.title = title;
         this.content = content;
         this.author = user;
         this.description = this.content.slice(0, 995) + '...';
-        this.slug = convertToSlug(title);
     }
     static _OPENAPI_METADATA_FACTORY() {
         return { slug: { required: false, type: () => String }, title: { required: true, type: () => String }, description: { required: false, type: () => String }, content: { required: true, type: () => String }, image: { required: false, type: () => String }, author: { required: true, type: () => require("./user.entity").User } };
@@ -55,9 +57,16 @@ __decorate([
     __metadata("design:type", String)
 ], Post.prototype, "image", void 0);
 __decorate([
-    (0, core_1.ManyToOne)({ deleteRule: 'cascade' }),
+    (0, core_1.ManyToOne)({ deleteRule: 'cascade', serializer: (e) => e.username }),
     __metadata("design:type", user_entity_1.User)
 ], Post.prototype, "author", void 0);
+__decorate([
+    (0, core_1.AfterCreate)(),
+    (0, core_1.AfterUpdate)(),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], Post.prototype, "persistSlug", null);
 exports.Post = Post = __decorate([
     (0, core_1.Entity)(),
     __metadata("design:paramtypes", [String, String, user_entity_1.User])

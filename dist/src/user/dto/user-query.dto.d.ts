@@ -4,4 +4,5 @@ export declare class UserQueryDto extends SearchQueryDto {
     role?: Role;
     isVerified?: boolean;
     gender?: Gender;
+    dateField?: string;
 }

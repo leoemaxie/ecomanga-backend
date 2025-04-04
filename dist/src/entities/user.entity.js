@@ -12,8 +12,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.User = void 0;
 const openapi = require("@nestjs/swagger");
 const core_1 = require("@mikro-orm/core");
-const swagger_1 = require("@nestjs/swagger");
-const class_transformer_1 = require("class-transformer");
 const argon2_1 = require("argon2");
 const constants_1 = require("../common/constants");
 const _1 = require(".");
@@ -58,12 +56,11 @@ let User = class User {
         Object.assign(this, partial);
     }
     static _OPENAPI_METADATA_FACTORY() {
-        return { userId: { required: false, type: () => String, default: crypto.randomUUID() }, email: { required: true, type: () => String }, username: { required: true, type: () => String }, firstName: { required: false, type: () => String }, lastName: { required: false, type: () => String }, phoneNo: { required: false, type: () => String }, picture: { required: false, type: () => String }, role: { required: false, default: constants_1.Role.USER, enum: require("../common/constants/index").Role }, balance: { required: false, type: () => Number, default: 0 }, gender: { required: false, enum: require("../common/constants/index").Gender }, dob: { required: false, type: () => Date }, isBlockedUntil: { required: false, type: () => Date }, isVerified: { required: false, type: () => Boolean, default: false }, emailVerifiedAt: { required: false, type: () => Date }, phoneNoVerifiedAt: { required: false, type: () => Date }, joinedAt: { required: true, type: () => Object, default: new Date() }, updatedAt: { required: true, type: () => Object, default: new Date() }, billingAddress: { required: false, type: () => require("./billing-address.entity").BillingAddress }, shippingAddresses: { required: true, type: () => Object, default: new core_1.Collection(this) }, badges: { required: true, type: () => Object, default: new core_1.Collection(this) }, communities: { required: true, type: () => Object, default: new core_1.Collection(this) }, followers: { required: true, type: () => Object, default: new core_1.Collection(this) }, following: { required: true, type: () => Object, default: new core_1.Collection(this) }, socialAccounts: { required: true, type: () => Object, default: new core_1.Collection(this) }, challenges: { required: true, type: () => Object, default: new core_1.Collection(this) } };
+        return { id: { required: false, type: () => Number }, userId: { required: false, type: () => String, default: crypto.randomUUID() }, email: { required: true, type: () => String }, username: { required: true, type: () => String }, password: { required: false, type: () => String }, firstName: { required: false, type: () => String }, lastName: { required: false, type: () => String }, phoneNo: { required: false, type: () => String }, picture: { required: false, type: () => String }, role: { required: false, default: constants_1.Role.USER, enum: require("../common/constants/index").Role }, balance: { required: false, type: () => Number, default: 0 }, gender: { required: false, enum: require("../common/constants/index").Gender }, dob: { required: false, type: () => Date }, isBlockedUntil: { required: false, type: () => Date }, isVerified: { required: false, type: () => Boolean, default: false }, emailVerifiedAt: { required: false, type: () => Date }, phoneNoVerifiedAt: { required: false, type: () => Date }, joinedAt: { required: true, type: () => Object, default: new Date() }, updatedAt: { required: true, type: () => Object, default: new Date() }, billingAddress: { required: false, type: () => require("./billing-address.entity").BillingAddress }, shippingAddresses: { required: true, type: () => Object, default: new core_1.Collection(this) }, badges: { required: true, type: () => Object, default: new core_1.Collection(this) }, communities: { required: true, type: () => Object, default: new core_1.Collection(this) }, followers: { required: true, type: () => Object, default: new core_1.Collection(this) }, following: { required: true, type: () => Object, default: new core_1.Collection(this) }, socialAccounts: { required: true, type: () => Object, default: new core_1.Collection(this) }, challenges: { required: true, type: () => Object, default: new core_1.Collection(this) } };
     }
 };
 exports.User = User;
 __decorate([
-    (0, swagger_1.ApiHideProperty)(),
     (0, core_1.PrimaryKey)({ autoincrement: true, hidden: true }),
     __metadata("design:type", Number)
 ], User.prototype, "id", void 0);
@@ -80,8 +77,6 @@ __decorate([
     __metadata("design:type", String)
 ], User.prototype, "username", void 0);
 __decorate([
-    (0, class_transformer_1.Exclude)(),
-    (0, swagger_1.ApiHideProperty)(),
     (0, core_1.Property)({ hidden: true }),
     __metadata("design:type", String)
 ], User.prototype, "password", void 0);

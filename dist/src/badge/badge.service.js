@@ -16,10 +16,10 @@ const entities_1 = require("../entities");
 const services_1 = require("../common/services");
 let BadgeService = class BadgeService {
     em;
-    hs;
-    constructor(em, hs) {
+    fs;
+    constructor(em, fs) {
         this.em = em;
-        this.hs = hs;
+        this.fs = fs;
     }
     async create(dto, user) {
         const badge = new entities_1.Badge({ ...dto, issuer: user });
@@ -28,9 +28,6 @@ let BadgeService = class BadgeService {
     }
     async update(id, userId, dto) {
         const badge = await this.em.findOneOrFail(entities_1.Badge, { id, issuer: userId });
-        if (!badge) {
-            throw new common_1.NotFoundException('Badge not found');
-        }
         badge.assign(dto);
         await this.em.flush();
         return badge;
@@ -38,6 +35,14 @@ let BadgeService = class BadgeService {
     async findOne(id, userId) {
         const badge = await this.em.findOneOrFail(entities_1.Badge, { id, issuer: userId });
         return badge;
+    }
+    async updateIcon(id, userId, file) {
+        const badge = await this.em.findOneOrFail(entities_1.Badge, { id, issuer: userId });
+        return this.fs.upload(badge, id, 'icon', file);
+    }
+    async removeIcon(id, userId) {
+        const badge = await this.em.findOneOrFail(entities_1.Badge, { id, issuer: userId });
+        return this.fs.remove(badge, badge.icon, 'icon');
     }
     async findAll(userId, query) {
         const badges = await this.em.find(entities_1.Badge, {
@@ -48,6 +53,21 @@ let BadgeService = class BadgeService {
     }
     async findAssignable(query) {
         return this.em.find(entities_1.Badge, {});
+    }
+    async assign(id, userId, assigneeId) {
+        const badge = await this.em.findOneOrFail(entities_1.Badge, { id, issuer: userId });
+        const assignee = await this.em.findOneOrFail(entities_1.User, assigneeId);
+        const newUserBadge = new entities_1.UserBadge(assignee, badge);
+        await this.em.persistAndFlush(newUserBadge);
+    }
+    async unassign(id, userId, assigneeId) {
+        const badge = await this.em.findOneOrFail(entities_1.Badge, { id, issuer: userId });
+        const assignee = await this.em.findOneOrFail(entities_1.User, assigneeId);
+        const userBadge = await this.em.findOneOrFail(entities_1.UserBadge, {
+            badge,
+            user: assignee,
+        });
+        await this.em.removeAndFlush(userBadge);
     }
     async remove(id, userId) {
         await this.em.nativeDelete(entities_1.Badge, { id, issuer: userId });
@@ -60,6 +80,6 @@ exports.BadgeService = BadgeService;
 exports.BadgeService = BadgeService = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [postgresql_1.EntityManager,
-        services_1.HelperService])
+        services_1.FileService])
 ], BadgeService);
 //# sourceMappingURL=badge.service.js.map

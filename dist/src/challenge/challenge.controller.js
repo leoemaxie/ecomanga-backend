@@ -97,7 +97,7 @@ __decorate([
 __decorate([
     (0, common_1.Delete)(':id'),
     (0, swagger_1.ApiOperation)({ summary: 'Delete Challenge. Requires Admin Priviledge' }),
-    (0, decorators_1.NoContent)(),
+    (0, decorators_1.NoContent)({ summary: 'Challenge Deleted' }),
     (0, decorators_1.Roles)([constants_1.Role.ADMIN]),
     openapi.ApiResponse({ status: 200 }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
@@ -108,7 +108,7 @@ __decorate([
 ], ChallengeController.prototype, "remove", null);
 __decorate([
     (0, common_1.Delete)(),
-    (0, decorators_1.NoContent)(),
+    (0, decorators_1.NoContent)({ summary: 'Challenges Deleted' }),
     (0, swagger_1.ApiOperation)({ summary: 'Delete All Challenges. Requires Admin Priviledge' }),
     (0, decorators_1.Roles)([constants_1.Role.ADMIN]),
     openapi.ApiResponse({ status: 200 }),

@@ -47,12 +47,13 @@ exports.default = async () => {
         ['./entities/product.entity']: await Promise.resolve().then(() => __importStar(require('./entities/product.entity'))),
         ['./entities/badge.entity']: await Promise.resolve().then(() => __importStar(require('./entities/badge.entity'))),
         ['./entities/login-device.entity']: await Promise.resolve().then(() => __importStar(require('./entities/login-device.entity'))),
-        ['./common/constants/filter']: await Promise.resolve().then(() => __importStar(require('./common/constants/filter'))),
         ['./entities/activity.entity']: await Promise.resolve().then(() => __importStar(require('./entities/activity.entity'))),
+        ['./common/dto/file-upload.dto']: await Promise.resolve().then(() => __importStar(require('./common/dto/file-upload.dto'))),
         ['./auth/dto/login.dto']: await Promise.resolve().then(() => __importStar(require('./auth/dto/login.dto'))),
-        ['./user/dto/get-user.dto']: await Promise.resolve().then(() => __importStar(require('./user/dto/get-user.dto'))),
+        ['./profile/dto/get-profile.dto']: await Promise.resolve().then(() => __importStar(require('./profile/dto/get-profile.dto'))),
         ['./auth/dto/refresh.dto']: await Promise.resolve().then(() => __importStar(require('./auth/dto/refresh.dto'))),
         ['./auth/dto/password.dto']: await Promise.resolve().then(() => __importStar(require('./auth/dto/password.dto'))),
+        ['./user/dto/get-user.dto']: await Promise.resolve().then(() => __importStar(require('./user/dto/get-user.dto'))),
         ['./entities/payment.entity']: await Promise.resolve().then(() => __importStar(require('./entities/payment.entity'))),
         ['./post/dto/post/get-post.dto']: await Promise.resolve().then(() => __importStar(require('./post/dto/post/get-post.dto'))),
         ['./post/dto/post/list-post.dto']: await Promise.resolve().then(() => __importStar(require('./post/dto/post/list-post.dto'))),
@@ -62,12 +63,6 @@ exports.default = async () => {
         ['./entities/reaction.entity']: await Promise.resolve().then(() => __importStar(require('./entities/reaction.entity'))),
         ['./entities/cart.entity']: await Promise.resolve().then(() => __importStar(require('./entities/cart.entity'))),
         ['./entities/challenge.entity']: await Promise.resolve().then(() => __importStar(require('./entities/challenge.entity'))),
-        ['./common/dto/file-upload.dto']: await Promise.resolve().then(() => __importStar(require('./common/dto/file-upload.dto'))),
-        ['./entities/follower.entity']: await Promise.resolve().then(() => __importStar(require('./entities/follower.entity'))),
-        ['./entities/user-badge.entity']: await Promise.resolve().then(() => __importStar(require('./entities/user-badge.entity'))),
-        ['./entities/community-user.entity']: await Promise.resolve().then(() => __importStar(require('./entities/community-user.entity'))),
-        ['./entities/user-challenge.entity']: await Promise.resolve().then(() => __importStar(require('./entities/user-challenge.entity'))),
-        ['./entities/social-account.entity']: await Promise.resolve().then(() => __importStar(require('./entities/social-account.entity'))),
     };
     return {
         '@nestjs/swagger': {
@@ -230,8 +225,22 @@ exports.default = async () => {
                             sort: {
                                 required: false,
                                 type: () => String,
-                                pattern: '/^[a-zA-Z]+[a-zA-Z0-9_]*:(asc|desc)$/',
+                                pattern: '/^(-?[a-zA-Z][a-zA-Z0-9_]*)(,(-?[a-zA-Z][a-zA-Z0-9_]*))*$/',
                             },
+                            from: { required: false, type: () => String },
+                            to: { required: false, type: () => String },
+                            lastDays: { required: false, type: () => Number, minimum: 1 },
+                            fromTime: {
+                                required: false,
+                                type: () => String,
+                                pattern: '/^([0-1][1-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])$/',
+                            },
+                            toTime: {
+                                required: false,
+                                type: () => String,
+                                pattern: '/^([0-1][1-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])$/',
+                            },
+                            dateField: { required: false, type: () => String },
                             group: { required: false, type: () => String },
                         },
                     },
@@ -239,7 +248,7 @@ exports.default = async () => {
                 [
                     Promise.resolve().then(() => __importStar(require('./common/dto/search-query.dto'))),
                     {
-                        SearchQueryDto: { search: { required: true, type: () => String } },
+                        SearchQueryDto: { search: { required: false, type: () => String } },
                     },
                 ],
                 [
@@ -264,9 +273,11 @@ exports.default = async () => {
                     Promise.resolve().then(() => __importStar(require('./entities/user.entity'))),
                     {
                         User: {
+                            id: { required: false, type: () => Number },
                             userId: { required: false, type: () => String },
                             email: { required: true, type: () => String },
                             username: { required: true, type: () => String },
+                            password: { required: false, type: () => String },
                             firstName: { required: false, type: () => String },
                             lastName: { required: false, type: () => String },
                             phoneNo: { required: false, type: () => String },
@@ -347,7 +358,7 @@ exports.default = async () => {
                     {
                         Badge: {
                             name: { required: true, type: () => String },
-                            icon: { required: true, type: () => String },
+                            icon: { required: false, type: () => String },
                             description: { required: true, type: () => String },
                             issuer: {
                                 required: true,
@@ -378,7 +389,7 @@ exports.default = async () => {
                             name: { required: true, type: () => String },
                             description: { required: true, type: () => String },
                             price: { required: true, type: () => Number },
-                            image: { required: true, type: () => String },
+                            image: { required: false, type: () => String },
                             category: { required: true, type: () => String },
                             stock: { required: true, type: () => Number },
                             rating: { required: false, type: () => Number },
@@ -442,7 +453,7 @@ exports.default = async () => {
                         Challenge: {
                             name: { required: true, type: () => String },
                             description: { required: true, type: () => String },
-                            images: { required: false, type: () => String },
+                            image: { required: false, type: () => String },
                             points: { required: true, type: () => Number },
                             creator: {
                                 required: true,
@@ -457,7 +468,7 @@ exports.default = async () => {
                         Community: {
                             name: { required: true, type: () => String },
                             description: { required: true, type: () => String },
-                            image: { required: true, type: () => String },
+                            image: { required: false, type: () => String },
                             type: {
                                 required: true,
                                 enum: t['./common/constants/index'].CommunityType,
@@ -515,10 +526,6 @@ exports.default = async () => {
                     {
                         Follower: {
                             follower: {
-                                required: true,
-                                type: () => t['./entities/user.entity'].User,
-                            },
-                            following: {
                                 required: true,
                                 type: () => t['./entities/user.entity'].User,
                             },
@@ -613,9 +620,11 @@ exports.default = async () => {
                     Promise.resolve().then(() => __importStar(require('./entities/payment-method.entity'))),
                     {
                         PaymentMethod: {
+                            cardHolder: { required: true, type: () => String },
                             cardNumber: { required: true, type: () => String },
-                            expirationDate: { required: true, type: () => String },
                             cvv: { required: true, type: () => String },
+                            serializedCardNumber: { required: true, type: () => String },
+                            expirationDate: { required: true, type: () => String },
                             user: {
                                 required: true,
                                 type: () => t['./entities/user.entity'].User,
@@ -755,11 +764,6 @@ exports.default = async () => {
                                 required: false,
                                 enum: t['./common/constants/index'].Priority,
                             },
-                            createdAt: { required: false, type: () => Date },
-                            period: {
-                                required: false,
-                                enum: t['./common/constants/filter'].TimePeriod,
-                            },
                         },
                         DeleteActivityQueryDto: {},
                     },
@@ -787,11 +791,9 @@ exports.default = async () => {
                         CreateProductDto: {
                             name: { required: true, type: () => String },
                             description: { required: true, type: () => String },
-                            price: { required: true, type: () => Number, minimum: 0 },
-                            image: { required: true, type: () => String },
+                            price: { required: true, type: () => Number, minimum: 1 },
                             category: { required: true, type: () => String },
                             stock: { required: true, type: () => Number, minimum: 0 },
-                            rating: { required: false, type: () => Number, minimum: 0 },
                         },
                     },
                 ],
@@ -807,8 +809,18 @@ exports.default = async () => {
                         },
                     },
                 ],
+                [
+                    Promise.resolve().then(() => __importStar(require('./product/dto/get-product.dto'))),
+                    {
+                        GetProductDto: {
+                            id: { required: true, type: () => Number },
+                            rating: { required: true, type: () => Number },
+                            seller: { required: true, type: () => String },
+                            carts: { required: true, type: () => Number },
+                        },
+                    },
+                ],
                 [Promise.resolve().then(() => __importStar(require('./product/dto/list-product.dto'))), { ListProductDto: {} }],
-                [Promise.resolve().then(() => __importStar(require('./product/dto/get-product.dto'))), { GetProductDto: {} }],
                 [
                     Promise.resolve().then(() => __importStar(require('./user/dto/create-user.dto'))),
                     {
@@ -889,6 +901,65 @@ exports.default = async () => {
                                 required: false,
                                 enum: t['./common/constants/index'].Gender,
                             },
+                            dateField: { required: false, type: () => String },
+                        },
+                    },
+                ],
+                [
+                    Promise.resolve().then(() => __importStar(require('./profile/dto/get-profile.dto'))),
+                    {
+                        GetProfileDto: {
+                            userId: { required: true, type: () => String },
+                            email: { required: true, type: () => String },
+                            phoneNo: { required: true, type: () => String },
+                            balance: { required: true, type: () => Number },
+                            isVerified: { required: true, type: () => Boolean },
+                            emailVerifiedAt: { required: true, type: () => Date },
+                            phoneNoVerifiedAt: { required: true, type: () => Date },
+                            challengeCount: { required: true, type: () => Number },
+                            followingCount: { required: true, type: () => Number },
+                            followerCount: { required: true, type: () => Number },
+                            badgeCount: { required: true, type: () => Number },
+                            updatedAt: { required: true, type: () => Date },
+                        },
+                    },
+                ],
+                [
+                    Promise.resolve().then(() => __importStar(require('./profile/dto/address/create-address.dto'))),
+                    {
+                        CreateAddressDto: {
+                            street: { required: true, type: () => String },
+                            city: { required: true, type: () => String },
+                            state: { required: true, type: () => String },
+                            zip: { required: true, type: () => String },
+                            country: { required: true, type: () => String },
+                        },
+                    },
+                ],
+                [
+                    Promise.resolve().then(() => __importStar(require('./profile/dto/address/update-address.dto'))),
+                    { UpdateAddressDto: {} },
+                ],
+                [
+                    Promise.resolve().then(() => __importStar(require('./profile/dto/address/get-address.dto'))),
+                    {
+                        GetAddressDto: {
+                            id: { required: true, type: () => Number },
+                            createdAt: { required: true, type: () => Date },
+                            updatedAt: { required: true, type: () => Date },
+                            address: {
+                                required: true,
+                                type: () => t['./entities/address.entity'].Address,
+                            },
+                        },
+                    },
+                ],
+                [
+                    Promise.resolve().then(() => __importStar(require('./profile/dto/get-social-account.dto'))),
+                    {
+                        GetSocialAccountDto: {
+                            providerId: { required: true, type: () => String },
+                            provider: { required: true, type: () => String },
                         },
                     },
                 ],
@@ -978,52 +1049,41 @@ exports.default = async () => {
                     { VerifyEmailDto: {}, ResendEmailDto: {} },
                 ],
                 [
-                    Promise.resolve().then(() => __importStar(require('./profile/dto/get-profile.dto'))),
-                    {
-                        GetProfileDto: {
-                            userId: { required: true, type: () => Number },
-                            email: { required: true, type: () => String },
-                            phoneNo: { required: true, type: () => String },
-                            balance: { required: true, type: () => Number },
-                            isVerified: { required: true, type: () => Boolean },
-                            billingAddress: {
-                                required: true,
-                                type: () => t['./entities/billing-address.entity'].BillingAddress,
-                            },
-                            badgeCount: { required: true, type: () => Number },
-                            emailVerifiedAt: { required: true, type: () => Date },
-                            phoneNoVerifiedAt: { required: true, type: () => Date },
-                            challengeCount: { required: true, type: () => Number },
-                            followingCount: { required: true, type: () => Number },
-                            followerCount: { required: true, type: () => Number },
-                            updatedAt: { required: true, type: () => Date },
-                        },
-                    },
-                ],
-                [
                     Promise.resolve().then(() => __importStar(require('./payment/dto/methods/add-payment-method.dto'))),
                     {
                         AddPaymentMethodDto: {
                             cardNumber: {
                                 required: true,
                                 type: () => String,
-                                format: 'credit-card',
+                                pattern: '/^[0-9]{16}$/',
                             },
-                            cardHolder: { required: true, type: () => String },
+                            cardHolder: {
+                                required: true,
+                                type: () => String,
+                                pattern: '/^[a-zA-Z ]+$/',
+                            },
                             expirationDate: { required: true, type: () => String },
                             cvv: {
                                 required: true,
                                 type: () => String,
-                                minimum: 1,
-                                minLength: 3,
-                                maxLength: 3,
+                                minimum: 100,
+                                maximum: 999,
                             },
                         },
                     },
                 ],
                 [
                     Promise.resolve().then(() => __importStar(require('./payment/dto/methods/get-payment-method.dto'))),
-                    { GetPaymentMethodDto: {} },
+                    {
+                        GetPaymentMethodDto: {
+                            id: { required: true, type: () => Number },
+                            cardName: { required: true, type: () => String },
+                            cardNumber: { required: true, type: () => String },
+                            expirationDate: { required: true, type: () => String },
+                            createdAt: { required: true, type: () => Date },
+                            updatedAt: { required: true, type: () => Date },
+                        },
+                    },
                 ],
                 [
                     Promise.resolve().then(() => __importStar(require('./payment/dto/methods/update-payment-method.dto'))),
@@ -1043,6 +1103,10 @@ exports.default = async () => {
                             description: { required: true, type: () => String },
                         },
                     },
+                ],
+                [
+                    Promise.resolve().then(() => __importStar(require('./payment/dto/payments/get-payment.dto'))),
+                    { GetPaymentDto: {} },
                 ],
                 [
                     Promise.resolve().then(() => __importStar(require('./order/dto/create-order.dto'))),
@@ -1201,10 +1265,7 @@ exports.default = async () => {
                         },
                     },
                 ],
-                [
-                    Promise.resolve().then(() => __importStar(require('./cart/dto/get-cart.dto'))),
-                    { GetCartDto: { id: { required: true, type: () => String } } },
-                ],
+                [Promise.resolve().then(() => __importStar(require('./cart/dto/get-cart.dto'))), { GetCartDto: {} }],
                 [
                     Promise.resolve().then(() => __importStar(require('./leaderboard/dto/create-leaderboard.dto'))),
                     { CreateLeaderboardDto: {} },
@@ -1218,38 +1279,35 @@ exports.default = async () => {
                     {
                         CreateBadgeDto: {
                             name: { required: true, type: () => String },
-                            icon: { required: true, type: () => String },
                             description: { required: true, type: () => String },
                         },
                     },
                 ],
                 [Promise.resolve().then(() => __importStar(require('./badge/dto/update-badge.dto'))), { UpdateBadgeDto: {} }],
                 [Promise.resolve().then(() => __importStar(require('./badge/dto/badge-query.dto'))), { BadgeQueryDto: {} }],
-                [Promise.resolve().then(() => __importStar(require('./badge/dto/list-badge.dto'))), { ListBadgeDto: {} }],
                 [
                     Promise.resolve().then(() => __importStar(require('./badge/dto/get-badge.dto'))),
-                    { GetBadgeDto: { id: { required: true, type: () => Number } } },
+                    {
+                        GetBadgeDto: {
+                            id: { required: true, type: () => Number },
+                            icon: { required: true, type: () => String },
+                            issuerId: { required: true, type: () => Number },
+                        },
+                    },
                 ],
-                [
-                    Promise.resolve().then(() => __importStar(require('./challenge/dto/create-challenge.dto'))),
-                    { CreateChallengeDto: {} },
-                ],
-                [
-                    Promise.resolve().then(() => __importStar(require('./challenge/dto/update-challenge.dto'))),
-                    { UpdateChallengeDto: {} },
-                ],
-                [
-                    Promise.resolve().then(() => __importStar(require('./challenge/dto/challenge-query.dto'))),
-                    { ChallengeQueryDto: {} },
-                ],
-                [Promise.resolve().then(() => __importStar(require('./challenge/dto/get-challenge.dto'))), { GetChallengeDto: {} }],
-                [
-                    Promise.resolve().then(() => __importStar(require('./challenge/dto/list-challenge.dto'))),
-                    { ListChallengeDto: {} },
-                ],
+                [Promise.resolve().then(() => __importStar(require('./badge/dto/list-badge.dto'))), { ListBadgeDto: {} }],
                 [
                     Promise.resolve().then(() => __importStar(require('./community/dto/create-community.dto'))),
-                    { CreateCommunityDto: {} },
+                    {
+                        CreateCommunityDto: {
+                            name: { required: true, type: () => String },
+                            description: { required: true, type: () => String },
+                            type: {
+                                required: true,
+                                enum: t['./common/constants/index'].CommunityType,
+                            },
+                        },
+                    },
                 ],
                 [
                     Promise.resolve().then(() => __importStar(require('./community/dto/update-community.dto'))),
@@ -1270,7 +1328,52 @@ exports.default = async () => {
                 ],
                 [
                     Promise.resolve().then(() => __importStar(require('./community/dto/get-community.dto'))),
-                    { GetCommunityDto: { id: { required: true, type: () => String } } },
+                    {
+                        GetCommunityDto: {
+                            id: { required: true, type: () => String },
+                            name: { required: true, type: () => String },
+                            description: { required: true, type: () => String },
+                            image: { required: true, type: () => String },
+                            createdAt: { required: true, type: () => Date },
+                            updatedAt: { required: true, type: () => Date },
+                        },
+                    },
+                ],
+                [
+                    Promise.resolve().then(() => __importStar(require('./challenge/dto/create-challenge.dto'))),
+                    {
+                        CreateChallengeDto: {
+                            name: { required: true, type: () => String },
+                            description: { required: true, type: () => String },
+                            points: { required: true, type: () => Number, minimum: 1 },
+                        },
+                    },
+                ],
+                [
+                    Promise.resolve().then(() => __importStar(require('./challenge/dto/update-challenge.dto'))),
+                    { UpdateChallengeDto: {} },
+                ],
+                [
+                    Promise.resolve().then(() => __importStar(require('./challenge/dto/challenge-query.dto'))),
+                    { ChallengeQueryDto: {} },
+                ],
+                [
+                    Promise.resolve().then(() => __importStar(require('./challenge/dto/get-challenge.dto'))),
+                    {
+                        GetChallengeDto: {
+                            name: { required: true, type: () => String },
+                            description: { required: true, type: () => String },
+                            image: { required: true, type: () => String },
+                            points: { required: true, type: () => Number },
+                            creator: { required: true, type: () => String },
+                            createdAt: { required: true, type: () => Date },
+                            updatedAt: { required: true, type: () => Date },
+                        },
+                    },
+                ],
+                [
+                    Promise.resolve().then(() => __importStar(require('./challenge/dto/list-challenge.dto'))),
+                    { ListChallengeDto: {} },
                 ],
                 [
                     Promise.resolve().then(() => __importStar(require('./notification/dto/get-notification.dto'))),
@@ -1324,9 +1427,13 @@ exports.default = async () => {
                         ProductController: {
                             create: { type: t['./entities/product.entity'].Product },
                             update: { type: t['./entities/product.entity'].Product },
+                            updatePicture: {
+                                type: t['./common/dto/file-upload.dto'].FileUploadResponseDto,
+                            },
+                            removePostImage: {},
                             findAll: { type: [t['./entities/product.entity'].Product] },
                             findOne: { type: t['./entities/product.entity'].Product },
-                            remove: { type: t['./entities/product.entity'].Product },
+                            remove: {},
                             removeAll: {},
                         },
                     },
@@ -1340,7 +1447,9 @@ exports.default = async () => {
                             facebookAuth: {},
                             login: { type: t['./auth/dto/login.dto'].LoginResponseDto },
                             logout: {},
-                            register: { type: t['./user/dto/get-user.dto'].GetUserDto },
+                            register: {
+                                type: t['./profile/dto/get-profile.dto'].GetProfileDto,
+                            },
                             refresh: { type: t['./auth/dto/refresh.dto'].RefreshResponseDto },
                             verifyEmail: {},
                             resendEmail: {},
@@ -1357,7 +1466,7 @@ exports.default = async () => {
                     Promise.resolve().then(() => __importStar(require('./user/user.controller'))),
                     {
                         UserController: {
-                            updateProfile: { type: t['./entities/user.entity'].User },
+                            updateProfile: { type: t['./user/dto/get-user.dto'].GetUserDto },
                             remove: {},
                             findAll: { type: [Object] },
                             findOne: { type: t['./user/dto/get-user.dto'].GetUserDto },
@@ -1397,6 +1506,10 @@ exports.default = async () => {
                             findBySlug: {
                                 type: t['./post/dto/post/get-post.dto'].GetPostDto,
                             },
+                            updatePicture: {
+                                type: t['./common/dto/file-upload.dto'].FileUploadResponseDto,
+                            },
+                            removePostImage: {},
                             comment: {
                                 type: t['./post/dto/comment/get-comment.dto'].GetCommentDto,
                             },
@@ -1443,12 +1556,40 @@ exports.default = async () => {
                     Promise.resolve().then(() => __importStar(require('./badge/badge.controller'))),
                     {
                         BadgeController: {
+                            findAssignable: { type: [t['./entities/badge.entity'].Badge] },
                             create: { type: t['./entities/badge.entity'].Badge },
                             update: { type: t['./entities/badge.entity'].Badge },
                             findOne: { type: t['./entities/badge.entity'].Badge },
                             findAll: { type: [t['./entities/badge.entity'].Badge] },
+                            updatePicture: {
+                                type: t['./common/dto/file-upload.dto'].FileUploadResponseDto,
+                            },
+                            removePostImage: {},
+                            remove: {},
+                            assign: {},
+                            unassign: {},
+                            removeAll: {},
+                        },
+                    },
+                ],
+                [
+                    Promise.resolve().then(() => __importStar(require('./community/community.controller'))),
+                    {
+                        CommunityController: {
+                            create: { type: t['./entities/community.entity'].Community },
+                            findAll: { type: [t['./entities/community.entity'].Community] },
+                            findOne: { type: t['./entities/community.entity'].Community },
+                            update: { type: t['./entities/community.entity'].Community },
                             remove: {},
                             removeAll: {},
+                            updatePicture: {
+                                type: t['./common/dto/file-upload.dto'].FileUploadResponseDto,
+                            },
+                            removePostImage: {},
+                            join: { type: t['./entities/community.entity'].Community },
+                            leave: {},
+                            getMembers: { type: [t['./entities/user.entity'].User] },
+                            getMember: { type: t['./entities/user.entity'].User },
                         },
                     },
                 ],
@@ -1469,22 +1610,19 @@ exports.default = async () => {
                     Promise.resolve().then(() => __importStar(require('./profile/profile.controller'))),
                     {
                         ProfileController: {
-                            getProfile: { type: t['./entities/user.entity'].User },
+                            getProfile: {},
                             updatePicture: {
                                 type: t['./common/dto/file-upload.dto'].FileUploadResponseDto,
                             },
                             removePicture: {},
-                            getFollowing: {
-                                type: [t['./entities/follower.entity'].Follower],
+                            getPosts: {
+                                type: [t['./post/dto/post/list-post.dto'].ListPostDto],
                             },
-                            getFollowers: {
-                                type: [t['./entities/follower.entity'].Follower],
-                            },
-                            followUser: { type: t['./entities/follower.entity'].Follower },
-                            unfollowUser: { type: t['./entities/follower.entity'].Follower },
-                            getBadges: {
-                                type: [t['./entities/user-badge.entity'].UserBadge],
-                            },
+                            getFollowing: { type: [Object] },
+                            getFollowers: { type: [Object] },
+                            followUser: { type: Object },
+                            unfollowUser: {},
+                            getBadges: { type: [Object] },
                             addPaymentMethod: {
                                 type: t['./entities/payment-method.entity'].PaymentMethod,
                             },
@@ -1494,42 +1632,23 @@ exports.default = async () => {
                             getPaymentMethod: {
                                 type: t['./entities/payment-method.entity'].PaymentMethod,
                             },
-                            removePaymentMethod: {
-                                type: t['./entities/payment-method.entity'].PaymentMethod,
-                            },
-                            getCommunities: {
-                                type: [t['./entities/community-user.entity'].CommunityUser],
-                            },
-                            getChallenges: {
-                                type: [t['./entities/user-challenge.entity'].UserChallenge],
-                            },
-                            getSocialAccounts: {
-                                type: [t['./entities/social-account.entity'].SocialAccount],
-                            },
+                            removePaymentMethod: {},
+                            getCommunities: {},
+                            getChallenges: {},
+                            getSocialAccounts: {},
                             updatePaymentMethod: {
                                 type: t['./entities/payment-method.entity'].PaymentMethod,
                             },
                             getInvoices: { type: [t['./entities/payment.entity'].Payment] },
-                            getShippingAddress: {
-                                type: [t['./entities/shipping-address.entity'].ShippingAddress],
+                            getShippingAddress: {},
+                            addShippingAddress: {
+                                type: t['./entities/shipping-address.entity'].ShippingAddress,
                             },
-                        },
-                    },
-                ],
-                [
-                    Promise.resolve().then(() => __importStar(require('./community/community.controller'))),
-                    {
-                        CommunityController: {
-                            findAll: { type: [t['./entities/community.entity'].Community] },
-                            findOne: { type: t['./entities/community.entity'].Community },
-                            update: { type: t['./entities/community.entity'].Community },
-                            remove: {},
-                            removeAll: {},
-                            create: { type: t['./entities/community.entity'].Community },
-                            join: { type: t['./entities/community.entity'].Community },
-                            leave: { type: t['./entities/community.entity'].Community },
-                            getMembers: { type: [t['./entities/user.entity'].User] },
-                            getMember: { type: t['./entities/user.entity'].User },
+                            updateShippingAddress: {},
+                            removeShippingAddress: {},
+                            getBillingAddress: { type: Object },
+                            updateBillingAddress: { type: Object },
+                            removeBillingAddress: {},
                         },
                     },
                 ],

@@ -21,6 +21,8 @@ const dto_1 = require("./dto");
 const badge_service_1 = require("./badge.service");
 const constants_1 = require("../common/constants");
 const entities_1 = require("../entities");
+const dto_2 = require("../common/dto");
+const utils_1 = require("../common/utils");
 let BadgeController = class BadgeController {
     badgeService;
     constructor(badgeService) {
@@ -41,8 +43,20 @@ let BadgeController = class BadgeController {
     findAll(userId, query) {
         return this.badgeService.findAll(userId, query);
     }
+    updatePicture(id, userId, file) {
+        return this.badgeService.updateIcon(id, userId, file);
+    }
+    removePostImage(id, userId) {
+        return this.badgeService.removeIcon(id, userId);
+    }
     remove(id, userId) {
         return this.badgeService.remove(id, userId);
+    }
+    assign(id, assigneeId, userId) {
+        return this.badgeService.assign(id, userId, assigneeId);
+    }
+    unassign(id, assigneeId, userId) {
+        return this.badgeService.unassign(id, userId, assigneeId);
     }
     removeAll(userId) {
         return this.badgeService.removeAll(userId);
@@ -110,6 +124,36 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], BadgeController.prototype, "findAll", null);
 __decorate([
+    (0, common_1.Put)(':id/icon'),
+    (0, decorators_1.Roles)([constants_1.Role.ADMIN]),
+    (0, decorators_1.FileUpload)({
+        summary: 'Update badge icon. Requires Admin Priviledge',
+        description: 'Image (JPEG or PNG, max size: 2MB)',
+    }),
+    (0, decorators_1.ApiDataResponse)(dto_2.FileUploadResponseDto),
+    openapi.ApiResponse({ status: 200, type: require("../common/dto/file-upload.dto").FileUploadResponseDto }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, decorators_1.User)('id')),
+    __param(2, (0, common_1.UploadedFile)((0, utils_1.FileValidator)(/jpe?g|png/))),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, Number, Object]),
+    __metadata("design:returntype", void 0)
+], BadgeController.prototype, "updatePicture", null);
+__decorate([
+    (0, common_1.Delete)(':id/icon'),
+    (0, decorators_1.Roles)([constants_1.Role.ADMIN]),
+    (0, decorators_1.NoContent)({
+        summary: 'Delete badge icon. Requires Admin Priviledge',
+        description: 'Image deleted successfully',
+    }),
+    openapi.ApiResponse({ status: 200 }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, decorators_1.User)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, Number]),
+    __metadata("design:returntype", void 0)
+], BadgeController.prototype, "removePostImage", null);
+__decorate([
     (0, common_1.Delete)(':id'),
     (0, decorators_1.Roles)([constants_1.Role.ADMIN]),
     (0, swagger_1.ApiOperation)({ summary: 'Delete a badge. Requires Admin Priviledge' }),
@@ -121,6 +165,36 @@ __decorate([
     __metadata("design:paramtypes", [Number, Number]),
     __metadata("design:returntype", void 0)
 ], BadgeController.prototype, "remove", null);
+__decorate([
+    (0, common_1.Post)(':id/assign/:assigneeId'),
+    (0, common_1.HttpCode)(common_1.HttpStatus.OK),
+    (0, decorators_1.Roles)([constants_1.Role.ADMIN]),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Assign a badge to a user. Requires Admin Priviledge',
+    }),
+    openapi.ApiResponse({ status: common_1.HttpStatus.OK }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Param)('assigneeId', common_1.ParseIntPipe)),
+    __param(2, (0, decorators_1.User)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, Number, Number]),
+    __metadata("design:returntype", void 0)
+], BadgeController.prototype, "assign", null);
+__decorate([
+    (0, common_1.Delete)(':id/unassign/:assigneeId'),
+    (0, decorators_1.Roles)([constants_1.Role.ADMIN]),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Unassign a badge from a user. Requires Admin Priviledge',
+    }),
+    (0, decorators_1.NoContent)(),
+    openapi.ApiResponse({ status: 200 }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Param)('assigneeId', common_1.ParseIntPipe)),
+    __param(2, (0, decorators_1.User)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, Number, Number]),
+    __metadata("design:returntype", void 0)
+], BadgeController.prototype, "unassign", null);
 __decorate([
     (0, common_1.Delete)(),
     (0, decorators_1.Roles)([constants_1.Role.ADMIN]),

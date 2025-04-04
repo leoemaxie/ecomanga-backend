@@ -2,10 +2,10 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.GetCartDto = void 0;
 const openapi = require("@nestjs/swagger");
-class GetCartDto {
-    id;
+const list_cart_dto_1 = require("./list-cart.dto");
+class GetCartDto extends list_cart_dto_1.ListCartDto {
     static _OPENAPI_METADATA_FACTORY() {
-        return { id: { required: true, type: () => String } };
+        return {};
     }
 }
 exports.GetCartDto = GetCartDto;

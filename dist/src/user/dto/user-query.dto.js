@@ -12,6 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.UserQueryDto = void 0;
 const openapi = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
+const swagger_1 = require("@nestjs/swagger");
 const dto_1 = require("../../common/dto");
 const constants_1 = require("../../common/constants");
 class UserQueryDto extends dto_1.SearchQueryDto {
@@ -19,7 +20,7 @@ class UserQueryDto extends dto_1.SearchQueryDto {
     isVerified;
     gender;
     static _OPENAPI_METADATA_FACTORY() {
-        return { role: { required: false, enum: require("../../common/constants/index").Role }, isVerified: { required: false, type: () => Boolean }, gender: { required: false, enum: require("../../common/constants/index").Gender } };
+        return { role: { required: false, enum: require("../../common/constants/index").Role }, isVerified: { required: false, type: () => Boolean }, gender: { required: false, enum: require("../../common/constants/index").Gender }, dateField: { required: false, type: () => String, enum: ['createdAt', 'updatedAt', 'joinedAt'] } };
     }
 }
 exports.UserQueryDto = UserQueryDto;
@@ -38,4 +39,13 @@ __decorate([
     (0, class_validator_1.IsEnum)(constants_1.Gender),
     __metadata("design:type", String)
 ], UserQueryDto.prototype, "gender", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsIn)(['createdAt', 'updatedAt', 'joinedAt']),
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Date field to filter by. Must be one of: createdAt, updatedAt, joinedAt',
+        example: 'createdAt',
+    }),
+    __metadata("design:type", String)
+], UserQueryDto.prototype, "dateField", void 0);
 //# sourceMappingURL=user-query.dto.js.map

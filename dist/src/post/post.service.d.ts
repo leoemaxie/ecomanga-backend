@@ -1,16 +1,19 @@
 import { EntityManager } from '@mikro-orm/postgresql';
-import { HelperService } from 'src/common/services';
-import { Reaction, User } from 'src/entities';
-import { CreateCommentDto, CreatePostDto, CreateReactionDto, GetCommentDto, GetPostDto, GetReactionDto, ListCommentDto, ListPostDto, PostQueryDto, UpdatePostDto, UpdateReactionDto } from './dto';
+import { FileService, HelperService } from 'src/common/services';
+import { Post, Reaction, User } from 'src/entities';
+import { CreateCommentDto, CreatePostDto, CreateReactionDto, GetCommentDto, GetPostDto, GetReactionDto, ListCommentDto, PostQueryDto, UpdatePostDto, UpdateReactionDto } from './dto';
 export declare class PostService {
     private readonly em;
     private readonly hs;
-    constructor(em: EntityManager, hs: HelperService);
+    private readonly fs;
+    constructor(em: EntityManager, hs: HelperService, fs: FileService);
     create(user: User, dto: CreatePostDto): Promise<GetPostDto>;
-    findAll(query: PostQueryDto, userId?: number): Promise<ListPostDto[]>;
+    findAll(query: PostQueryDto, userId?: number): Promise<import("@mikro-orm/postgresql").Loaded<Post, "author", import("@mikro-orm/postgresql").PopulatePath.ALL, never>[]>;
     findOne(id: number): Promise<GetPostDto>;
     update(id: number, userId: number, dto: UpdatePostDto): Promise<GetPostDto>;
     remove(id: number, userId: number): Promise<void>;
+    updatePostImage(id: number, userId: number, file: Express.Multer.File): Promise<import("../common/dto").FileUploadResponseDto>;
+    removePostImage(id: number, userId: number): Promise<void>;
     findBySlug(slug: string): Promise<GetPostDto>;
     getComments(postId: string): Promise<ListCommentDto[]>;
     addComment(postId: number, user: User, dto: CreateCommentDto): Promise<GetCommentDto>;

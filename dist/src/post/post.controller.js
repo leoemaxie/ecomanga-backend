@@ -20,6 +20,8 @@ const decorators_1 = require("../common/decorators");
 const dto_1 = require("./dto");
 const entities_1 = require("../entities");
 const post_service_1 = require("./post.service");
+const dto_2 = require("../common/dto");
+const utils_1 = require("../common/utils");
 let PostController = class PostController {
     postService;
     constructor(postService) {
@@ -42,6 +44,12 @@ let PostController = class PostController {
     }
     findBySlug(slug) {
         return this.postService.findBySlug(slug);
+    }
+    updatePicture(id, userId, file) {
+        return this.postService.updatePostImage(id, userId, file);
+    }
+    removePostImage(id, userId) {
+        return this.postService.removePostImage(id, userId);
     }
     comment(id, user, createCommentDto) {
         return this.postService.addComment(id, user, createCommentDto);
@@ -66,7 +74,7 @@ exports.PostController = PostController;
 __decorate([
     (0, common_1.Post)(),
     (0, swagger_1.ApiOperation)({ summary: 'Create a new post' }),
-    (0, decorators_1.ApiDataResponse)(dto_1.GetPostDto),
+    (0, decorators_1.ApiDataResponse)(dto_1.GetPostDto, { status: common_1.HttpStatus.CREATED }),
     openapi.ApiResponse({ status: 201, type: require("./dto/post/get-post.dto").GetPostDto }),
     __param(0, (0, decorators_1.User)()),
     __param(1, (0, common_1.Body)()),
@@ -78,7 +86,7 @@ __decorate([
     (0, common_1.Get)(),
     (0, swagger_1.ApiOperation)({ summary: 'Get all posts' }),
     (0, decorators_1.ApiPaginatedResponse)(dto_1.ListPostDto),
-    openapi.ApiResponse({ status: 200, type: [require("./dto/post/list-post.dto").ListPostDto] }),
+    openapi.ApiResponse({ status: 200, type: [Object] }),
     __param(0, (0, common_1.Query)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [dto_1.PostQueryDto]),
@@ -129,6 +137,34 @@ __decorate([
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", void 0)
 ], PostController.prototype, "findBySlug", null);
+__decorate([
+    (0, common_1.Put)(':id/image'),
+    (0, decorators_1.FileUpload)({
+        summary: 'Update a post image',
+        description: 'Image (JPEG or PNG, max size: 2MB)',
+    }),
+    (0, decorators_1.ApiDataResponse)(dto_2.FileUploadResponseDto),
+    openapi.ApiResponse({ status: 200, type: require("../common/dto/file-upload.dto").FileUploadResponseDto }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, decorators_1.User)('id')),
+    __param(2, (0, common_1.UploadedFile)((0, utils_1.FileValidator)(/jpe?g|png/))),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, Number, Object]),
+    __metadata("design:returntype", void 0)
+], PostController.prototype, "updatePicture", null);
+__decorate([
+    (0, common_1.Delete)(':id/image'),
+    (0, decorators_1.NoContent)({
+        summary: 'Delete a post image',
+        description: 'Image deleted successfully',
+    }),
+    openapi.ApiResponse({ status: 200 }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, decorators_1.User)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, Number]),
+    __metadata("design:returntype", void 0)
+], PostController.prototype, "removePostImage", null);
 __decorate([
     (0, common_1.Post)(':id/comments'),
     (0, swagger_1.ApiOperation)({ summary: 'Comment on a post' }),

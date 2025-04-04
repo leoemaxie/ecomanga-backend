@@ -82,5 +82,3 @@ export declare enum TokenType {
     PASSWORD_RESET = 0,
     PHONE_VERIFICATION = 2
 }
-export { timePeriodFilters } from './filter';
-export { TimePeriod } from './filter';

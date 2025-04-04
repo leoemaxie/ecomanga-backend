@@ -15,10 +15,9 @@ class GetProfileDto extends dto_1.GetUserDto {
     followingCount;
     followerCount;
     badgeCount;
-    createdAt;
     updatedAt;
     static _OPENAPI_METADATA_FACTORY() {
-        return { userId: { required: true, type: () => String }, email: { required: true, type: () => String }, phoneNo: { required: true, type: () => String }, balance: { required: true, type: () => Number }, isVerified: { required: true, type: () => Boolean }, emailVerifiedAt: { required: true, type: () => Date }, phoneNoVerifiedAt: { required: true, type: () => Date }, challengeCount: { required: true, type: () => Number }, followingCount: { required: true, type: () => Number }, followerCount: { required: true, type: () => Number }, badgeCount: { required: true, type: () => Number }, createdAt: { required: true, type: () => Date }, updatedAt: { required: true, type: () => Date } };
+        return { userId: { required: true, type: () => String }, email: { required: true, type: () => String }, phoneNo: { required: true, type: () => String }, balance: { required: true, type: () => Number }, isVerified: { required: true, type: () => Boolean }, emailVerifiedAt: { required: true, type: () => Date }, phoneNoVerifiedAt: { required: true, type: () => Date }, challengeCount: { required: true, type: () => Number }, followingCount: { required: true, type: () => Number }, followerCount: { required: true, type: () => Number }, badgeCount: { required: true, type: () => Number }, updatedAt: { required: true, type: () => Date } };
     }
 }
 exports.GetProfileDto = GetProfileDto;

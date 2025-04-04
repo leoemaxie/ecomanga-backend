@@ -1,3 +1,3 @@
-import { CreatePaymentDto } from "./create-payment.dto";
+import { CreatePaymentDto } from './create-payment.dto';
 export declare class GetPaymentDto extends CreatePaymentDto {
 }

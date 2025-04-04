@@ -34,20 +34,25 @@ let ActivityService = class ActivityService {
         return this.em.findOne(entities_1.Activity, { id, user: userId }, { fields, populate: false });
     }
     async getActivities(userId, query) {
-        const { period, ...rest } = this.hs.removeEmptyQuery(query);
         const fields = this.hs.getFieldsFromDto(entities_1.Activity, dto_1.ListActivityDto);
         const baseQuery = this.hs.buildQuery(query, fields);
-        const options = { fields, ...(period && { filters: [period] }) };
-        return this.em.find(entities_1.Activity, { user: userId, ...rest }, { ...options, ...baseQuery });
+        const range = this.hs.buildRangeQuery(query);
+        return this.em.find(entities_1.Activity, { user: userId, ...this.hs.sanitizeQuery(query), ...range }, { ...baseQuery });
     }
     async deleteActivity(id, userId) {
-        const activity = await this.em.findOne(entities_1.Activity, id);
+        const activity = await this.em.findOneOrFail(entities_1.Activity, id);
         this.hs.verifyOwnership(entities_1.Activity, userId, () => activity.user.id === userId);
         await this.em.removeAndFlush(activity);
     }
     async deleteActivities(userId, query) {
-        const { period, ...rest } = query;
-        await this.em.nativeDelete(entities_1.Activity, { user: userId, ...rest }, { filters: [period] });
+        const { priority } = query;
+        const filter = priority ? { priority } : {};
+        const range = this.hs.buildRangeQuery(query);
+        await this.em.nativeDelete(entities_1.Activity, {
+            user: userId,
+            ...filter,
+            ...range,
+        });
     }
 };
 exports.ActivityService = ActivityService;

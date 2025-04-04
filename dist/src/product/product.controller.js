@@ -20,6 +20,8 @@ const decorators_1 = require("../common/decorators");
 const dto_1 = require("./dto");
 const product_service_1 = require("./product.service");
 const entities_1 = require("../entities");
+const dto_2 = require("../common/dto");
+const utils_1 = require("../common/utils");
 let ProductController = class ProductController {
     productService;
     constructor(productService) {
@@ -30,6 +32,12 @@ let ProductController = class ProductController {
     }
     update(id, userId, updateProductDto) {
         return this.productService.update(id, userId, updateProductDto);
+    }
+    updatePicture(id, userId, file) {
+        return this.productService.updateProductImage(id, userId, file);
+    }
+    removePostImage(id, userId) {
+        return this.productService.removeProductImage(id, userId);
     }
     findAll(userId, query) {
         return this.productService.findAll(query, userId);
@@ -69,6 +77,34 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], ProductController.prototype, "update", null);
 __decorate([
+    (0, common_1.Put)(':id/image'),
+    (0, decorators_1.FileUpload)({
+        summary: 'Update a product image',
+        description: 'Image (JPEG or PNG, max size: 2MB)',
+    }),
+    (0, decorators_1.ApiDataResponse)(dto_2.FileUploadResponseDto),
+    openapi.ApiResponse({ status: 200, type: require("../common/dto/file-upload.dto").FileUploadResponseDto }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, decorators_1.User)('id')),
+    __param(2, (0, common_1.UploadedFile)((0, utils_1.FileValidator)(/jpe?g|png/))),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, Number, Object]),
+    __metadata("design:returntype", void 0)
+], ProductController.prototype, "updatePicture", null);
+__decorate([
+    (0, common_1.Delete)(':id/image'),
+    (0, decorators_1.NoContent)({
+        summary: 'Delete a product image',
+        description: 'Image deleted successfully',
+    }),
+    openapi.ApiResponse({ status: 200 }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, decorators_1.User)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, Number]),
+    __metadata("design:returntype", void 0)
+], ProductController.prototype, "removePostImage", null);
+__decorate([
     (0, common_1.Get)(),
     (0, swagger_1.ApiOperation)({ summary: 'Get all products' }),
     (0, decorators_1.ApiPaginatedResponse)(dto_1.ListProductDto),
@@ -93,8 +129,11 @@ __decorate([
 __decorate([
     (0, common_1.Delete)(':id'),
     (0, swagger_1.ApiOperation)({ summary: 'Delete a product' }),
-    (0, decorators_1.NoContent)(),
-    openapi.ApiResponse({ status: 200, type: require("../entities/product.entity").Product }),
+    (0, decorators_1.NoContent)({
+        summary: 'Delete a product',
+        description: 'Product deleted successfully',
+    }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, decorators_1.User)('id')),
     __metadata("design:type", Function),
@@ -104,7 +143,10 @@ __decorate([
 __decorate([
     (0, common_1.Delete)(),
     (0, swagger_1.ApiOperation)({ summary: 'Delete all products' }),
-    (0, decorators_1.NoContent)(),
+    (0, decorators_1.NoContent)({
+        summary: 'Delete all products',
+        description: 'Products deleted successfully',
+    }),
     openapi.ApiResponse({ status: 200 }),
     __param(0, (0, decorators_1.User)('id')),
     __metadata("design:type", Function),

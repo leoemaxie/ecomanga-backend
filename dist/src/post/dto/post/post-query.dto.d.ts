@@ -1,5 +1,4 @@
-import { BaseQueryDto } from 'src/common/dto';
-export declare class PostQueryDto extends BaseQueryDto {
+import { SearchQueryDto } from 'src/common/dto';
+export declare class PostQueryDto extends SearchQueryDto {
     author: string;
-    date: Date;
 }

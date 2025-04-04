@@ -42,7 +42,7 @@ __decorate([
     __metadata("design:type", String)
 ], Activity.prototype, "priority", void 0);
 __decorate([
-    (0, core_1.ManyToOne)({ deleteRule: 'cascade' }),
+    (0, core_1.ManyToOne)({ deleteRule: 'cascade', hidden: true }),
     __metadata("design:type", user_entity_1.User)
 ], Activity.prototype, "user", void 0);
 exports.Activity = Activity = __decorate([

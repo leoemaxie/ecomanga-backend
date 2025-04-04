@@ -30,7 +30,7 @@ let FileService = class FileService {
         const result = await new Promise((resolve, reject) => {
             cloudinary_1.v2.uploader
                 .upload_stream({
-                folder: entity.name.toLowerCase(),
+                folder: entity.constructor.name.toLowerCase(),
                 public_id: `${id}-${String(field)}`,
                 resource_type: 'auto',
                 overwrite: true,
@@ -50,9 +50,9 @@ let FileService = class FileService {
         await this.em.flush();
         return { url: result.secure_url };
     }
-    async remove(entity, id, field) {
+    async remove(entity, url, field) {
         await new Promise((resolve, reject) => {
-            cloudinary_1.v2.uploader.destroy(`${entity.name.toLowerCase()}/${id}-${String(field)}`, (error, result) => {
+            cloudinary_1.v2.uploader.destroy(url, (error, result) => {
                 if (error)
                     return reject(error);
                 resolve(result);

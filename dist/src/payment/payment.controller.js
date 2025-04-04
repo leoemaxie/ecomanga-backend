@@ -42,7 +42,7 @@ exports.PaymentController = PaymentController;
 __decorate([
     (0, common_1.Post)(),
     (0, swagger_1.ApiOperation)({ summary: 'Create a payment' }),
-    (0, decorators_1.ApiDataResponse)(entities_1.Payment),
+    (0, decorators_1.ApiDataResponse)(dto_1.GetPaymentDto, { status: common_1.HttpStatus.CREATED }),
     openapi.ApiResponse({ status: 201, type: require("../entities/payment.entity").Payment }),
     __param(0, (0, decorators_1.User)()),
     __param(1, (0, common_1.Body)()),
@@ -53,7 +53,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)(),
     (0, swagger_1.ApiOperation)({ summary: 'Get all payments' }),
-    (0, decorators_1.ApiDataResponse)(entities_1.Payment),
+    (0, decorators_1.ApiDataResponse)(dto_1.GetPaymentDto),
     openapi.ApiResponse({ status: 200, type: [require("../entities/payment.entity").Payment] }),
     __param(0, (0, decorators_1.User)('id')),
     __metadata("design:type", Function),
@@ -63,7 +63,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)(':id'),
     (0, swagger_1.ApiOperation)({ summary: 'Get a payment' }),
-    (0, decorators_1.ApiDataResponse)(entities_1.Payment),
+    (0, decorators_1.ApiDataResponse)(dto_1.GetPaymentDto),
     openapi.ApiResponse({ status: 200, type: require("../entities/payment.entity").Payment }),
     __param(0, (0, decorators_1.User)('id')),
     __param(1, (0, common_1.Param)('id', common_1.ParseIntPipe)),
