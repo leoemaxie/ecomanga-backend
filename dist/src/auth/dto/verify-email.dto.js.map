@@ -1,1 +1,0 @@
-{"version":3,"file":"verify-email.dto.js","sourceRoot":"","sources":["../../../../src/auth/dto/verify-email.dto.ts"],"names":[],"mappings":";;;;AAAA,6CAA2C;AAC3C,iDAAkD;AAElD,MAAa,cAAe,SAAQ,IAAA,kBAAQ,EAAC,+BAAgB,EAAE;IAC7D,OAAO;IACP,KAAK;CACN,CAAC;;;;CAAG;AAHL,wCAGK;AAEL,MAAa,cAAe,SAAQ,IAAA,kBAAQ,EAAC,cAAc,EAAE,CAAC,OAAO,CAAC,CAAC;;;;CAAG;AAA1E,wCAA0E"}
