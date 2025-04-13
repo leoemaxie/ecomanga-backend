@@ -27,7 +27,7 @@ export class PostService {
     const post = new Post(dto.title, dto.content, user);
     this.em.persist(post);
     await this.em.flush();
-    return this.hs.mapEntityToDto(post, GetPostDto, { author: 'username' });
+    return post;
   }
 
   async findAll(query: PostQueryDto, userId?: number) {
@@ -46,20 +46,20 @@ export class PostService {
     return posts
   }
 
-  async findOne(id: number): Promise<GetPostDto> {
+  async findOne(id: number): Promise<Post> {
     const fields = this.hs.getFieldsFromDto(Post, GetPostDto);
     const post = await this.em.findOneOrFail(Post, id, {
       fields,
       populate: ['content', 'author'],
     });
-    return this.hs.mapEntityToDto(post, GetPostDto, { author: 'username' });
+    return post;
   }
 
   async update(
     id: number,
     userId: number,
     dto: UpdatePostDto,
-  ): Promise<GetPostDto> {
+  ): Promise<Post> {
     const post = await this.em.findOneOrFail(Post, id);
     this.hs.verifyOwnership(
       post,
@@ -68,7 +68,7 @@ export class PostService {
     );
     this.em.assign(post, dto);
     await this.em.flush();
-    return this.hs.mapEntityToDto(post, GetPostDto, { author: 'username' });
+    return post;
   }
 
   async remove(id: number, userId: number): Promise<void> {

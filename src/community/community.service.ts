@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Community, User } from 'src/entities';
 import {
@@ -92,8 +92,12 @@ export class CommunityService {
 
   async getMember(id: number, userId: number): Promise<User> {
     const community = await this.em.findOneOrFail(Community, { id });
-    const member = community.members.getItems().find((m) => m.id === userId);
-    return member;
+    const member = await community.members.loadItems({ where: { id: userId }});
+
+    if (!member) {
+      throw new NotFoundException('Member not found');
+    }
+    return member[0];
   }
 
   async getCommunities(userId: number): Promise<Community[]> {

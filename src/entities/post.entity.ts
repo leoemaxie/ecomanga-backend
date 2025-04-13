@@ -11,7 +11,6 @@ import { Base } from './base.entity';
 import { User } from './user.entity';
 import { Comment } from './comment.entity';
 import { Reaction } from './reaction.entity';
-import e from 'express';
 
 @Entity()
 export class Post extends Base {
@@ -19,18 +18,25 @@ export class Post extends Base {
   slug?: string;
 
   @Property({ index: true })
-  title!: string;
+  title: string;
 
   @Property({ length: 1000 })
   description?: string;
 
   @Property({ type: 'text', lazy: true })
-  content!: string;
+  content: string;
 
   @Property()
   image?: string;
 
-  @ManyToOne({ deleteRule: 'cascade', serializer: (e: User) => e.username })
+  @ManyToOne({ deleteRule: 'cascade', serializer: (e: User) => {
+    return {
+      username: e.username,
+      firstName: e.firstName,
+      lastName: e.lastName,
+      picture: e.picture,
+    };
+  } })
   author!: User;
 
   @AfterCreate()

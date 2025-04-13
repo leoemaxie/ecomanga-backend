@@ -7,7 +7,12 @@ export class ListPostDto {
   slug: string;
   description: string;
   image: string;
-  author: string;
+  author: {
+    username: string;
+    firstName: string;
+    lastName: string;
+    picture: string;
+  }
   createdAt: Date;
   updatedAt: Date;
 }

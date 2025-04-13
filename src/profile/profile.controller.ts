@@ -164,6 +164,17 @@ export class ProfileController {
     return this.profileService.getCommunities(user);
   }
 
+  @Get('communities/:id/posts')
+  @ApiOperation({ summary: 'Get all posts in a community' })
+  @ApiPaginatedResponse(ListPostDto)
+  getCommunityPosts(
+    @Param('id', ParseIntPipe) id: number,
+    @Query() query: PostQueryDto,
+    @User('id') userId: number,
+  ) {
+    return this.postService.findAll(query, userId);
+  }
+
   @Get('challenges')
   @ApiOperation({ summary: 'Get all challenges created by the user' })
   @ApiPaginatedResponse(GetCommunityDto)

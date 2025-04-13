@@ -1,4 +1,4 @@
-import { IsOptional, IsPositive } from 'class-validator';
+import { IsOptional, IsPositive, IsUUID } from 'class-validator';
 import { BaseQueryDto } from 'src/common/dto';
 
 export class CommunityQueryDto extends BaseQueryDto {
@@ -9,4 +9,12 @@ export class CommunityQueryDto extends BaseQueryDto {
   @IsOptional()
   @IsPositive()
   memberNumber?: number;
+
+  @IsOptional()
+  @IsUUID('4')
+  userId?: string;
+
+  @IsOptional()
+  @IsPositive()
+  top: number;
 }
