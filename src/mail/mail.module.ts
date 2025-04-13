@@ -3,7 +3,6 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
 import { MailService } from './mail.service';
-import path from 'path';
 
 @Module({
   imports: [
@@ -23,7 +22,7 @@ import path from 'path';
           from: `"No Reply" <${configService.get('MAIL_FROM')}>`,
         },
         template: {
-          dir: path.join(__dirname, '../mail/templates'),
+          dir: process.cwd() + '/src/mail/templates',
           adapter: new HandlebarsAdapter(),
           options: {
             strict: true,
