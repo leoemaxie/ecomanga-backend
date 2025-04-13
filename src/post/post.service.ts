@@ -31,15 +31,14 @@ export class PostService {
   }
 
   async findAll(query: PostQueryDto, userId?: number) {
-    const fields = this.hs.getFieldsFromDto(Post, ListPostDto);
-    console.log(fields);
-    
+    const fields = this.hs.getFieldsFromDto(Post, ListPostDto);    
     const baseQuery = this.hs.buildQuery(query, fields);
     const range = this.hs.buildRangeQuery(query);
     const user = userId ? { author: userId } : {};
+    const { top, ...rest } = query;
     const posts = await this.em.find(
       Post,
-      { ...this.hs.sanitizeQuery(query), ...range, ...user },
+      { ...this.hs.sanitizeQuery(rest), ...range, ...user },
       { ...baseQuery, populate: ['author'] },
     );
 
