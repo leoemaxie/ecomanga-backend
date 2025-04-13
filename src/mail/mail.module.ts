@@ -22,7 +22,7 @@ import { MailService } from './mail.service';
           from: `"No Reply" <${configService.get('MAIL_FROM')}>`,
         },
         template: {
-          dir: process.cwd() + '/src/mail/templates',
+          dir: process.cwd() + '/mail/templates',
           adapter: new HandlebarsAdapter(),
           options: {
             strict: true,
